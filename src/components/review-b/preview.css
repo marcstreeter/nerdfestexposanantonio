@@ -30,6 +30,9 @@
   min-height: 3rem;
   padding-inline: 1rem;
 }
+[data-preview="arcade"] .retro-button.text-primary-foreground {
+  color: var(--on-accent);
+}
 [data-preview="arcade"] .retro-button.border {
   background: #17102f;
   border-color: var(--cyan);
