@@ -15,7 +15,9 @@ export const directions =
 
 export const event = {
   date: "Saturday, February 20, 2027",
+  shortDate: "Sat, Feb 20, 2027",
   start: "2027-02-20T13:00:00-06:00",
+  end: "2027-02-20T17:00:00-06:00",
   hours: "1–5 PM",
   address: "3644 Talley Road",
   city: "San Antonio, TX",

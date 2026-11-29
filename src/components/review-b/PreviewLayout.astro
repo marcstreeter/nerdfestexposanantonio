@@ -1,6 +1,6 @@
 ---
 import { buttonVariants } from "@/components/ui/shadcn/button";
-import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { eventScheduleTitle, previewBase, rsvpUrl } from "./content";
 import "@components/ui/forms/controls.css";
 import "@components/review/theme.css";
@@ -70,13 +70,13 @@ const links = [
         </nav>
         <button
           type="button"
-          class="retro-menu-trigger"
+          class="retro-menu-toggle retro-menu-trigger"
           aria-label="Open menu"
           aria-haspopup="dialog"
           aria-controls="retro-mobile-menu"
           aria-expanded="false"
         >
-          <Menu size={24} aria-hidden="true" />
+          <span class="retro-menu-icon" aria-hidden="true"></span>
         </button>
       </div>
       <span class="retro-header-glint" aria-hidden="true"></span>
@@ -84,17 +84,21 @@ const links = [
         id="retro-mobile-menu"
         class="site-menu retro-mobile-menu"
         aria-label="Nerd Fest + Expo menu"
+        autofocus
       >
         <div class="site-menu-header">
-          <button
-            type="button"
-            class="wrap site-menu-close"
-            aria-label="Close menu"
-            autofocus
-          >
-            <span>Menu</span>
-            <X size={24} aria-hidden="true" />
-          </button>
+          <div class="wrap retro-nav">
+            <a class="retro-brand" href={previewBase}>
+              <span>Nerd Fest <b>+ Expo</b></span>
+            </a>
+            <button
+              type="button"
+              class="retro-menu-toggle retro-menu-close"
+              aria-label="Close menu"
+            >
+              <span class="retro-menu-icon" aria-hidden="true"></span>
+            </button>
+          </div>
         </div>
         <div class="site-menu-scroll">
           <div class="wrap site-menu-body">
@@ -162,7 +166,7 @@ const links = [
       trigger.setAttribute("aria-expanded", "true");
     });
     menu
-      .querySelector(".site-menu-close")
+      .querySelector(".retro-menu-close")
       ?.addEventListener("click", () => menu.close());
     menu.addEventListener("close", () =>
       trigger.setAttribute("aria-expanded", "false"),
