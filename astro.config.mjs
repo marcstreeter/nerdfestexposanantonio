@@ -6,6 +6,9 @@ import compressor from "astro-compressor";
 // https://astro.build/config
 export default defineConfig({
   vite: {
+    resolve: {
+      dedupe: ["react", "react-dom"],
+    },
     optimizeDeps: {
       // Astro islands can discover these imports on different routes in dev.
       include: [
@@ -18,6 +21,9 @@ export default defineConfig({
         "clsx",
         "lucide-react",
         "react",
+        "react-dom/client",
+        "react/jsx-dev-runtime",
+        "react/jsx-runtime",
         "tailwind-merge",
         "zustand",
         "zustand/middleware",

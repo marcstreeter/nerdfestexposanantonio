@@ -35,17 +35,15 @@
   border-color: var(--cyan);
   color: var(--text);
 }
-[data-preview="arcade"] .retro-button.border:hover {
-  background: #292151;
-}
-[data-preview="arcade"]
-  .retro-nav
-  .retro-button.border:is(:hover, :focus-visible) {
+[data-preview="arcade"] .retro-button.border:is(:hover, :focus-visible) {
   background: var(--button-alternate);
   color: var(--button-on-alternate, var(--page));
 }
 
 .retro-header {
+  --header-line-cyan: #6be3ff;
+  --header-line-violet: #6d5cea;
+  --header-line-pink: #f952b5;
   position: sticky;
   inset-block-start: 0;
   z-index: 10;
@@ -53,7 +51,70 @@
   box-shadow: 0 0.4rem 1.25rem #0b092040;
   background:
     linear-gradient(var(--page), var(--page)) padding-box,
-    linear-gradient(90deg, #6be3ff, #6d5cea 55%, #f952b5) border-box;
+    linear-gradient(
+        90deg,
+        var(--header-line-cyan),
+        var(--header-line-violet) 55%,
+        var(--header-line-pink)
+      )
+      border-box;
+}
+.retro-header-glint {
+  --header-cycle-duration: 1.15s;
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .retro-header-glint.is-sweeping::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    /* Two identical gradients bracket a short pink-to-cyan transition. */
+    background: linear-gradient(
+        90deg,
+        var(--header-line-cyan),
+        var(--header-line-violet) 25%,
+        var(--header-line-pink) 45.4545%,
+        var(--header-line-cyan) 54.5455%,
+        var(--header-line-violet) 79.5455%,
+        var(--header-line-pink)
+      )
+      100% 0 / 220% 100% no-repeat;
+    opacity: 0.5;
+    animation: retro-header-sweep var(--header-cycle-duration) ease-in-out both;
+  }
+  .retro-header-glint.is-sweeping::after {
+    position: absolute;
+    inset: 50% 0.2rem auto auto;
+    width: 7px;
+    height: 7px;
+    content: "";
+    background: radial-gradient(
+      circle,
+      #fff4fc 0%,
+      #ff9fce99 28%,
+      transparent 68%
+    );
+    transform: translateY(-50%);
+    animation: retro-header-spark 240ms ease-out var(--header-cycle-duration)
+      both;
+  }
+  @keyframes retro-header-sweep {
+    to {
+      background-position: 0 0;
+    }
+  }
+  @keyframes retro-header-spark {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.7;
+    }
+  }
 }
 [data-preview="arcade"] .skip-link {
   position: fixed;
@@ -105,6 +166,10 @@
 }
 
 .retro-hero {
+  --hero-art-width: min(78cqw, 66rem);
+  /* The panorama is 1726 × 911, with the road horizon at source y = 533. */
+  --road-depth: calc(var(--hero-art-width) * (911 - 533) / 1726);
+  container-type: inline-size;
   position: relative;
   isolation: isolate;
   background:
@@ -123,13 +188,31 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: right center;
+  object-position: center;
+}
+.retro-welcome-skyline img {
+  object-position: center 39%;
 }
 .retro-hero-skyline {
   --skyline-travel: min(125px, 24vw);
-  inset-inline-end: calc(-1 * var(--skyline-travel));
+  container-type: size;
+  inset-block-end: var(--road-depth);
+  inset-inline-start: calc(-1 * var(--skyline-travel));
+  inset-inline-end: max(-600px, -58vw);
   transform: translateX(
-    calc(-1 * var(--skyline-travel) * var(--skyline-progress, 0))
+    calc(var(--skyline-travel) * var(--hero-scroll-progress, 0))
+  );
+}
+.retro-hero-skyline img {
+  --skyline-horizon: calc(100% * 533 / 911);
+  position: absolute;
+  inset-block-end: 0;
+  height: max(calc(100cqw * 911 / 1726), calc(100cqh * 911 / 533));
+  /* Set the skyline's horizon on the foreground road, whatever its crop. */
+  transform: translateY(calc(100% - var(--skyline-horizon)));
+  mask-image: linear-gradient(
+    #000 var(--skyline-horizon),
+    transparent calc(var(--skyline-horizon) + 1.25rem)
   );
 }
 .retro-hero::after,
@@ -162,7 +245,6 @@
   z-index: 1;
   padding-block: clamp(2.75rem, 6vw, 5rem);
 }
-.retro-kicker,
 .retro-eyebrow {
   display: flex;
   align-items: center;
@@ -174,11 +256,36 @@
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
-.retro-kicker span {
-  padding: 0.2rem 0.55rem;
-  background: var(--accent);
-  color: var(--on-accent);
-  border-radius: 0.15rem;
+.retro-hero h1,
+.retro-hero-date {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+}
+.retro-hero h1::before,
+.retro-hero-date::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+.retro-hero h1::before {
+  inset: -2rem -3rem;
+  background: radial-gradient(
+    ellipse,
+    #070416f5 28%,
+    #070416c9 52%,
+    transparent 74%
+  );
+}
+.retro-hero-date::before {
+  inset: -0.85rem -1.4rem;
+  background: radial-gradient(
+    ellipse,
+    #070416fa 34%,
+    #070416de 56%,
+    transparent 76%
+  );
 }
 .retro-hero h1 {
   display: grid;
@@ -201,7 +308,7 @@
   );
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0.04em #731b83);
+  filter: drop-shadow(0 0.04em #731b83) drop-shadow(0 0 0.09em #070416);
 }
 .retro-hero h1 small {
   color: var(--cyan);
@@ -218,7 +325,7 @@
   );
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0.055em #4c2aa2);
+  filter: drop-shadow(0 0.055em #4c2aa2) drop-shadow(0 0 0.09em #070416);
 }
 .retro-hero-date {
   display: flex;
@@ -228,6 +335,9 @@
   margin: 1.4rem 0 0.35rem;
   font-size: clamp(1.05rem, 2vw, 1.3rem);
   font-weight: 800;
+  text-shadow:
+    0 1px 3px #070416,
+    0 0 12px #070416;
 }
 .retro-hero-date span {
   color: var(--accent);
@@ -244,30 +354,138 @@
   margin-top: 1.3rem;
 }
 .retro-hero-art {
-  width: min(62vw, 46rem);
+  width: var(--hero-art-width);
   max-width: none;
   position: absolute;
-  inset-inline-end: max(-5rem, (75rem - 100vw) / 2);
+  inset-inline-end: calc((100% - 100cqw) / 2 - min(14cqw, 10rem));
   inset-block-end: 0;
   pointer-events: none;
   mask-image:
-    linear-gradient(90deg, transparent, #000 15%),
+    linear-gradient(90deg, transparent, #000 4%),
     linear-gradient(transparent, #000 9%);
   mask-composite: intersect;
 }
-.retro-hero-art .retro-hero-props {
-  mask: url(#hero-props-mask);
+.retro-hero-art img {
   display: block;
   width: 100%;
   height: auto;
 }
-.retro-hero-art svg {
+.retro-hero-road {
+  mask: url(#hero-road-mask);
+}
+.retro-hero-car {
+  transform: translateX(calc(min(9px, 2vw) * var(--hero-scroll-progress, 0)));
+}
+.retro-hero-cabinet img {
+  mask: url(#hero-cabinet-mask);
+}
+.retro-hero-defs {
+  position: absolute;
+}
+.retro-hero-layer,
+.retro-hero-layer > :is(img, svg),
+.retro-cabinet-reflection,
+.retro-cabinet-reflection > img,
+.retro-delorean-reflection,
+.retro-delorean-pass,
+.retro-delorean-mirror,
+.retro-delorean-mirror > :is(img, svg) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
+.retro-cabinet-reflection {
+  /* Both reflected faces meet at the cabinet's bottom front corner. */
+  --cabinet-base-x: 8.92%;
+  --cabinet-base-y: 88.25%;
+  filter: blur(1.3px);
+  opacity: 0.46;
+  mask-image: linear-gradient(#000 88.25%, #0006 94%, transparent 100%);
+}
+.retro-cabinet-reflection-side {
+  --cabinet-reflection-skew: 46.8deg;
+  clip-path: polygon(
+    0 79.55%,
+    var(--cabinet-base-x) var(--cabinet-base-y),
+    var(--cabinet-base-x) 100%,
+    0 100%
+  );
+}
+.retro-cabinet-reflection-front {
+  --cabinet-reflection-skew: -4.6deg;
+  clip-path: polygon(
+    var(--cabinet-base-x) var(--cabinet-base-y),
+    27.5% 86.88%,
+    27.5% 100%,
+    var(--cabinet-base-x) 100%
+  );
+}
+.retro-cabinet-reflection > img {
+  transform-origin: var(--cabinet-base-x) var(--cabinet-base-y);
+  transform: skewY(var(--cabinet-reflection-skew)) scaleY(-1.08);
+}
+
+.retro-delorean-reflection {
+  /* Both ground angles meet at the large visible rear tire. */
+  --wheel-x: 42.6%;
+  --wheel-y: 74.4%;
+  filter: saturate(1.2);
+  opacity: 0.6;
+  mask-image: linear-gradient(
+    var(--reflection-angle),
+    #000 var(--reflection-start),
+    #0006 var(--reflection-blend),
+    transparent var(--reflection-end)
+  );
+}
+.retro-delorean-reflection-front {
+  --reflection-skew: 23.5deg;
+  --reflection-angle: 191deg;
+  --reflection-start: 70%;
+  --reflection-blend: 77%;
+  --reflection-end: 89%;
+  clip-path: polygon(
+    0 59.5%,
+    var(--wheel-x) var(--wheel-y),
+    var(--wheel-x) 100%,
+    0 100%
+  );
+}
+.retro-delorean-reflection-rear {
+  --reflection-skew: -1.7deg;
+  --reflection-angle: 179.3deg;
+  --reflection-start: 74%;
+  --reflection-blend: 83%;
+  --reflection-end: 98%;
+  clip-path: polygon(
+    var(--wheel-x) var(--wheel-y),
+    100% 73%,
+    100% 100%,
+    var(--wheel-x) 100%
+  );
+}
+.retro-delorean-pass-near {
+  filter: blur(0.5px);
+  mask-image: linear-gradient(
+    var(--reflection-angle),
+    #000 var(--reflection-start),
+    transparent var(--reflection-blend)
+  );
+}
+.retro-delorean-pass-far {
+  filter: blur(4px);
+  mask-image: linear-gradient(
+    var(--reflection-angle),
+    transparent var(--reflection-start),
+    #000 var(--reflection-blend)
+  );
+}
+.retro-delorean-mirror {
+  transform-origin: var(--wheel-x) var(--wheel-y);
+  transform: skewY(var(--reflection-skew)) scaleY(-1.32);
+}
 .retro-delorean-glow {
   opacity: 0.34;
 }
@@ -421,12 +639,11 @@
 .retro-welcome-inner {
   position: relative;
   z-index: 1;
-  min-height: clamp(19rem, 32vw, 29rem);
   display: grid;
   align-content: center;
-  grid-template-columns: minmax(0, 36rem) minmax(12rem, 1fr);
+  grid-template-columns: minmax(0, 42rem) max-content;
   gap: clamp(1rem, 4vw, 3rem);
-  padding-block: clamp(2rem, 6vw, 4rem);
+  padding-block: clamp(1.25rem, 3vw, 2.5rem);
 }
 .retro-welcome h2 {
   font-style: italic;
@@ -443,34 +660,20 @@
   line-height: 1.55;
 }
 .retro-venue {
-  align-self: center;
-  border-inline-start: 2px solid var(--pink);
-  padding-inline-start: 1.5rem;
-}
-.retro-venue p {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  margin: 0 0 0.75rem;
+  align-self: center;
+  justify-self: start;
+  gap: 0.55rem;
+  min-height: 44px;
+  color: var(--accent);
   font-weight: 800;
   text-shadow:
     0 1px 3px #0b0920,
     0 0 0.65rem #0b0920;
 }
-.retro-venue p svg {
+.retro-venue svg {
   flex: none;
-  color: var(--accent);
-}
-.retro-footer {
-  padding-block: 1.2rem;
-  color: var(--muted);
-  font: 650 0.8rem/1.5 var(--mono);
-}
-.retro-footer .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
 }
 
 .retro-interior {
@@ -521,6 +724,11 @@
 .retro-map .game-board {
   scroll-margin-top: 1rem;
 }
+.retro-map .room-sample-note {
+  color: var(--pink);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
 .retro-schedule {
   margin-top: clamp(2rem, 6vw, 4rem);
 }
@@ -531,10 +739,6 @@
   font-size: 1.1rem;
   font-weight: 750;
 }
-.retro-schedule .event-card h3 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
 
 @media (max-width: 59rem) {
   .retro-level-grid {
@@ -542,10 +746,6 @@
   }
   .retro-hero-inner {
     min-height: 29rem;
-  }
-  .retro-hero-art {
-    width: 57vw;
-    inset-inline-end: -1.25rem;
   }
 }
 @media (max-width: 43rem) {
@@ -561,6 +761,9 @@
   .retro-menu-trigger {
     display: grid;
   }
+  .retro-hero {
+    --hero-art-width: min(120cqw, 40rem);
+  }
   .retro-hero-inner {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
@@ -574,8 +777,8 @@
   .retro-hero-art {
     position: relative;
     inset: auto;
-    width: min(100%, 30rem);
-    justify-self: center;
+    justify-self: start;
+    margin-inline-start: calc((100% - 100cqw) / 2);
     margin-top: 0.65rem;
     mask-image: linear-gradient(transparent, #000 13% 94%, transparent);
   }
@@ -589,32 +792,14 @@
     );
   }
   .retro-hero-skyline img {
-    object-position: 76% center;
+    object-position: 52% center;
   }
   .retro-welcome-inner {
     grid-template-columns: 1fr;
-    gap: 1.25rem;
-    min-height: 0;
-    padding-block-end: 1rem;
-  }
-  .retro-welcome-skyline {
-    position: relative;
-    aspect-ratio: 2.65;
-  }
-  .retro-welcome-skyline img {
-    object-position: right bottom;
+    gap: 0.6rem;
   }
   .retro-welcome::after {
-    background: linear-gradient(
-      180deg,
-      #08061bf5 48%,
-      #08061bc7 67%,
-      transparent 96%
-    );
-  }
-  .retro-welcome {
-    display: flex;
-    flex-direction: column-reverse;
+    background: linear-gradient(180deg, #08061bed, #08061bbd 72%, #08061bad);
   }
 }
 @media (max-width: 33rem) {

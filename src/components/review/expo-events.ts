@@ -1,7 +1,7 @@
 import schedule from "@data/events-overall.json";
 import exhibits from "@data/events-exhibits.json";
 
-interface ExpoEvent {
+export interface ExpoEvent {
   id: string;
   title: string;
   description: string;

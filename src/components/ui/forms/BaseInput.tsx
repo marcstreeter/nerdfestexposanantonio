@@ -40,6 +40,7 @@ export default function Component({
         className="form-control"
         type={inputType}
         id={id}
+        name={id}
         inputMode={inputMode}
         autoComplete={autocomplete}
         value={value ?? ""}

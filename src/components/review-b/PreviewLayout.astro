@@ -1,7 +1,7 @@
 ---
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
-import { previewBase, rsvpUrl } from "./content";
+import { eventScheduleTitle, previewBase, rsvpUrl } from "./content";
 import "@components/ui/forms/controls.css";
 import "@components/review/theme.css";
 import "@components/review/review.css";
@@ -15,9 +15,10 @@ const { title } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, "");
 const events = `${previewBase}events/`;
 const signup = `${previewBase}signup/`;
+const about = `${previewBase}about/`;
 const links = [
   {
-    label: "Schedule",
+    label: eventScheduleTitle,
     href: events,
     current: current === events.slice(0, -1),
     variant: "outline" as const,
@@ -26,6 +27,12 @@ const links = [
     label: "Volunteer",
     href: signup,
     current: current === signup.slice(0, -1),
+    variant: "outline" as const,
+  },
+  {
+    label: "About",
+    href: about,
+    current: current === about.slice(0, -1),
     variant: "outline" as const,
   },
   { label: "RSVP", href: rsvpUrl, variant: "default" as const, external: true },
@@ -50,13 +57,13 @@ const links = [
         </a>
         <nav aria-label="Main navigation">
           {
-            links.map(({ label, href, current, variant }) => (
+            links.map(({ label, href, current, variant, external }) => (
               <a
                 href={href}
                 aria-current={current ? "page" : undefined}
                 class={buttonVariants({ variant, className: "retro-button" })}
               >
-                {label}
+                {label} {external && <ArrowUpRight aria-hidden="true" />}
               </a>
             ))
           }
@@ -72,6 +79,7 @@ const links = [
           <Menu size={24} aria-hidden="true" />
         </button>
       </div>
+      <span class="retro-header-glint" aria-hidden="true"></span>
       <dialog
         id="retro-mobile-menu"
         class="site-menu retro-mobile-menu"
@@ -109,15 +117,40 @@ const links = [
       </dialog>
     </header>
     <main id="content"><slot /></main>
-    <footer class="retro-footer">
-      <div class="wrap">
-        <span>Nerd Fest + Expo</span><span>San Antonio, Texas</span>
-      </div>
-    </footer>
   </body>
 </html>
 
 <script>
+  const glint = document.querySelector<HTMLElement>(".retro-header-glint");
+
+  if (glint) {
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer = 0;
+
+    function pauseGlint() {
+      window.clearTimeout(timer);
+      glint?.classList.remove("is-sweeping");
+    }
+
+    function scheduleGlint() {
+      pauseGlint();
+      if (document.hidden || reducedMotion.matches) return;
+      timer = window.setTimeout(
+        () => glint?.classList.add("is-sweeping"),
+        8_000 + Math.random() * 15_000,
+      );
+    }
+
+    glint.addEventListener("animationend", (event) => {
+      if (event.animationName === "retro-header-spark") scheduleGlint();
+    });
+    document.addEventListener("visibilitychange", scheduleGlint);
+    reducedMotion.addEventListener("change", scheduleGlint);
+    window.addEventListener("pagehide", pauseGlint);
+    window.addEventListener("pageshow", scheduleGlint);
+    scheduleGlint();
+  }
+
   const menu = document.querySelector<HTMLDialogElement>("#retro-mobile-menu");
   const trigger = document.querySelector<HTMLButtonElement>(
     ".retro-menu-trigger",

@@ -18,8 +18,10 @@ const isHero = placement === "hero";
   <Image
     src={skyline}
     alt=""
-    widths={[480, 768, 1200, 1600]}
-    sizes={isHero ? "calc(100vw + min(125px, 24vw))" : "100vw"}
+    widths={[480, 768, 1200, skyline.width]}
+    sizes={isHero
+      ? "calc(100vw + min(125px, 24vw) + min(600px, 58vw))"
+      : "100vw"}
     format="webp"
     quality={86}
     loading={isHero ? "eager" : "lazy"}
@@ -27,10 +29,10 @@ const isHero = placement === "hero";
 </div>
 
 <script>
-  const skyline = document.querySelector<HTMLElement>(
-    "[data-parallax-skyline]",
-  );
-  if (skyline) {
+  const hero = document
+    .querySelector("[data-parallax-skyline]")
+    ?.closest<HTMLElement>(".retro-hero");
+  if (hero) {
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
 
@@ -39,7 +41,7 @@ const isHero = placement === "hero";
       const progress = reducedMotion.matches
         ? 0
         : Math.min(1, Math.max(0, window.scrollY / 350));
-      skyline?.style.setProperty("--skyline-progress", String(progress));
+      hero?.style.setProperty("--hero-scroll-progress", String(progress));
     }
 
     function queueUpdate() {

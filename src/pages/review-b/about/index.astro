@@ -1,0 +1,103 @@
+---
+import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { buttonVariants } from "@/components/ui/shadcn/button";
+import { aboutIntro, aboutQuestions } from "@components/review/about-content";
+import CommunityWelcome from "@components/review/CommunityWelcome.astro";
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+import {
+  directions,
+  event,
+  eventScheduleTitle,
+  previewBase,
+  rsvpUrl,
+} from "@components/review-b/content";
+import { renderFaqAnswerWithLinks } from "@utils/faqAnswer";
+
+const previewAnswers: Record<string, string> = {
+  rsvp: "You can attend without an RSVP. [RSVP here][rsvp] to help us plan for your group.",
+  location: `The expo is at ${event.address} in ${event.city}. [Get directions][directions] or use the expo map on the Schedule page to explore the rooms.`,
+};
+const links = [
+  { key: "directions", url: directions },
+  { key: "rsvp", url: rsvpUrl },
+];
+const entries = aboutQuestions.map(({ key, question, answer }) => ({
+  question,
+  answerHtml: renderFaqAnswerWithLinks(previewAnswers[key] ?? answer, links),
+}));
+const outlineButton = buttonVariants({
+  variant: "outline",
+  className: "retro-button",
+});
+---
+
+<PreviewLayout title="About">
+  <div class="wrap retro-interior">
+    <header class="retro-page-heading">
+      <h1>About</h1>
+      <p>{aboutIntro}</p>
+      <CommunityWelcome showAttendanceInfo={false} />
+      <div class="retro-actions">
+        <a class={outlineButton} href={`${previewBase}signup/`}>Volunteer</a>
+        <a class={outlineButton} href={`${previewBase}events/`}
+          >{eventScheduleTitle}</a
+        >
+        <a class={buttonVariants({ className: "retro-button" })} href={rsvpUrl}>
+          RSVP <ArrowUpRight aria-hidden="true" />
+        </a>
+      </div>
+    </header>
+    <section class="grid gap-4" aria-labelledby="retro-faq">
+      <h2 id="retro-faq">Frequently asked questions</h2>
+      <div
+        class="retro-faq max-w-3xl rounded-xl border border-border bg-card px-4 sm:px-6"
+      >
+        {
+          entries.map(({ question, answerHtml }, index) => (
+            <details name="review-b-faq" open={index === 0}>
+              <summary>
+                {question}
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <p set:html={answerHtml} />
+            </details>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</PreviewLayout>
+
+<style>
+  .retro-faq details + details {
+    border-top: 1px solid var(--line);
+  }
+  .retro-faq summary {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.65rem;
+    list-style: none;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .retro-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .retro-faq summary :global(svg) {
+    flex: none;
+    color: var(--muted);
+  }
+  .retro-faq details[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .retro-faq p {
+    margin: 0 0 0.85rem;
+    color: var(--muted);
+  }
+  .retro-faq p :global(a) {
+    color: var(--link);
+  }
+</style>
