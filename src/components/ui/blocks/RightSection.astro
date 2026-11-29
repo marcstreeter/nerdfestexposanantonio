@@ -32,7 +32,7 @@ interface Props {
 
 <!-- Root section of the component -->
 <section
-  class="mx-auto max-w-[85rem] items-center gap-16 px-4 py-10 sm:px-6 lg:grid lg:grid-cols-2 lg:px-8 lg:py-14 2xl:max-w-full"
+  class="mx-auto max-w-340 items-center gap-16 px-4 py-10 sm:px-6 lg:grid lg:grid-cols-2 lg:px-8 lg:py-14 2xl:max-w-full"
 >
   <div>
     <!-- Title of the section -->
@@ -51,33 +51,31 @@ interface Props {
     {btnExists ? <PrimaryCTA title={btnTitle} url={btnURL} /> : null}
   </div>
   <!-- Conditionally render one or two images based on 'single' property -->
-  {
-    single ? (
-      <div class="mt-8">
-        <Image
-          class="w-full rounded-lg"
-          src={imgOne}
-          alt={imgOneAlt}
-          format={"avif"}
-        />
-      </div>
-    ) : (
-      <div class="mt-8 grid grid-cols-2 gap-4">
-        <Image
-          class="w-full rounded-xl"
-          src={imgOne}
-          alt={imgOneAlt}
-          draggable={"false"}
-          format={"avif"}
-        />
-        <Image
-          class="mt-4 w-full rounded-xl lg:mt-10"
-          src={imgTwo}
-          alt={imgTwoAlt}
-          draggable={"false"}
-          format={"avif"}
-        />
-      </div>
-    )
-  }
+  {single ? (
+    <div class="mt-8">
+      <Image
+        class="w-full rounded-lg"
+        src={imgOne}
+        alt={imgOneAlt}
+        format={"avif"}
+      />
+    </div>
+  ) : (
+    <div class="mt-8 grid grid-cols-2 gap-4">
+      <Image
+        class="w-full rounded-xl"
+        src={imgOne}
+        alt={imgOneAlt}
+        draggable={"false"}
+        format={"avif"}
+      />
+      <Image
+        class="mt-4 w-full rounded-xl lg:mt-10"
+        src={imgTwo}
+        alt={imgTwoAlt}
+        draggable={"false"}
+        format={"avif"}
+      />
+    </div>
+  )}
 </section>

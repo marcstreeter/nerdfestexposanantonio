@@ -1,4 +1,5 @@
 ---
+import "@styles/tailwind.css";
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { eventScheduleTitle, previewBase, rsvpUrl } from "./content";
@@ -56,17 +57,13 @@ const links = [
           <span>Nerd Fest <b>+ Expo</b></span>
         </a>
         <nav aria-label="Main navigation">
-          {
-            links.map(({ label, href, current, variant, external }) => (
-              <a
-                href={href}
-                aria-current={current ? "page" : undefined}
-                class={buttonVariants({ variant, className: "retro-button" })}
-              >
-                {label} {external && <ArrowUpRight aria-hidden="true" />}
-              </a>
-            ))
-          }
+          {links.map(({ label, href, current, variant, external }) => <a
+            href={href}
+            aria-current={current ? "page" : undefined}
+            class={buttonVariants({ variant, className: "retro-button" })}
+          >
+            {label} {external && <ArrowUpRight aria-hidden="true" />}
+          </a>)}
         </nav>
         <button
           type="button"
@@ -103,18 +100,17 @@ const links = [
         <div class="site-menu-scroll">
           <div class="wrap site-menu-body">
             <nav class="site-menu-links" aria-label="Main navigation">
-              {
-                links.map(({ label, href, current, external }) => (
-                  <a href={href} aria-current={current ? "page" : undefined}>
-                    {label}{" "}
-                    {external ? (
-                      <ArrowUpRight aria-hidden="true" />
-                    ) : (
-                      <ArrowRight aria-hidden="true" />
-                    )}
-                  </a>
-                ))
-              }
+              {links.map(({ label, href, current, external }) => <a
+                href={href}
+                aria-current={current ? "page" : undefined}
+              >
+                {label}{" "}
+                {external ? (
+                  <ArrowUpRight aria-hidden="true" />
+                ) : (
+                  <ArrowRight aria-hidden="true" />
+                )}
+              </a>)}
             </nav>
           </div>
         </div>

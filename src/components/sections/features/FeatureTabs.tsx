@@ -34,7 +34,7 @@ export default function FeatureTabs({ children, tabs }: Props) {
       className="relative z-10 lg:grid lg:grid-cols-12 lg:items-center lg:gap-16"
     >
       <div className="mb-10 lg:order-2 lg:col-span-6 lg:col-start-8 lg:mb-0">
-        <h2 className="text-2xl font-bold text-neutral-800 dark:text-neutral-200 sm:text-3xl">
+        <h2 className="text-2xl font-bold text-neutral-800 sm:text-3xl dark:text-neutral-200">
           {children}
         </h2>
         <TabsList
@@ -45,7 +45,7 @@ export default function FeatureTabs({ children, tabs }: Props) {
             <TabsTrigger
               key={index}
               value={`feature-${index}`}
-              className="group flex w-full items-start justify-start whitespace-normal rounded-xl p-4 text-start text-base font-normal ring-zinc-500 hover:bg-neutral-200 focus-visible:ring-offset-0 data-[state=active]:bg-neutral-50 data-[state=active]:shadow-md dark:ring-zinc-200 dark:hover:bg-neutral-700 dark:data-[state=active]:bg-neutral-700/60 md:p-5"
+              className="group flex w-full items-start justify-start rounded-xl p-4 text-start text-base font-normal whitespace-normal ring-zinc-500 hover:bg-neutral-200 focus-visible:ring-offset-0 data-[state=active]:bg-neutral-50 data-[state=active]:shadow-md md:p-5 dark:ring-zinc-200 dark:hover:bg-neutral-700 dark:data-[state=active]:bg-neutral-700/60"
             >
               <Icon name={svg} />
               <span className="ms-6 grow">
@@ -76,8 +76,8 @@ export default function FeatureTabs({ children, tabs }: Props) {
               loading="eager"
               className={
                 second
-                  ? "aspect-[5/4] rounded-xl bg-neutral-300 object-cover p-3 shadow-xl shadow-neutral-200 dark:bg-neutral-600 dark:shadow-neutral-900/[.2] lg:aspect-auto"
-                  : "aspect-[3/2] rounded-xl object-cover shadow-xl shadow-neutral-200 dark:shadow-neutral-900/[.2] lg:aspect-auto"
+                  ? "aspect-5/4 rounded-xl bg-neutral-300 object-cover p-3 shadow-xl shadow-neutral-200 lg:aspect-auto dark:bg-neutral-600 dark:shadow-neutral-900/20"
+                  : "aspect-3/2 rounded-xl object-cover shadow-xl shadow-neutral-200 lg:aspect-auto dark:shadow-neutral-900/20"
               }
             />
           </TabsContent>

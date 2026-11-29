@@ -17,11 +17,6 @@ body {
 a {
   color: inherit;
 }
-button,
-input,
-select {
-  font: inherit;
-}
 button:not(:disabled) {
   cursor: pointer;
 }
