@@ -5,8 +5,8 @@
   "tsx": true,
   "iconLibrary": "lucide",
   "tailwind": {
-    "config": "tailwind.config.mjs",
-    "css": "src/components/review/theme.css",
+    "config": "",
+    "css": "src/assets/styles/tailwind.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""

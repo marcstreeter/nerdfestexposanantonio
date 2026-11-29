@@ -1,4 +1,5 @@
 ---
+import "@styles/tailwind.css";
 import SiteMenu from "./SiteMenu.tsx";
 import { heroArtOptions } from "./hero-art";
 import "@components/ui/forms/controls.css";
@@ -35,9 +36,11 @@ const palettes = [
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content={preview && eventsPage
-        ? "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
-        : "width=device-width, initial-scale=1"}
+      content={
+        preview && eventsPage
+          ? "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+          : "width=device-width, initial-scale=1"
+      }
     />
     {preview && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#241b18" />
@@ -88,6 +91,7 @@ const palettes = [
           const themeColor = document.querySelector('meta[name="theme-color"]');
           const links = Array.from(document.querySelectorAll("a[href]")).filter(
             (link) =>
+              !link.closest(".site-menu") &&
               link.origin === location.origin &&
               (link.pathname.startsWith(base) ||
                 link.pathname.replace(/\/$/, "") === signupPath) &&
@@ -155,9 +159,11 @@ const palettes = [
       <div class="wrap">
         <SiteMenu
           client:load
-          home={onHome
-            ? undefined
-            : { href: home, label: preview ? "Preview homepage" : "Homepage" }}
+          home={
+            onHome
+              ? undefined
+              : { href: home, label: preview ? "Preview homepage" : "Homepage" }
+          }
           events={{ href: `${home}events/`, current: eventsPage }}
           about={preview ? `${base}about/` : undefined}
           presenters={preview ? `${base}presenters/` : undefined}

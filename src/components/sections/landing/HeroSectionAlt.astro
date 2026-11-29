@@ -9,9 +9,7 @@ interface Props {
 }
 ---
 
-<section
-  class="relative mx-auto max-w-[85rem] px-4 pb-24 pt-10 sm:px-6 lg:px-8"
->
+<section class="relative mx-auto max-w-340 px-4 pb-24 pt-10 sm:px-6 lg:px-8">
   <!-- Decorating SVG elements -->
   <div
     class="absolute left-0 top-[55%] scale-90 md:top-[20%] xl:left-[10%] xl:top-[25%]"
@@ -65,12 +63,14 @@ interface Props {
         stroke="#fbbf24"
         stroke-linecap="round"
         stroke-linejoin="round"
-        d="M5 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"></path>
+        d="M5 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+      ></path>
       <path
         stroke="#fbbf24"
         stroke-linecap="round"
         stroke-linejoin="round"
-        d="M5 10.5V9M5 15v-1.5"></path>
+        d="M5 10.5V9M5 15v-1.5"
+      ></path>
       <path
         fill="#fbbf24"
         stroke="#fbbf24"
@@ -82,7 +82,8 @@ interface Props {
         stroke="#fbbf24"
         stroke-linecap="round"
         stroke-linejoin="round"
-        d="M10.5 19H9M15 19h-1.5"></path>
+        d="M10.5 19H9M15 19h-1.5"
+      ></path>
     </svg>
   </div>
   <div
@@ -120,12 +121,10 @@ interface Props {
   </div>
   <!-- Hero Section Sub-heading -->
   <div class="mx-auto mt-5 max-w-3xl text-center">
-    {
-      subTitle && (
-        <p class="text-pretty text-lg text-neutral-600 dark:text-neutral-400">
-          {subTitle}
-        </p>
-      )
-    }
+    {subTitle && <p
+      class="text-pretty text-lg text-neutral-600 dark:text-neutral-400"
+    >
+      {subTitle}
+    </p>}
   </div>
 </section>

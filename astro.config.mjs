@@ -1,11 +1,13 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
-import tailwind from "@astrojs/tailwind";
+import tailwindcss from "@tailwindcss/vite";
 import compressor from "astro-compressor";
 
 // https://astro.build/config
 export default defineConfig({
+  compressHTML: true,
   vite: {
+    plugins: [tailwindcss()],
     resolve: {
       dedupe: ["react", "react-dom"],
     },
@@ -14,7 +16,6 @@ export default defineConfig({
       include: [
         "@radix-ui/react-accordion",
         "@radix-ui/react-checkbox",
-        "@radix-ui/react-dropdown-menu",
         "@radix-ui/react-slot",
         "@radix-ui/react-tabs",
         "class-variance-authority",
@@ -32,11 +33,11 @@ export default defineConfig({
     },
   },
   integrations: [
-    tailwind(),
     react(),
     compressor({
       gzip: false,
       brotli: true,
+      zstd: false,
     }),
   ],
 });

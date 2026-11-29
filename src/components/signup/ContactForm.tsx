@@ -47,7 +47,7 @@ export default function ContactForm({
     }
   }, [additionalVolunteerRoles]);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (status === "sending") return;
 
@@ -129,12 +129,22 @@ export default function ContactForm({
     }
   };
 
+  const clearStatus = () => {
+    if (status === "sent" || status === "error") setStatus("idle");
+  };
+
   return (
     <form
       method="post"
       onSubmit={handleSubmit}
-      onChange={() => {
-        if (status === "sent" || status === "error") setStatus("idle");
+      onChange={(event) => {
+        // Radix dispatches a click from its hidden input when a checkbox resets.
+        if (event.nativeEvent.type !== "click") clearStatus();
+      }}
+      onClickCapture={({ target }) => {
+        if (target instanceof Element && target.closest('[role="checkbox"]')) {
+          clearStatus();
+        }
       }}
     >
       <fieldset className="signup-fields" disabled={status === "sending"}>
