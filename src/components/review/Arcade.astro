@@ -1,7 +1,7 @@
 ---
 import EventAlerts from "./EventAlerts.astro";
 import Select from "@components/ui/forms/Select.tsx";
-import { expoEvents } from "./expo-events";
+import { expoEvents, type ExpoEvent } from "./expo-events";
 import { scenePath, storyScenes } from "./story-art";
 import {
   backExit,
@@ -24,13 +24,29 @@ import {
 
 interface Props {
   showEventAlerts?: boolean;
+  sampleEvents?: ExpoEvent[];
   showRoomPicker?: boolean;
 }
 
-const { showEventAlerts = true, showRoomPicker = true } = Astro.props;
+const {
+  showEventAlerts = true,
+  sampleEvents,
+  showRoomPicker = true,
+} = Astro.props;
+const events = sampleEvents ?? expoEvents;
 const locations = [
   ...rooms,
   { name: southFoyer.name, description: "Check-in at the double doors." },
+  ...(sampleEvents
+    ? [
+        ...foyers.filter(({ name }) => name !== southFoyer.name),
+        {
+          ...backExit,
+          description: "Exit to the back parking lot.",
+          amenity: "exit",
+        },
+      ]
+    : []),
 ];
 const exitMarkers = exits.map(({ point, edge }) => {
   const [x, y] = point;
@@ -81,7 +97,11 @@ for (let y = 0; y < height; y++) {
 }
 ---
 
-<div class="arcade" data-arcade>
+<div
+  class="arcade"
+  data-arcade
+  data-sample-events={!!sampleEvents || undefined}
+>
   <p class="sr-only" data-game-status aria-live="polite">{southFoyer.name}</p>
   <div
     class="game-board"
@@ -309,10 +329,13 @@ for (let y = 0; y < height; y++) {
   {
     locations.map((room, index) => {
       const place = index === rooms.length ? "entrance" : room.name;
-      const sessions = expoEvents.filter((event) => event.room === place);
+      const sessions = events.filter((event) => event.room === place);
       return (
         <template data-room-info={index} data-room-name={room.name}>
-          <p>{room.description}</p>
+          {"description" in room &&
+            (!sampleEvents || ("amenity" in room && room.amenity)) && (
+              <p>{room.description}</p>
+            )}
           {sessions.length > 0 && (
             <ul class="room-activities" aria-label="Activities in this room">
               {sessions.map(
@@ -339,6 +362,9 @@ for (let y = 0; y < height; y++) {
                       {[time, ...hosts].join(" · ")}
                     </p>
                     <div class="room-event-description" hidden>
+                      {sampleEvents && (
+                        <p class="room-sample-note">Sample activity</p>
+                      )}
                       <p>{description}</p>
                       <dl>
                         <dt>Where</dt>
@@ -390,7 +416,6 @@ for (let y = 0; y < height; y++) {
     width,
   } from "./expo-map";
   import type { ExpoRoom, Point } from "./expo-map";
-  import { expoEvents } from "./expo-events";
 
   const stepInterval = 65;
   const arcade = document.querySelector<HTMLElement>("[data-arcade]");
@@ -463,19 +488,39 @@ for (let y = 0; y < height; y++) {
       }
     }
 
-    function showRoom(room?: ExpoRoom, atEntrance = false, eventId?: string) {
-      const index = atEntrance
-        ? rooms.length
-        : room
-          ? rooms.indexOf(room)
-          : undefined;
+    const showSamples = arcade.hasAttribute("data-sample-events");
+    const templates = new Map<number, HTMLTemplateElement>();
+    const locationIndices = new Map<string, number>();
+    const eventsById = new Map<string, number>();
+    for (const template of arcade.querySelectorAll<HTMLTemplateElement>(
+      "[data-room-info]",
+    )) {
+      const index = Number(template.dataset.roomInfo);
+      templates.set(index, template);
+      locationIndices.set(template.dataset.roomName!, index);
+      for (const entry of template.content.querySelectorAll<HTMLElement>(
+        "[data-room-event]",
+      )) {
+        eventsById.set(entry.dataset.roomEvent!, index);
+      }
+    }
+
+    function locationAt(point: Point) {
+      const name = roomAt(point)?.name ?? areaNameAt(point);
+      return name === undefined ? undefined : locationIndices.get(name);
+    }
+
+    function showRoom(index?: number, eventId?: string) {
+      const template = index === undefined ? undefined : templates.get(index);
+      if (showSamples && !eventId) {
+        eventId =
+          template?.content.querySelector<HTMLElement>("[data-room-event]")
+            ?.dataset.roomEvent;
+      }
       if (index === visibleRoom && eventId === selectedEvent) return;
 
       alertsHome.append(alertsSlot);
       if (index !== visibleRoom) {
-        const template = arcade.querySelector<HTMLTemplateElement>(
-          `[data-room-info="${index}"]`,
-        );
         roomTitle.textContent = template?.dataset.roomName ?? "";
         roomTitle.hidden = !template;
         if (template) details.replaceChildren(template.content.cloneNode(true));
@@ -515,24 +560,26 @@ for (let y = 0; y < height; y++) {
       }
     }
 
-    function findRoom(room?: ExpoRoom, atEntrance = false, eventId?: string) {
+    function findRoom(
+      room?: ExpoRoom,
+      atEntrance = false,
+      eventId?: string,
+      areaIndex?: number,
+    ) {
       stopWalking();
       destination = room;
       headingToEntrance = atEntrance;
       const shown = atEntrance ? undefined : (room ?? roomAt(position));
-      const sameRoom =
-        visibleRoom ===
+      const index =
+        areaIndex ??
         (atEntrance ? rooms.length : shown ? rooms.indexOf(shown) : undefined);
+      const sameRoom = visibleRoom === index;
       if (!eventId && selectedEvent && !sameRoom) {
         const url = new URL(location.href);
         url.searchParams.delete("event");
         history.replaceState(history.state, "", url);
       }
-      showRoom(
-        shown,
-        atEntrance,
-        eventId ?? (sameRoom ? selectedEvent : undefined),
-      );
+      showRoom(index, eventId ?? (sameRoom ? selectedEvent : undefined));
       paint();
     }
 
@@ -554,17 +601,32 @@ for (let y = 0; y < height; y++) {
       );
     }
 
-    function move([dx, dy]: Point) {
+    function move([dx, dy]: Point, followingRoute = false) {
       const next: Point = [position[0] + dx, position[1] + dy];
       if (!canMove(position, next)) return false;
       const previousRoom = roomAt(position);
+      const previousLocation = showSamples ? locationAt(position) : undefined;
       const current = roomAt(next);
       if (current !== previousRoom) swingDoor(position, next);
       position = next;
       const place = current?.name ?? areaNameAt(position) ?? "Hallway";
       if (status.textContent !== place) status.textContent = place;
-      if (!selectedEvent && !destination && current && current !== previousRoom)
-        showRoom(current);
+      if (showSamples) {
+        const location = locationAt(position);
+        if (
+          !followingRoute &&
+          location !== undefined &&
+          location !== previousLocation
+        )
+          findRoom(undefined, false, undefined, location);
+      } else if (
+        !selectedEvent &&
+        !destination &&
+        current &&
+        current !== previousRoom
+      ) {
+        showRoom(rooms.indexOf(current));
+      }
       if (
         destination &&
         current === destination &&
@@ -589,7 +651,7 @@ for (let y = 0; y < height; y++) {
         destination = undefined;
         headingToEntrance = false;
       }
-      if (!move([next[0] - position[0], next[1] - position[1]])) {
+      if (!move([next[0] - position[0], next[1] - position[1]], true)) {
         stopWalking();
         paint();
       } else if (walking.length) {
@@ -598,7 +660,12 @@ for (let y = 0; y < height; y++) {
     }
 
     function walkTo(point: Point, room?: ExpoRoom, eventId?: string) {
-      findRoom(room, samePoint(point, entrance), eventId);
+      findRoom(
+        room,
+        samePoint(point, entrance),
+        eventId,
+        showSamples ? locationAt(point) : undefined,
+      );
       walking = routeBetween(position, point).slice(1);
       if (!walking.length) return;
       paint();
@@ -610,27 +677,35 @@ for (let y = 0; y < height; y++) {
       if (!move(direction)) paint();
     }
 
-    const eventsById = new Map(expoEvents.map((event) => [event.id, event]));
-
     function selectEventFromUrl(shouldWalk = false) {
       const id = new URL(location.href).searchParams.get("event");
-      const event = id && eventsById.get(id);
-      if (!event) {
-        if (selectedEvent) showRoom(destination, headingToEntrance);
+      const index = id === null ? undefined : eventsById.get(id);
+      if (id === null || index === undefined) {
+        if (selectedEvent) {
+          showRoom(
+            showSamples
+              ? locationAt(position)
+              : headingToEntrance
+                ? rooms.length
+                : destination
+                  ? rooms.indexOf(destination)
+                  : undefined,
+          );
+        }
         return;
       }
 
-      const room = rooms.find(({ name }) => name === event.room);
-      const atEntrance = event.room === "entrance";
+      const room = rooms[index];
+      const atEntrance = index === rooms.length;
       const target = room
         ? roomCenter(room)
         : atEntrance
           ? entrance
           : undefined;
       if (shouldWalk && target) {
-        walkTo(target, room, event.id);
+        walkTo(target, room, id);
       } else {
-        findRoom(room, atEntrance, event.id);
+        findRoom(room, atEntrance, id, index);
       }
     }
 

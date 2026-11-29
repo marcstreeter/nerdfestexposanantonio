@@ -5,7 +5,7 @@ import { rsvpEndpoint } from "@/lib/rsvp-api";
 import { Button } from "@/components/ui/shadcn/button";
 import { Card } from "@/components/ui/shadcn/card";
 import SelectInput from "./SelectedInput.tsx";
-import { boardGameHost, expoSpeaker, livePrinting } from "./volunteer-roles";
+import { volunteerRoles, type VolunteerRole } from "./volunteer-roles";
 import NameFirstInput from "@components/ui/forms/NameFirstInput.tsx";
 import NameLastInput from "@components/ui/forms/NameLastInput.tsx";
 import Checkbox from "@components/ui/forms/Checkbox.tsx";
@@ -14,10 +14,14 @@ import PhoneInput from "@components/ui/forms/PhoneInput.tsx";
 import TextAreaInput from "@components/ui/forms/TextAreaInput.tsx";
 
 interface Props {
-  volunteerSuggestions?: Record<string, string>;
+  volunteerOnly?: boolean;
+  additionalVolunteerRoles?: VolunteerRole[];
 }
 
-export default function ContactForm({ volunteerSuggestions }: Props) {
+export default function ContactForm({
+  volunteerOnly = false,
+  additionalVolunteerRoles = [],
+}: Props) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
   );
@@ -27,40 +31,45 @@ export default function ContactForm({ volunteerSuggestions }: Props) {
     const role = url.searchParams.get("volunteer");
     if (!role) return;
 
-    const knownRole = [boardGameHost, expoSpeaker, livePrinting].some(
+    const knownRole = [...volunteerRoles, ...additionalVolunteerRoles].some(
       ({ id }) => id === role,
     );
-    const suggestion =
-      volunteerSuggestions && Object.hasOwn(volunteerSuggestions, role)
-        ? volunteerSuggestions[role]
-        : undefined;
-    if (!knownRole && !suggestion) return;
+    if (!knownRole) return;
 
     const { rsvp, setRsvp } = rsvpStore.getState();
-    const interest = suggestion ? "volunteer-other" : role;
-    const notes = rsvp.VolunteerOther.split("; ");
-    setRsvp({
-      ...rsvp,
-      Interests: rsvp.Interests.includes(interest)
-        ? rsvp.Interests
-        : [...rsvp.Interests, interest],
-      VolunteerOther:
-        suggestion && !notes.includes(suggestion)
-          ? [rsvp.VolunteerOther, suggestion].filter(Boolean).join("; ")
-          : rsvp.VolunteerOther,
-    });
+    if (!rsvp.Interests.includes(role)) {
+      setRsvp({ ...rsvp, Interests: [...rsvp.Interests, role] });
+    }
     url.searchParams.delete("volunteer");
     history.replaceState(history.state, "", url);
     if (url.hash === "#signup-volunteering") {
       document.getElementById("signup-volunteering")?.scrollIntoView();
     }
-  }, [volunteerSuggestions]);
+  }, [additionalVolunteerRoles]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (status === "sending") return;
 
-    const { rsvp, addReservation, resetRsvp } = rsvpStore.getState();
+    const {
+      rsvp: draft,
+      addReservation,
+      resetRsvp,
+      setRsvp,
+    } = rsvpStore.getState();
+    // Some autofill tools update the input without updating the saved draft.
+    const fields = new FormData(event.currentTarget);
+    const rsvp = {
+      ...draft,
+      NameFirst: String(fields.get("NameFirst") ?? draft.NameFirst),
+      NameLast: String(fields.get("NameLast") ?? draft.NameLast),
+      ContactEmail: String(fields.get("ContactEmail") ?? draft.ContactEmail),
+      ContactPhone: String(fields.get("ContactPhone") ?? draft.ContactPhone),
+    };
+    const interests = volunteerOnly
+      ? rsvp.Interests.filter((interest) => interest.startsWith("volunteer-"))
+      : rsvp.Interests;
+    setRsvp(rsvp);
     setStatus("sending");
 
     try {
@@ -69,8 +78,9 @@ export default function ContactForm({ volunteerSuggestions }: Props) {
           first: rsvp.NameFirst,
           last: rsvp.NameLast,
         }),
-        rsvp_total: Number(rsvp.Total),
-        rsvp_interests: rsvp.Interests,
+        // The existing endpoint requires an attendee total of at least one.
+        rsvp_total: volunteerOnly ? 1 : Number(rsvp.Total),
+        rsvp_interests: interests,
         rsvp_whoami: browserStore.getState().unique,
         rsvp_network: {
           source: rsvp.Network,
@@ -80,10 +90,11 @@ export default function ContactForm({ volunteerSuggestions }: Props) {
           email: rsvp.ContactEmail,
           phone: rsvp.ContactPhone,
           comment: rsvp.Comment,
-          other_activity: rsvp.Interests.includes("rsvp-other")
+          signup_type: volunteerOnly ? "volunteer" : undefined,
+          other_activity: interests.includes("rsvp-other")
             ? rsvp.InterestsOther
             : undefined,
-          other_volunteer_role: rsvp.Interests.includes("volunteer-other")
+          other_volunteer_role: interests.includes("volunteer-other")
             ? rsvp.VolunteerOther
             : undefined,
         },
@@ -98,8 +109,20 @@ export default function ContactForm({ volunteerSuggestions }: Props) {
       if (!response.ok) {
         throw new Error(`Signup request failed with status ${response.status}`);
       }
-      addReservation(rsvp);
-      resetRsvp();
+      if (volunteerOnly) {
+        const draft = rsvpStore.getState().rsvp;
+        setRsvp({
+          ...draft,
+          Interests: draft.Interests.filter(
+            (interest) => !interest.startsWith("volunteer-"),
+          ),
+          VolunteerOther: "",
+          Comment: "",
+        });
+      } else {
+        addReservation(rsvp);
+        resetRsvp();
+      }
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -108,6 +131,7 @@ export default function ContactForm({ volunteerSuggestions }: Props) {
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit}
       onChange={() => {
         if (status === "sent" || status === "error") setStatus("idle");
@@ -121,61 +145,66 @@ export default function ContactForm({ volunteerSuggestions }: Props) {
         >
           <h2 id="signup-details">Your details</h2>
           <p className="muted">
-            We use your details to plan the expo and contact you about your
-            signup.
+            {volunteerOnly
+              ? "We’ll use your details to contact you about volunteering."
+              : "We use your details to plan the expo and contact you about your signup."}
           </p>
           <div className="signup-contact">
             <NameFirstInput id="NameFirst" required />
             <NameLastInput id="NameLast" required />
             <EmailInput id="ContactEmail" label="Email address" required />
             <PhoneInput id="ContactPhone" label="Phone number" required />
-            <SelectInput
-              stateKey="Total"
-              id="Total"
-              label="Party size"
-              options={["1", "2", "3", "4", "5"]}
-              required
-            />
+            {!volunteerOnly && (
+              <SelectInput
+                stateKey="Total"
+                id="Total"
+                label="Party size"
+                options={["1", "2", "3", "4", "5"]}
+                required
+              />
+            )}
           </div>
         </Card>
-        <Card
-          role="region"
-          className="signup-card"
-          aria-labelledby="signup-activities"
-        >
-          <h2 id="signup-activities">Activity interests</h2>
-          <p className="muted">
-            Select any activities you’d like to see or play.
-          </p>
-          <Checkbox
-            id="Interests"
-            other
-            otherKey="rsvp-other"
-            otherLabel="Other activity interest"
-            options={[
-              { label: "3D Printing in Action", id: "rsvp-event-3dprinting" },
-              { label: "Comic Books", id: "rsvp-event-comics" },
-              { label: "Dungeons & Dragons", id: "rsvp-games-dnd" },
-              { label: "Pokémon", id: "rsvp-games-pokemon" },
-              { label: "Magic", id: "rsvp-games-magic" },
-              { label: "Team Yankee", id: "rsvp-games-teamyankee" },
-              {
-                label: "Tabletop Games for Beginners",
-                id: "rsvp-speaker-tabletop",
-              },
-              {
-                label: "Tips for Trading Card Grading & Selling",
-                id: "rsvp-speaker-tradingcards",
-              },
-              {
-                label: "Top 5 Filaments",
-                id: "rsvp-speaker-5filaments",
-              },
-              { label: "Free raffle giveaways", id: "rsvp-perks-raffle" },
-              { label: "Other", id: "rsvp-other" },
-            ]}
-          />
-        </Card>
+        {!volunteerOnly && (
+          <Card
+            role="region"
+            className="signup-card"
+            aria-labelledby="signup-activities"
+          >
+            <h2 id="signup-activities">Activity interests</h2>
+            <p className="muted">
+              Select any activities you’d like to see or play.
+            </p>
+            <Checkbox
+              id="Interests"
+              other
+              otherKey="rsvp-other"
+              otherLabel="Other activity interest"
+              options={[
+                { label: "3D Printing in Action", id: "rsvp-event-3dprinting" },
+                { label: "Comic Books", id: "rsvp-event-comics" },
+                { label: "Dungeons & Dragons", id: "rsvp-games-dnd" },
+                { label: "Pokémon", id: "rsvp-games-pokemon" },
+                { label: "Magic", id: "rsvp-games-magic" },
+                { label: "Team Yankee", id: "rsvp-games-teamyankee" },
+                {
+                  label: "Tabletop Games for Beginners",
+                  id: "rsvp-speaker-tabletop",
+                },
+                {
+                  label: "Tips for Trading Card Grading & Selling",
+                  id: "rsvp-speaker-tradingcards",
+                },
+                {
+                  label: "Top 5 Filaments",
+                  id: "rsvp-speaker-5filaments",
+                },
+                { label: "Free raffle giveaways", id: "rsvp-perks-raffle" },
+                { label: "Other", id: "rsvp-other" },
+              ]}
+            />
+          </Card>
+        )}
         <Card
           role="region"
           className="signup-card"
@@ -192,21 +221,8 @@ export default function ContactForm({ volunteerSuggestions }: Props) {
             otherField="VolunteerOther"
             otherLabel="Other volunteer role"
             options={[
-              boardGameHost,
-              expoSpeaker,
-              { label: "Setup", id: "volunteer-setup" },
-              { label: "Take down", id: "volunteer-take-down" },
-              { label: "Raffle desk", id: "volunteer-raffle-desk" },
-              { label: "Popcorn machine", id: "volunteer-popcorn-machine" },
-              {
-                label: "TriForce Challenge (family friendly cosplay)",
-                id: "volunteer-triforce-challenge",
-              },
-              {
-                label: "D&D Dungeon Master",
-                id: "volunteer-dnd-dungeon-master",
-              },
-              livePrinting,
+              ...volunteerRoles,
+              ...additionalVolunteerRoles,
               { label: "Other", id: "volunteer-other" },
             ]}
           />
@@ -243,12 +259,19 @@ export default function ContactForm({ volunteerSuggestions }: Props) {
         </Card>
         <div className="signup-action">
           <Button type="submit" disabled={status === "sending"}>
-            {status === "sending" ? "Sending…" : "Confirm signup"}
+            {status === "sending"
+              ? "Sending…"
+              : volunteerOnly
+                ? "Sign up to volunteer"
+                : "Confirm signup"}
           </Button>
         </div>
       </fieldset>
       <p className="signup-status" role="status">
-        {status === "sent" && "Thanks! We received your signup."}
+        {status === "sent" &&
+          (volunteerOnly
+            ? "Thanks! We received your volunteer signup."
+            : "Thanks! We received your signup.")}
         {status === "error" &&
           "We couldn’t send your signup. Your answers are still here. Please try again."}
       </p>

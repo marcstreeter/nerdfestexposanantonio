@@ -1,19 +1,23 @@
 ---
+import { ArrowUpRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import Arcade from "@components/review/Arcade.astro";
-import { expoEvents } from "@components/review/expo-events";
+import { demoEvents, demoLineup } from "@components/review-b/demo-events";
 import PreviewLayout from "@components/review-b/PreviewLayout.astro";
-import { event, previewBase, rsvpUrl } from "@components/review-b/content";
+import {
+  event,
+  eventScheduleTitle,
+  previewBase,
+  rsvpUrl,
+} from "@components/review-b/content";
 ---
 
-<PreviewLayout title="Schedule & Map">
+<PreviewLayout title={eventScheduleTitle}>
   <div class="wrap retro-interior">
     <header class="retro-page-heading">
-      <p class="retro-eyebrow">Beyond the Arcade</p>
-      <h1>Schedule &amp; Map</h1>
+      <h1>{eventScheduleTitle}</h1>
       <p>
-        The schedule for {event.date} will be posted here when it’s announced. Try
-        the interactive map and explore the 2026 lineup below.
+        Activities for {event.date} are still being planned. The times below are tentative.
       </p>
       <div class="retro-actions">
         <a
@@ -28,59 +32,47 @@ import { event, previewBase, rsvpUrl } from "@components/review-b/content";
             variant: "outline",
             className: "retro-button",
           })}
-          href={`${previewBase}signup/`}>Volunteer or RSVP</a
+          href={`${previewBase}signup/`}>Volunteer</a
         >
-        <a
-          class={buttonVariants({
-            variant: "outline",
-            className: "retro-button",
-          })}
-          href={rsvpUrl}>RSVP</a
+        <a class={buttonVariants({ className: "retro-button" })} href={rsvpUrl}
+          >RSVP <ArrowUpRight aria-hidden="true" /></a
         >
       </div>
     </header>
     <section id="arcade" class="retro-map" aria-labelledby="expo-map-title">
       <h2 id="expo-map-title">Expo Map</h2>
       <p id="arcade-help">
-        Tap room for details. Activities shown are from 2026.
+        Tap a room to see a sample activity. Room labels are from the previous
+        expo.
         <span class="sr-only">Use the arrow keys to move the bot.</span>
       </p>
-      <Arcade showEventAlerts={false} showRoomPicker={false} />
+      <Arcade
+        showEventAlerts={false}
+        showRoomPicker={false}
+        sampleEvents={demoEvents}
+      />
     </section>
-    <section class="retro-schedule" aria-labelledby="previous-lineup">
-      <h2 id="previous-lineup">2026 expo lineup</h2>
+    <section class="retro-schedule" aria-labelledby="expo-lineup">
+      <h2 id="expo-lineup">Expo lineup</h2>
       <ul class="event-list">
         {
-          expoEvents.map(({ id, kind, time, title, venue, hosts, room }) => (
-            <li class="event-card" data-event={id}>
+          demoLineup.map(({ id, kind, time, title }) => (
+            <li class="event-card">
               <span class="event-time">
                 {kind === "exhibit" ? "Exhibit" : time}
               </span>
-              <div>
-                <h3>
-                  {room === "entrance" ? (
-                    title
-                  ) : (
-                    <a href={`?event=${id}#arcade`} data-open-event={id}>
-                      {title}
-                    </a>
-                  )}
-                </h3>
-                <p>{[venue, ...hosts].join(" · ")}</p>
-              </div>
-              {room !== "entrance" && (
-                <a
-                  class={buttonVariants({
-                    variant: "outline",
-                    className: "retro-button",
-                  })}
-                  href={`?event=${id}#arcade`}
-                  data-open-event={id}
-                  aria-label={`Find ${title} on the map`}
-                >
-                  Find on map
-                </a>
-              )}
+              <h3>TBD</h3>
+              <a
+                class={buttonVariants({
+                  variant: "outline",
+                  className: "retro-button",
+                })}
+                href={`?event=${id}#arcade`}
+                data-open-event={id}
+                aria-label={`Preview on map: ${title}`}
+              >
+                Preview on map
+              </a>
             </li>
           ))
         }
