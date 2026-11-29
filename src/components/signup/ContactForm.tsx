@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { rsvpStore } from "@/stores/rsvp";
 import { browserStore } from "@/stores/uuid.ts";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
@@ -24,6 +24,9 @@ export default function ContactForm({
 }: Props) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
+  );
+  const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
+    undefined,
   );
 
   useEffect(() => {
@@ -99,16 +102,30 @@ export default function ContactForm({
             : undefined,
         },
       };
+      let body = JSON.stringify(bodyData);
+      if (
+        volunteerOnly ||
+        interests.some((interest) => interest.startsWith("volunteer-"))
+      ) {
+        if (volunteerAttempt.current?.body !== body) {
+          volunteerAttempt.current = { body, id: crypto.randomUUID() };
+        }
+        body = JSON.stringify({
+          ...bodyData,
+          volunteer_submission_id: volunteerAttempt.current.id,
+        });
+      }
       const response = await fetch(rsvpEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(bodyData),
+        body,
       });
       if (!response.ok) {
         throw new Error(`Signup request failed with status ${response.status}`);
       }
+      volunteerAttempt.current = undefined;
       if (volunteerOnly) {
         const draft = rsvpStore.getState().rsvp;
         setRsvp({
