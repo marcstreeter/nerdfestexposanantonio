@@ -92,6 +92,18 @@
   background-color: var(--page);
 }
 
+.signup-field .form-control[aria-invalid="true"] {
+  border-color: #bb7b1b;
+}
+
+.signup-format-error {
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.35rem;
+  background: #ffefc7;
+  color: #432c05;
+  line-height: 1.4;
+}
+
 .signup-field textarea {
   resize: vertical;
 }

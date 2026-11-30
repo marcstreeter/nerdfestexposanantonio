@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/shadcn/input";
-import React from "react";
+import React, { useId, useState } from "react";
 import { useStore } from "zustand";
 import { rsvpStore, type RSVP } from "@/stores/rsvp";
 import {
@@ -34,8 +34,21 @@ export default function Component({
   formatHint,
 }: Props) {
   const value = useStore(rsvpStore, (state) => state.rsvp[id]);
+  const [invalidFormat, setInvalidFormat] = useState(false);
+  const formatErrorId = useId();
+  const description = invalidFormat
+    ? [describedBy, formatErrorId].filter(Boolean).join(" ")
+    : describedBy;
+
+  const checkFormat = (input: HTMLInputElement) => {
+    const { patternMismatch, typeMismatch } = input.validity;
+    const message = (patternMismatch || typeMismatch) && formatHint;
+    input.setCustomValidity(message || "");
+    setInvalidFormat(Boolean(message));
+  };
+
   const handler = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (formatHint) event.currentTarget.setCustomValidity("");
+    if (formatHint) checkFormat(event.currentTarget);
     const store = rsvpStore.getState();
     store.setRsvp({
       ...store.rsvp,
@@ -58,13 +71,16 @@ export default function Component({
         pattern={pattern}
         title={formatHint}
         onInvalid={(event) => {
-          if (formatHint && event.currentTarget.validity.patternMismatch) {
-            event.currentTarget.setCustomValidity(formatHint);
-          }
+          if (formatHint) checkFormat(event.currentTarget);
         }}
-        aria-describedby={describedBy}
-        aria-invalid={invalid}
+        aria-describedby={description}
+        aria-invalid={invalid || invalidFormat || undefined}
       />
+      {invalidFormat && (
+        <small id={formatErrorId} className="signup-format-error" role="status">
+          {formatHint}
+        </small>
+      )}
     </div>
   );
 }
