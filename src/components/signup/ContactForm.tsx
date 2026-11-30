@@ -1,10 +1,13 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { Check, Info } from "lucide-react";
+import { useStore } from "zustand";
 import { rsvpStore } from "@/stores/rsvp";
 import { browserStore } from "@/stores/uuid.ts";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
 import { Button } from "@/components/ui/shadcn/button";
 import { Card } from "@/components/ui/shadcn/card";
 import SelectInput from "./SelectedInput.tsx";
+import SignupProgress from "./SignupProgress.tsx";
 import { volunteerRoles, type VolunteerRole } from "./volunteer-roles";
 import NameFirstInput from "@components/ui/forms/NameFirstInput.tsx";
 import NameLastInput from "@components/ui/forms/NameLastInput.tsx";
@@ -28,6 +31,32 @@ export default function ContactForm({
   const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
     undefined,
   );
+  const receipt = useRef<HTMLDivElement>(null);
+  const errorNotice = useRef<HTMLParagraphElement>(null);
+  const [contactMissing, setContactMissing] = useState(false);
+  const contactHint = useId();
+  const contactWarning = `${contactHint}-warning`;
+  const contactDescription = contactMissing
+    ? `${contactHint} ${contactWarning}`
+    : contactHint;
+  const hasVolunteerSignup = useStore(
+    rsvpStore,
+    ({ hasVolunteerSignup, sent }) =>
+      hasVolunteerSignup ||
+      sent.some(({ rsvp }) =>
+        rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
+      ),
+  );
+  const volunteering = useStore(rsvpStore, ({ rsvp }) =>
+    rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
+  );
+  const isRepeat = hasVolunteerSignup && (volunteerOnly || volunteering);
+  const busy = status === "sending";
+
+  useEffect(() => {
+    if (status === "sent") receipt.current?.focus();
+    if (status === "error") errorNotice.current?.focus();
+  }, [status]);
 
   useEffect(() => {
     const url = new URL(location.href);
@@ -52,13 +81,14 @@ export default function ContactForm({
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (status === "sending") return;
+    if (busy) return;
 
     const {
       rsvp: draft,
       addReservation,
       resetRsvp,
       setRsvp,
+      markVolunteerSignup,
     } = rsvpStore.getState();
     // Some autofill tools update the input without updating the saved draft.
     const fields = new FormData(event.currentTarget);
@@ -66,14 +96,28 @@ export default function ContactForm({
       ...draft,
       NameFirst: String(fields.get("NameFirst") ?? draft.NameFirst),
       NameLast: String(fields.get("NameLast") ?? draft.NameLast),
-      ContactEmail: String(fields.get("ContactEmail") ?? draft.ContactEmail),
-      ContactPhone: String(fields.get("ContactPhone") ?? draft.ContactPhone),
+      ContactEmail: String(
+        fields.get("ContactEmail") ?? draft.ContactEmail,
+      ).trim(),
+      ContactPhone: String(
+        fields.get("ContactPhone") ?? draft.ContactPhone,
+      ).trim(),
     };
+    if (!rsvp.ContactEmail && !rsvp.ContactPhone) {
+      setContactMissing(true);
+      event.currentTarget
+        .querySelector<HTMLInputElement>("#ContactEmail")
+        ?.focus();
+      return;
+    }
+    setContactMissing(false);
     const interests = volunteerOnly
       ? rsvp.Interests.filter((interest) => interest.startsWith("volunteer-"))
       : rsvp.Interests;
+    const isVolunteerSubmission =
+      volunteerOnly ||
+      interests.some((interest) => interest.startsWith("volunteer-"));
     setRsvp(rsvp);
-    setStatus("sending");
 
     try {
       const bodyData = {
@@ -103,10 +147,7 @@ export default function ContactForm({
         },
       };
       let body = JSON.stringify(bodyData);
-      if (
-        volunteerOnly ||
-        interests.some((interest) => interest.startsWith("volunteer-"))
-      ) {
+      if (isVolunteerSubmission) {
         if (volunteerAttempt.current?.body !== body) {
           volunteerAttempt.current = { body, id: crypto.randomUUID() };
         }
@@ -115,17 +156,20 @@ export default function ContactForm({
           volunteer_submission_id: volunteerAttempt.current.id,
         });
       }
+      setStatus("sending");
       const response = await fetch(rsvpEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body,
+        signal: AbortSignal.timeout(30000),
       });
       if (!response.ok) {
         throw new Error(`Signup request failed with status ${response.status}`);
       }
       volunteerAttempt.current = undefined;
+      if (isVolunteerSubmission) markVolunteerSignup();
       if (volunteerOnly) {
         const draft = rsvpStore.getState().rsvp;
         setRsvp({
@@ -155,6 +199,14 @@ export default function ContactForm({
       method="post"
       onSubmit={handleSubmit}
       onChange={(event) => {
+        const { target } = event;
+        if (
+          target instanceof HTMLInputElement &&
+          (target.name === "ContactEmail" || target.name === "ContactPhone") &&
+          target.value.trim()
+        ) {
+          setContactMissing(false);
+        }
         // Radix dispatches a click from its hidden input when a checkbox resets.
         if (event.nativeEvent.type !== "click") clearStatus();
       }}
@@ -164,7 +216,37 @@ export default function ContactForm({
         }
       }}
     >
-      <fieldset className="signup-fields" disabled={status === "sending"}>
+      <div
+        className={
+          status === "sent" ? "signup-receipt" : "signup-receipt signup-repeat"
+        }
+        role="status"
+        tabIndex={-1}
+        ref={receipt}
+      >
+        {(status === "sent" || hasVolunteerSignup) && (
+          <>
+            {status === "sent" ? (
+              <Check aria-hidden="true" />
+            ) : (
+              <Info aria-hidden="true" />
+            )}
+            <div>
+              <strong>
+                {status === "sent"
+                  ? "Signup received!"
+                  : "Volunteer signup already received"}
+              </strong>
+              <p>
+                {status === "sent"
+                  ? "Thanks for signing up for Nerd Fest + Expo."
+                  : "A volunteer signup was already sent from this browser. You can still send another."}
+              </p>
+            </div>
+          </>
+        )}
+      </div>
+      <fieldset className="signup-fields" disabled={busy}>
         <Card
           role="region"
           className="signup-card"
@@ -176,11 +258,34 @@ export default function ContactForm({
               ? "We’ll use your details to contact you about volunteering."
               : "We use your details to plan the expo and contact you about your signup."}
           </p>
+          <p id={contactHint}>
+            Enter at least one email address or phone number.
+          </p>
           <div className="signup-contact">
             <NameFirstInput id="NameFirst" required />
             <NameLastInput id="NameLast" required />
-            <EmailInput id="ContactEmail" label="Email address" required />
-            <PhoneInput id="ContactPhone" label="Phone number" required />
+            <EmailInput
+              id="ContactEmail"
+              label="Email address"
+              describedBy={contactDescription}
+              invalid={contactMissing || undefined}
+            />
+            <PhoneInput
+              id="ContactPhone"
+              label="Phone number"
+              describedBy={contactDescription}
+              invalid={contactMissing || undefined}
+            />
+            {contactMissing && (
+              <p
+                id={contactWarning}
+                className="signup-contact-warning"
+                role="alert"
+              >
+                We need an email address or phone number before we can sign you
+                up.
+              </p>
+            )}
             {!volunteerOnly && (
               <SelectInput
                 stateKey="Total"
@@ -285,23 +390,27 @@ export default function ContactForm({
           </div>
         </Card>
         <div className="signup-action">
-          <Button type="submit" disabled={status === "sending"}>
+          <Button type="submit" disabled={busy}>
             {status === "sending"
               ? "Sending…"
-              : volunteerOnly
-                ? "Sign up to volunteer"
-                : "Confirm signup"}
+              : isRepeat
+                ? "Sign up again"
+                : volunteerOnly
+                  ? "Sign up to volunteer"
+                  : "Confirm signup"}
           </Button>
         </div>
       </fieldset>
-      <p className="signup-status" role="status">
-        {status === "sent" &&
-          (volunteerOnly
-            ? "Thanks! We received your volunteer signup."
-            : "Thanks! We received your signup.")}
+      <p
+        className="signup-status"
+        role="status"
+        tabIndex={-1}
+        ref={errorNotice}
+      >
         {status === "error" &&
           "We couldn’t send your signup. Your answers are still here. Please try again."}
       </p>
+      {status === "sending" && <SignupProgress />}
     </form>
   );
 }

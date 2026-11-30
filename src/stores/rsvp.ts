@@ -23,12 +23,14 @@ export type StoreSentState = {
 export type StoreState = {
   rsvp: RSVP;
   sent: StoreSentState[];
+  hasVolunteerSignup: boolean;
 };
 
 export type StoreActions = {
   setRsvp: (nextRsvp: RSVP) => void;
   resetRsvp: () => void;
   addReservation: (savedReservation: RSVP) => void;
+  markVolunteerSignup: () => void;
 };
 
 const initialState: RSVP = {
@@ -52,10 +54,12 @@ export const rsvpStore = createStore<Store>()(
     (set) => ({
       rsvp: { ...initialState },
       sent: [],
+      hasVolunteerSignup: false,
       setRsvp: (rsvp) => set({ rsvp }),
       resetRsvp: () => set({ rsvp: { ...initialState } }),
       addReservation: (rsvp: RSVP) =>
         set((state) => ({ sent: [...state.sent, { uuid: "", rsvp }] })),
+      markVolunteerSignup: () => set({ hasVolunteerSignup: true }),
     }),
     { name: "rsvp-storage" },
   ),
