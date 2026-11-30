@@ -15,6 +15,8 @@ export default ({ label = "E-mail", id, ...props }: Props) => (
     autocomplete="email"
     inputType="email"
     inputMode="email"
+    pattern={String.raw`[^@\s]+@[^@.\s]+(?:\.[^@.\s]+)+`}
+    formatHint="Enter an email address with a full domain, like name@example.com."
     {...props}
   />
 );
