@@ -3,7 +3,7 @@ import { Check, Info } from "lucide-react";
 import { useStore } from "zustand";
 import { rsvpStore } from "@/stores/rsvp";
 import { browserStore } from "@/stores/uuid.ts";
-import { hasSavedVolunteerSignup, rsvpEndpoint } from "@/lib/rsvp-api";
+import { rsvpEndpoint } from "@/lib/rsvp-api";
 import { Button } from "@/components/ui/shadcn/button";
 import { Card } from "@/components/ui/shadcn/card";
 import SelectInput from "./SelectedInput.tsx";
@@ -25,17 +25,14 @@ export default function ContactForm({
   volunteerOnly = false,
   additionalVolunteerRoles = [],
 }: Props) {
-  const [status, setStatus] = useState<
-    "idle" | "checking" | "sending" | "sent" | "error"
-  >("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle",
+  );
   const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
     undefined,
   );
-  const previousSignupCheck = useRef<Promise<void> | undefined>(undefined);
   const receipt = useRef<HTMLDivElement>(null);
   const errorNotice = useRef<HTMLParagraphElement>(null);
-  const submitButton = useRef<HTMLButtonElement>(null);
-  const [confirmRepeat, setConfirmRepeat] = useState(false);
   const [contactMissing, setContactMissing] = useState(false);
   const contactHint = useId();
   const contactWarning = `${contactHint}-warning`;
@@ -44,43 +41,22 @@ export default function ContactForm({
     : contactHint;
   const hasVolunteerSignup = useStore(
     rsvpStore,
-    (state) => state.hasVolunteerSignup,
+    ({ hasVolunteerSignup, sent }) =>
+      hasVolunteerSignup ||
+      sent.some(({ rsvp }) =>
+        rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
+      ),
   );
   const volunteering = useStore(rsvpStore, ({ rsvp }) =>
     rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
   );
-  const isVolunteerSignup = volunteerOnly || volunteering;
-  const isRepeat = hasVolunteerSignup && isVolunteerSignup;
-  const busy = status === "checking" || status === "sending";
-
-  useEffect(() => {
-    const { hasVolunteerSignup, sent, markVolunteerSignup } =
-      rsvpStore.getState();
-    if (hasVolunteerSignup) return;
-    if (
-      sent.some(({ rsvp }) =>
-        rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
-      )
-    ) {
-      markVolunteerSignup();
-      return;
-    }
-
-    const browserUuid = browserStore.getState().unique.uuid;
-    if (browserUuid) {
-      previousSignupCheck.current = hasSavedVolunteerSignup(browserUuid).then(
-        (registered) => {
-          if (registered) markVolunteerSignup();
-        },
-      );
-    }
-  }, []);
+  const isRepeat = hasVolunteerSignup && (volunteerOnly || volunteering);
+  const busy = status === "sending";
 
   useEffect(() => {
     if (status === "sent") receipt.current?.focus();
     if (status === "error") errorNotice.current?.focus();
-    if (status === "idle" && confirmRepeat) submitButton.current?.focus();
-  }, [confirmRepeat, status]);
+  }, [status]);
 
   useEffect(() => {
     const url = new URL(location.href);
@@ -142,18 +118,8 @@ export default function ContactForm({
       volunteerOnly ||
       interests.some((interest) => interest.startsWith("volunteer-"));
     setRsvp(rsvp);
-    setStatus("checking");
 
     try {
-      if (isVolunteerSubmission) {
-        await previousSignupCheck.current;
-        if (rsvpStore.getState().hasVolunteerSignup && !confirmRepeat) {
-          setConfirmRepeat(true);
-          setStatus("idle");
-          return;
-        }
-      }
-
       const bodyData = {
         rsvp_name: JSON.stringify({
           first: rsvp.NameFirst,
@@ -204,7 +170,6 @@ export default function ContactForm({
       }
       volunteerAttempt.current = undefined;
       if (isVolunteerSubmission) markVolunteerSignup();
-      setConfirmRepeat(false);
       if (volunteerOnly) {
         const draft = rsvpStore.getState().rsvp;
         setRsvp({
@@ -226,7 +191,6 @@ export default function ContactForm({
   };
 
   const clearStatus = () => {
-    setConfirmRepeat(false);
     if (status === "sent" || status === "error") setStatus("idle");
   };
 
@@ -252,10 +216,21 @@ export default function ContactForm({
         }
       }}
     >
-      <div className="signup-receipt" role="status" tabIndex={-1} ref={receipt}>
+      <div
+        className={
+          status === "sent" ? "signup-receipt" : "signup-receipt signup-repeat"
+        }
+        role="status"
+        tabIndex={-1}
+        ref={receipt}
+      >
         {(status === "sent" || hasVolunteerSignup) && (
           <>
-            <Check aria-hidden="true" />
+            {status === "sent" ? (
+              <Check aria-hidden="true" />
+            ) : (
+              <Info aria-hidden="true" />
+            )}
             <div>
               <strong>
                 {status === "sent"
@@ -414,42 +389,16 @@ export default function ContactForm({
             <TextAreaInput id="Comment" label="Additional comments or notes" />
           </div>
         </Card>
-        <div className="signup-repeat" role="status">
-          {confirmRepeat && (
-            <>
-              <Info aria-hidden="true" />
-              <p>
-                Send another volunteer signup? This will create a new signup.
-              </p>
-            </>
-          )}
-        </div>
         <div className="signup-action">
-          <Button ref={submitButton} type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy}>
             {status === "sending"
               ? "Sending…"
-              : status === "checking"
-                ? "Checking…"
-                : confirmRepeat
-                  ? "Send another signup"
-                  : isRepeat
-                    ? "Sign up again"
-                    : volunteerOnly
-                      ? "Sign up to volunteer"
-                      : "Confirm signup"}
+              : isRepeat
+                ? "Sign up again"
+                : volunteerOnly
+                  ? "Sign up to volunteer"
+                  : "Confirm signup"}
           </Button>
-          {confirmRepeat && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                clearStatus();
-                submitButton.current?.focus();
-              }}
-            >
-              Cancel
-            </Button>
-          )}
         </div>
       </fieldset>
       <p

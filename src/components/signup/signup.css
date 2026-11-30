@@ -130,19 +130,12 @@
   line-height: 1.35;
 }
 
-.signup-action {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
 .signup-action button {
   width: 100%;
   min-height: 48px;
 }
 
-.signup-receipt:not(:empty),
-.signup-repeat:not(:empty) {
+.signup-receipt:not(:empty) {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
@@ -151,8 +144,7 @@
   border-radius: 0.65rem;
 }
 
-.signup-receipt:empty,
-.signup-repeat:empty {
+.signup-receipt:empty {
   display: none;
 }
 
@@ -174,13 +166,11 @@
   font-size: 1.2rem;
 }
 
-.signup-receipt svg,
-.signup-repeat svg {
+.signup-receipt svg {
   flex: none;
 }
 
-.signup-receipt p,
-.signup-repeat p {
+.signup-receipt p {
   margin: 0;
 }
 
