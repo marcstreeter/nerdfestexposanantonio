@@ -130,9 +130,64 @@
   line-height: 1.35;
 }
 
+.signup-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .signup-action button {
   width: 100%;
   min-height: 48px;
+}
+
+.signup-receipt:not(:empty),
+.signup-repeat:not(:empty) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid;
+  border-radius: 0.65rem;
+}
+
+.signup-receipt:empty,
+.signup-repeat:empty {
+  display: none;
+}
+
+.signup-receipt:not(:empty) {
+  margin-bottom: 1rem;
+  scroll-margin-top: 6rem;
+  border-color: #2f8251;
+  color: #102f20;
+  background: #d9f9e5;
+}
+
+.signup-receipt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.signup-receipt strong {
+  display: block;
+  font-size: 1.2rem;
+}
+
+.signup-receipt svg,
+.signup-repeat svg {
+  flex: none;
+}
+
+.signup-receipt p,
+.signup-repeat p {
+  margin: 0;
+}
+
+.signup-repeat:not(:empty) {
+  border-color: #bb7b1b;
+  color: #432c05;
+  background: #ffefc7;
 }
 
 .signup-status:not(:empty) {

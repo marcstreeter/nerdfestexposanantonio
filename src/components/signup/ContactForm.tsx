@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Check, Info } from "lucide-react";
+import { useStore } from "zustand";
 import { rsvpStore } from "@/stores/rsvp";
 import { browserStore } from "@/stores/uuid.ts";
-import { rsvpEndpoint } from "@/lib/rsvp-api";
+import { hasSavedVolunteerSignup, rsvpEndpoint } from "@/lib/rsvp-api";
 import { Button } from "@/components/ui/shadcn/button";
 import { Card } from "@/components/ui/shadcn/card";
 import SelectInput from "./SelectedInput.tsx";
@@ -28,6 +30,47 @@ export default function ContactForm({
   const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
     undefined,
   );
+  const previousSignupCheck = useRef<Promise<void> | undefined>(undefined);
+  const receipt = useRef<HTMLDivElement>(null);
+  const submitButton = useRef<HTMLButtonElement>(null);
+  const [confirmRepeat, setConfirmRepeat] = useState(false);
+  const hasVolunteerSignup = useStore(
+    rsvpStore,
+    (state) => state.hasVolunteerSignup,
+  );
+  const volunteering = useStore(rsvpStore, ({ rsvp }) =>
+    rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
+  );
+  const isVolunteerSignup = volunteerOnly || volunteering;
+  const isRepeat = hasVolunteerSignup && isVolunteerSignup;
+
+  useEffect(() => {
+    const { hasVolunteerSignup, sent, markVolunteerSignup } =
+      rsvpStore.getState();
+    if (hasVolunteerSignup) return;
+    if (
+      sent.some(({ rsvp }) =>
+        rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
+      )
+    ) {
+      markVolunteerSignup();
+      return;
+    }
+
+    const browserUuid = browserStore.getState().unique.uuid;
+    if (browserUuid) {
+      previousSignupCheck.current = hasSavedVolunteerSignup(browserUuid).then(
+        (registered) => {
+          if (registered) markVolunteerSignup();
+        },
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    if (status === "sent") receipt.current?.focus();
+    if (status === "idle" && confirmRepeat) submitButton.current?.focus();
+  }, [confirmRepeat, status]);
 
   useEffect(() => {
     const url = new URL(location.href);
@@ -59,6 +102,7 @@ export default function ContactForm({
       addReservation,
       resetRsvp,
       setRsvp,
+      markVolunteerSignup,
     } = rsvpStore.getState();
     // Some autofill tools update the input without updating the saved draft.
     const fields = new FormData(event.currentTarget);
@@ -72,10 +116,22 @@ export default function ContactForm({
     const interests = volunteerOnly
       ? rsvp.Interests.filter((interest) => interest.startsWith("volunteer-"))
       : rsvp.Interests;
+    const isVolunteerSubmission =
+      volunteerOnly ||
+      interests.some((interest) => interest.startsWith("volunteer-"));
     setRsvp(rsvp);
     setStatus("sending");
 
     try {
+      if (isVolunteerSubmission) {
+        await previousSignupCheck.current;
+        if (rsvpStore.getState().hasVolunteerSignup && !confirmRepeat) {
+          setConfirmRepeat(true);
+          setStatus("idle");
+          return;
+        }
+      }
+
       const bodyData = {
         rsvp_name: JSON.stringify({
           first: rsvp.NameFirst,
@@ -103,10 +159,7 @@ export default function ContactForm({
         },
       };
       let body = JSON.stringify(bodyData);
-      if (
-        volunteerOnly ||
-        interests.some((interest) => interest.startsWith("volunteer-"))
-      ) {
+      if (isVolunteerSubmission) {
         if (volunteerAttempt.current?.body !== body) {
           volunteerAttempt.current = { body, id: crypto.randomUUID() };
         }
@@ -126,6 +179,8 @@ export default function ContactForm({
         throw new Error(`Signup request failed with status ${response.status}`);
       }
       volunteerAttempt.current = undefined;
+      if (isVolunteerSubmission) markVolunteerSignup();
+      setConfirmRepeat(false);
       if (volunteerOnly) {
         const draft = rsvpStore.getState().rsvp;
         setRsvp({
@@ -147,6 +202,7 @@ export default function ContactForm({
   };
 
   const clearStatus = () => {
+    setConfirmRepeat(false);
     if (status === "sent" || status === "error") setStatus("idle");
   };
 
@@ -164,6 +220,25 @@ export default function ContactForm({
         }
       }}
     >
+      <div className="signup-receipt" role="status" tabIndex={-1} ref={receipt}>
+        {(status === "sent" || hasVolunteerSignup) && (
+          <>
+            <Check aria-hidden="true" />
+            <div>
+              <strong>
+                {status === "sent"
+                  ? "Signup received!"
+                  : "Volunteer signup already received"}
+              </strong>
+              <p>
+                {status === "sent"
+                  ? "Thanks for signing up for Nerd Fest + Expo."
+                  : "A volunteer signup was already sent from this browser. You can still send another."}
+              </p>
+            </div>
+          </>
+        )}
+      </div>
       <fieldset className="signup-fields" disabled={status === "sending"}>
         <Card
           role="region"
@@ -284,21 +359,47 @@ export default function ContactForm({
             <TextAreaInput id="Comment" label="Additional comments or notes" />
           </div>
         </Card>
+        <div className="signup-repeat" role="status">
+          {confirmRepeat && (
+            <>
+              <Info aria-hidden="true" />
+              <p>
+                Send another volunteer signup? This will create a new signup.
+              </p>
+            </>
+          )}
+        </div>
         <div className="signup-action">
-          <Button type="submit" disabled={status === "sending"}>
+          <Button
+            ref={submitButton}
+            type="submit"
+            disabled={status === "sending"}
+          >
             {status === "sending"
               ? "Sending…"
-              : volunteerOnly
-                ? "Sign up to volunteer"
-                : "Confirm signup"}
+              : confirmRepeat
+                ? "Send another signup"
+                : isRepeat
+                  ? "Sign up again"
+                  : volunteerOnly
+                    ? "Sign up to volunteer"
+                    : "Confirm signup"}
           </Button>
+          {confirmRepeat && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                clearStatus();
+                submitButton.current?.focus();
+              }}
+            >
+              Cancel
+            </Button>
+          )}
         </div>
       </fieldset>
       <p className="signup-status" role="status">
-        {status === "sent" &&
-          (volunteerOnly
-            ? "Thanks! We received your volunteer signup."
-            : "Thanks! We received your signup.")}
         {status === "error" &&
           "We couldn’t send your signup. Your answers are still here. Please try again."}
       </p>
