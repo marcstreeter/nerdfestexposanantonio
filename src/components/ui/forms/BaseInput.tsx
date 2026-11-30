@@ -17,6 +17,8 @@ interface Props {
   required?: boolean;
   describedBy?: string;
   invalid?: boolean;
+  pattern?: string;
+  formatHint?: string;
 }
 
 export default function Component({
@@ -28,9 +30,12 @@ export default function Component({
   required = false,
   describedBy,
   invalid,
+  pattern,
+  formatHint,
 }: Props) {
   const value = useStore(rsvpStore, (state) => state.rsvp[id]);
   const handler = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (formatHint) event.currentTarget.setCustomValidity("");
     const store = rsvpStore.getState();
     store.setRsvp({
       ...store.rsvp,
@@ -50,6 +55,13 @@ export default function Component({
         value={value ?? ""}
         onChange={handler}
         required={required}
+        pattern={pattern}
+        title={formatHint}
+        onInvalid={(event) => {
+          if (formatHint && event.currentTarget.validity.patternMismatch) {
+            event.currentTarget.setCustomValidity(formatHint);
+          }
+        }}
         aria-describedby={describedBy}
         aria-invalid={invalid}
       />
