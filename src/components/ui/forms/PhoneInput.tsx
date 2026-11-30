@@ -23,7 +23,7 @@ export default ({ label = "Phone Number", id, ...props }: Props) => (
     inputType="tel"
     autocomplete="tel"
     pattern={pattern}
-    formatHint="Enter a 10-digit phone number, or use + and your country code."
+    formatHint="Enter a 10-digit US phone number. For international numbers, start with + and the country code."
     {...props}
   />
 );
