@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { Check, Info } from "lucide-react";
 import { useStore } from "zustand";
 import { rsvpStore } from "@/stores/rsvp";
@@ -36,6 +36,12 @@ export default function ContactForm({
   const errorNotice = useRef<HTMLParagraphElement>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
   const [confirmRepeat, setConfirmRepeat] = useState(false);
+  const [contactMissing, setContactMissing] = useState(false);
+  const contactHint = useId();
+  const contactWarning = `${contactHint}-warning`;
+  const contactDescription = contactMissing
+    ? `${contactHint} ${contactWarning}`
+    : contactHint;
   const hasVolunteerSignup = useStore(
     rsvpStore,
     (state) => state.hasVolunteerSignup,
@@ -114,9 +120,21 @@ export default function ContactForm({
       ...draft,
       NameFirst: String(fields.get("NameFirst") ?? draft.NameFirst),
       NameLast: String(fields.get("NameLast") ?? draft.NameLast),
-      ContactEmail: String(fields.get("ContactEmail") ?? draft.ContactEmail),
-      ContactPhone: String(fields.get("ContactPhone") ?? draft.ContactPhone),
+      ContactEmail: String(
+        fields.get("ContactEmail") ?? draft.ContactEmail,
+      ).trim(),
+      ContactPhone: String(
+        fields.get("ContactPhone") ?? draft.ContactPhone,
+      ).trim(),
     };
+    if (!rsvp.ContactEmail && !rsvp.ContactPhone) {
+      setContactMissing(true);
+      event.currentTarget
+        .querySelector<HTMLInputElement>("#ContactEmail")
+        ?.focus();
+      return;
+    }
+    setContactMissing(false);
     const interests = volunteerOnly
       ? rsvp.Interests.filter((interest) => interest.startsWith("volunteer-"))
       : rsvp.Interests;
@@ -217,6 +235,14 @@ export default function ContactForm({
       method="post"
       onSubmit={handleSubmit}
       onChange={(event) => {
+        const { target } = event;
+        if (
+          target instanceof HTMLInputElement &&
+          (target.name === "ContactEmail" || target.name === "ContactPhone") &&
+          target.value.trim()
+        ) {
+          setContactMissing(false);
+        }
         // Radix dispatches a click from its hidden input when a checkbox resets.
         if (event.nativeEvent.type !== "click") clearStatus();
       }}
@@ -257,11 +283,34 @@ export default function ContactForm({
               ? "We’ll use your details to contact you about volunteering."
               : "We use your details to plan the expo and contact you about your signup."}
           </p>
+          <p id={contactHint}>
+            Enter at least one email address or phone number.
+          </p>
           <div className="signup-contact">
             <NameFirstInput id="NameFirst" required />
             <NameLastInput id="NameLast" required />
-            <EmailInput id="ContactEmail" label="Email address" required />
-            <PhoneInput id="ContactPhone" label="Phone number" required />
+            <EmailInput
+              id="ContactEmail"
+              label="Email address"
+              describedBy={contactDescription}
+              invalid={contactMissing || undefined}
+            />
+            <PhoneInput
+              id="ContactPhone"
+              label="Phone number"
+              describedBy={contactDescription}
+              invalid={contactMissing || undefined}
+            />
+            {contactMissing && (
+              <p
+                id={contactWarning}
+                className="signup-contact-warning"
+                role="alert"
+              >
+                We need an email address or phone number before we can sign you
+                up.
+              </p>
+            )}
             {!volunteerOnly && (
               <SelectInput
                 stateKey="Total"

@@ -5,14 +5,16 @@ interface Props {
   label?: string;
   id: keyof RSVP;
   required?: boolean;
+  describedBy?: string;
+  invalid?: boolean;
 }
-export default ({ label = "E-mail", id, required = false }: Props) => (
+export default ({ label = "E-mail", id, ...props }: Props) => (
   <BaseInput
     id={id}
     label={label}
     autocomplete="email"
     inputType="email"
     inputMode="email"
-    required={required}
+    {...props}
   />
 );

@@ -190,6 +190,15 @@
   background: #ffefc7;
 }
 
+.signup-card .signup-contact-warning {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  color: #432c05;
+  background: #ffefc7;
+}
+
 .signup-status:not(:empty) {
   padding: 0.8rem 1rem;
   border: 1px solid var(--line);

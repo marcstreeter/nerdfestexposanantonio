@@ -15,6 +15,8 @@ interface Props {
   inputMode?: inputMode;
   autocomplete?: autocomplete;
   required?: boolean;
+  describedBy?: string;
+  invalid?: boolean;
 }
 
 export default function Component({
@@ -24,6 +26,8 @@ export default function Component({
   autocomplete = "on",
   inputMode = "text",
   required = false,
+  describedBy,
+  invalid,
 }: Props) {
   const value = useStore(rsvpStore, (state) => state.rsvp[id]);
   const handler = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -46,6 +50,8 @@ export default function Component({
         value={value ?? ""}
         onChange={handler}
         required={required}
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
       />
     </div>
   );

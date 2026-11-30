@@ -5,15 +5,17 @@ interface Props {
   label?: string;
   id: keyof RSVP;
   required?: boolean;
+  describedBy?: string;
+  invalid?: boolean;
 }
 
-export default ({ label = "Phone Number", id, required = false }: Props) => (
+export default ({ label = "Phone Number", id, ...props }: Props) => (
   <BaseInput
     id={id}
     label={label}
     inputMode="tel"
     inputType="tel"
     autocomplete="tel"
-    required={required}
+    {...props}
   />
 );
