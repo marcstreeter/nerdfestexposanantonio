@@ -7,6 +7,7 @@ import { hasSavedVolunteerSignup, rsvpEndpoint } from "@/lib/rsvp-api";
 import { Button } from "@/components/ui/shadcn/button";
 import { Card } from "@/components/ui/shadcn/card";
 import SelectInput from "./SelectedInput.tsx";
+import SignupProgress from "./SignupProgress.tsx";
 import { volunteerRoles, type VolunteerRole } from "./volunteer-roles";
 import NameFirstInput from "@components/ui/forms/NameFirstInput.tsx";
 import NameLastInput from "@components/ui/forms/NameLastInput.tsx";
@@ -24,14 +25,15 @@ export default function ContactForm({
   volunteerOnly = false,
   additionalVolunteerRoles = [],
 }: Props) {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle",
-  );
+  const [status, setStatus] = useState<
+    "idle" | "checking" | "sending" | "sent" | "error"
+  >("idle");
   const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
     undefined,
   );
   const previousSignupCheck = useRef<Promise<void> | undefined>(undefined);
   const receipt = useRef<HTMLDivElement>(null);
+  const errorNotice = useRef<HTMLParagraphElement>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
   const [confirmRepeat, setConfirmRepeat] = useState(false);
   const hasVolunteerSignup = useStore(
@@ -43,6 +45,7 @@ export default function ContactForm({
   );
   const isVolunteerSignup = volunteerOnly || volunteering;
   const isRepeat = hasVolunteerSignup && isVolunteerSignup;
+  const busy = status === "checking" || status === "sending";
 
   useEffect(() => {
     const { hasVolunteerSignup, sent, markVolunteerSignup } =
@@ -69,6 +72,7 @@ export default function ContactForm({
 
   useEffect(() => {
     if (status === "sent") receipt.current?.focus();
+    if (status === "error") errorNotice.current?.focus();
     if (status === "idle" && confirmRepeat) submitButton.current?.focus();
   }, [confirmRepeat, status]);
 
@@ -95,7 +99,7 @@ export default function ContactForm({
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (status === "sending") return;
+    if (busy) return;
 
     const {
       rsvp: draft,
@@ -120,7 +124,7 @@ export default function ContactForm({
       volunteerOnly ||
       interests.some((interest) => interest.startsWith("volunteer-"));
     setRsvp(rsvp);
-    setStatus("sending");
+    setStatus("checking");
 
     try {
       if (isVolunteerSubmission) {
@@ -168,12 +172,14 @@ export default function ContactForm({
           volunteer_submission_id: volunteerAttempt.current.id,
         });
       }
+      setStatus("sending");
       const response = await fetch(rsvpEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body,
+        signal: AbortSignal.timeout(30000),
       });
       if (!response.ok) {
         throw new Error(`Signup request failed with status ${response.status}`);
@@ -239,7 +245,7 @@ export default function ContactForm({
           </>
         )}
       </div>
-      <fieldset className="signup-fields" disabled={status === "sending"}>
+      <fieldset className="signup-fields" disabled={busy}>
         <Card
           role="region"
           className="signup-card"
@@ -370,20 +376,18 @@ export default function ContactForm({
           )}
         </div>
         <div className="signup-action">
-          <Button
-            ref={submitButton}
-            type="submit"
-            disabled={status === "sending"}
-          >
+          <Button ref={submitButton} type="submit" disabled={busy}>
             {status === "sending"
               ? "Sending…"
-              : confirmRepeat
-                ? "Send another signup"
-                : isRepeat
-                  ? "Sign up again"
-                  : volunteerOnly
-                    ? "Sign up to volunteer"
-                    : "Confirm signup"}
+              : status === "checking"
+                ? "Checking…"
+                : confirmRepeat
+                  ? "Send another signup"
+                  : isRepeat
+                    ? "Sign up again"
+                    : volunteerOnly
+                      ? "Sign up to volunteer"
+                      : "Confirm signup"}
           </Button>
           {confirmRepeat && (
             <Button
@@ -399,10 +403,16 @@ export default function ContactForm({
           )}
         </div>
       </fieldset>
-      <p className="signup-status" role="status">
+      <p
+        className="signup-status"
+        role="status"
+        tabIndex={-1}
+        ref={errorNotice}
+      >
         {status === "error" &&
           "We couldn’t send your signup. Your answers are still here. Please try again."}
       </p>
+      {status === "sending" && <SignupProgress />}
     </form>
   );
 }

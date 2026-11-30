@@ -197,6 +197,58 @@
   background: var(--surface);
 }
 
+.signup-progress {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 2px solid var(--accent);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0 2rem color-mix(in srgb, var(--accent) 28%, transparent);
+  text-align: center;
+}
+
+.signup-progress::backdrop {
+  background: rgb(6 5 18 / 76%);
+}
+
+.signup-progress svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0 auto 0.65rem;
+  color: var(--accent);
+}
+
+.signup-progress h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 5vw, 1.8rem);
+  font-weight: 800;
+}
+
+.signup-progress p {
+  min-height: 3rem;
+  margin: 0.65rem 0 0;
+  line-height: 1.45;
+}
+
+.signup-progress progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signup-progress progress {
+    visibility: hidden;
+  }
+}
+
 @media (min-width: 40rem) {
   .signup-contact,
   .signup-options {
