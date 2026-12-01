@@ -6,8 +6,13 @@ const fallbackMessages = [
   "Charging up 1.21 gigawatts…",
 ];
 
-export default function SignupProgress() {
+interface Props {
+  onBackground?: () => void;
+}
+
+export default function SignupProgress({ onBackground }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const startedOnBackdrop = useRef(false);
   const title = useId();
   const [messages, setMessages] = useState(fallbackMessages);
   const [messageIndex, setMessageIndex] = useState(0);
@@ -54,12 +59,28 @@ export default function SignupProgress() {
     return () => window.clearTimeout(timer);
   }, [messageIndex]);
 
+  const sendToBackground = () => {
+    dialog.current?.close();
+    onBackground?.();
+  };
+
   return (
     <dialog
       ref={dialog}
       className="signup-progress"
       aria-labelledby={title}
-      onCancel={(event) => event.preventDefault()}
+      onPointerDown={(event) => {
+        startedOnBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (startedOnBackdrop.current && event.target === event.currentTarget) {
+          sendToBackground();
+        }
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        sendToBackground();
+      }}
     >
       <div className="signup-progress-panel">
         <h2 id={title}>Sending your signup…</h2>

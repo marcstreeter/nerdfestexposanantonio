@@ -29,6 +29,7 @@ export default function ContactForm({
     "idle" | "sending" | "sent" | "volunteer-sent" | "error"
   >("idle");
   const [showFormAgain, setShowFormAgain] = useState(false);
+  const [progressInBackground, setProgressInBackground] = useState(false);
   const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
     undefined,
   );
@@ -54,10 +55,11 @@ export default function ContactForm({
     (volunteerOnly && hasVolunteerSignup && !showFormAgain);
 
   useEffect(() => {
+    if (progressInBackground) return;
     if (status === "sent" || status === "volunteer-sent")
       receipt.current?.focus();
     if (status === "error") errorNotice.current?.focus();
-  }, [status]);
+  }, [progressInBackground, status]);
 
   useEffect(() => {
     if (showFormAgain) receipt.current?.focus();
@@ -161,6 +163,7 @@ export default function ContactForm({
           volunteer_submission_id: volunteerAttempt.current.id,
         });
       }
+      setProgressInBackground(false);
       setStatus("sending");
       const response = await fetch(rsvpEndpoint, {
         method: "POST",
@@ -442,10 +445,13 @@ export default function ContactForm({
         tabIndex={-1}
         ref={errorNotice}
       >
+        {busy && progressInBackground && "Your signup is still sending."}
         {status === "error" &&
           "We couldn’t send your signup. Your answers are still here. Please try again."}
       </p>
-      {status === "sending" && <SignupProgress />}
+      {busy && !progressInBackground && (
+        <SignupProgress onBackground={() => setProgressInBackground(true)} />
+      )}
     </form>
   );
 }
