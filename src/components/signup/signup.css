@@ -213,13 +213,13 @@
   --progress-violet: var(--header-line-violet, #6d5cea);
   --progress-pink: var(--header-line-pink, #f952b5);
   --panel-radius: 14px;
-  --light-fade: 15px;
+  --light-fade: 30px;
   position: fixed;
   inset: 0;
   isolation: isolate;
   box-sizing: border-box;
-  width: min(28rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem);
+  width: min(28rem, calc(100% - 2 * var(--light-fade)));
+  max-height: calc(100dvh - 2 * var(--light-fade));
   margin: auto;
   padding: 0;
   overflow: visible;
