@@ -52,23 +52,27 @@ const outlineButton = buttonVariants({
       <div
         class="retro-faq max-w-3xl rounded-xl border border-border bg-card px-4 sm:px-6"
       >
-        {
-          entries.map(({ question, answerHtml }, index) => (
-            <details name="review-b-faq" open={index === 0}>
-              <summary>
-                {question}
-                <ChevronDown size={18} aria-hidden="true" />
-              </summary>
-              <p set:html={answerHtml} />
-            </details>
-          ))
-        }
+        {entries.map(({ question, answerHtml }, index) => <details
+          name="review-b-faq"
+          open={index === 0}
+        >
+          <summary>
+            {question}
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          <p set:html={answerHtml} />
+        </details>)}
       </div>
     </section>
   </div>
 </PreviewLayout>
 
 <style>
+  .retro-page-heading > :global(.intro) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
   .retro-faq details + details {
     border-top: 1px solid var(--line);
   }
