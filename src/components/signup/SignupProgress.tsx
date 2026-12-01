@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Gauge } from "lucide-react";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
 
 const fallbackMessages = [
@@ -17,10 +16,6 @@ export default function SignupProgress() {
     const modal = dialog.current;
     modal?.showModal();
     const controller = new AbortController();
-    const timer = window.setInterval(
-      () => setMessageIndex((index) => index + 1),
-      1700,
-    );
     void fetch(rsvpEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -46,10 +41,18 @@ export default function SignupProgress() {
       });
     return () => {
       controller.abort();
-      window.clearInterval(timer);
       modal?.close();
     };
   }, []);
+
+  useEffect(() => {
+    const delay = Math.min(5000, 1700 + 1650 * Math.log2(messageIndex + 1));
+    const timer = window.setTimeout(
+      () => setMessageIndex(messageIndex + 1),
+      delay,
+    );
+    return () => window.clearTimeout(timer);
+  }, [messageIndex]);
 
   return (
     <dialog
@@ -58,14 +61,15 @@ export default function SignupProgress() {
       aria-labelledby={title}
       onCancel={(event) => event.preventDefault()}
     >
-      <Gauge aria-hidden="true" />
-      <h2 id={title}>Sending your signup…</h2>
-      <p aria-hidden="true">{messages[messageIndex % messages.length]}</p>
-      <div
-        className="signup-progress-bar"
-        role="progressbar"
-        aria-label="Signup in progress"
-      />
+      <div className="signup-progress-panel">
+        <h2 id={title}>Sending your signup…</h2>
+        <p aria-hidden="true">{messages[messageIndex % messages.length]}</p>
+        <div
+          className="signup-progress-bar"
+          role="progressbar"
+          aria-label="Signup in progress"
+        />
+      </div>
     </dialog>
   );
 }

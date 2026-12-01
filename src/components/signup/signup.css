@@ -208,33 +208,75 @@
   background: var(--surface);
 }
 
-.signup-progress,
-.signup-progress::backdrop {
+.signup-progress {
   --progress-cyan: var(--header-line-cyan, #6be3ff);
   --progress-violet: var(--header-line-violet, #6d5cea);
   --progress-pink: var(--header-line-pink, #f952b5);
-}
-
-.signup-progress {
+  --panel-radius: 14px;
+  --light-fade: 15px;
   position: fixed;
   inset: 0;
+  isolation: isolate;
   box-sizing: border-box;
   width: min(28rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   margin: auto;
-  padding: clamp(1.25rem, 5vw, 2rem);
-  border: 2px solid var(--accent);
-  border-radius: 0.9rem;
-  background: var(--surface);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
   color: var(--text);
-  box-shadow: 0 0 2rem color-mix(in srgb, var(--accent) 28%, transparent);
   text-align: center;
 }
 
+/* The pending dialog has no controls to navigate to. */
+.signup-progress:focus-visible {
+  outline: none;
+}
+
+.signup-progress-panel {
+  max-height: inherit;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  overflow: auto;
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+}
+
 .signup-progress::backdrop {
-  --light-diameter: clamp(16rem, 48vmin, 30rem);
-  --light-spread: clamp(6rem, 19vw, 14rem);
   background-color: rgb(6 5 18 / 65%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.signup-progress::before {
+  --light-diameter: clamp(12rem, 42vmin, 24rem);
+  --light-spread: clamp(5rem, 15vw, 11rem);
+  --light-edge: calc(var(--panel-radius) + var(--light-fade));
+  --mask-stops: #000 var(--panel-radius), transparent var(--light-edge);
+  --mask-center: calc(100% - 2 * var(--light-edge));
+  --mask-sides:
+    transparent, #000 var(--light-fade), #000 calc(100% - var(--light-fade)),
+    transparent;
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--light-fade));
+  content: "";
+  pointer-events: none;
+  /* Fade out from the panel's straight edges and rounded corners. */
+  mask:
+    linear-gradient(to right, var(--mask-sides)) center / 100%
+      var(--mask-center),
+    linear-gradient(to bottom, var(--mask-sides)) center / var(--mask-center)
+      100%,
+    radial-gradient(circle at bottom right, var(--mask-stops)) top left /
+      var(--light-edge) var(--light-edge),
+    radial-gradient(circle at bottom left, var(--mask-stops)) top right /
+      var(--light-edge) var(--light-edge),
+    radial-gradient(circle at top right, var(--mask-stops)) bottom left /
+      var(--light-edge) var(--light-edge),
+    radial-gradient(circle at top left, var(--mask-stops)) bottom right /
+      var(--light-edge) var(--light-edge);
+  mask-repeat: no-repeat;
   background-image:
     radial-gradient(
       circle closest-side,
@@ -254,18 +296,9 @@
   background-repeat: no-repeat;
   background-size: var(--light-diameter) var(--light-diameter);
   background-position:
-    calc(50% - var(--light-spread)) calc(50% - 8rem),
-    calc(50% + var(--light-spread)) calc(50% + 7rem),
-    50% calc(50% + 10rem);
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-}
-
-.signup-progress svg {
-  width: 2.25rem;
-  height: 2.25rem;
-  margin: 0 auto 0.65rem;
-  color: var(--accent);
+    calc(50% - var(--light-spread)) calc(50% - 2.5rem),
+    calc(50% + var(--light-spread)) calc(50% + 2rem),
+    50% calc(50% + 4rem);
 }
 
 .signup-progress h2 {
@@ -309,7 +342,7 @@
     animation: signup-progress-flow 1.35s linear infinite;
   }
 
-  .signup-progress::backdrop {
+  .signup-progress::before {
     animation: signup-progress-lights 6s ease-in-out infinite;
   }
 
@@ -322,16 +355,16 @@
   @keyframes signup-progress-lights {
     35% {
       background-position:
-        calc(50% + 4rem) calc(50% - 10rem),
-        calc(50% + var(--light-spread)) calc(50% - 6rem),
-        calc(50% - var(--light-spread)) calc(50% + 6rem);
+        calc(50% + 4rem) calc(50% - 4rem),
+        calc(50% + var(--light-spread)) calc(50% - 2.5rem),
+        calc(50% - var(--light-spread)) calc(50% + 2.5rem);
     }
 
     70% {
       background-position:
         calc(50% + var(--light-spread)) calc(50% + 3rem),
-        calc(50% - 5rem) calc(50% - 8rem),
-        calc(50% + 3rem) calc(50% + 10rem);
+        calc(50% - 5rem) calc(50% - 3.5rem),
+        calc(50% + 3rem) calc(50% + 4rem);
     }
   }
 }
