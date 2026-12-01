@@ -186,6 +186,27 @@
   margin: 0;
 }
 
+.signup-receipt-dismissible:not(:empty) {
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  padding-inline-start: 0.5rem;
+}
+
+.signup-receipt-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.signup-receipt-close:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 .signup-repeat:not(:empty) {
   border-color: #bb7b1b;
   color: #432c05;
@@ -209,32 +230,96 @@
 }
 
 .signup-progress {
+  --progress-cyan: var(--header-line-cyan, #6be3ff);
+  --progress-violet: var(--header-line-violet, #6d5cea);
+  --progress-pink: var(--header-line-pink, #f952b5);
+  --panel-radius: 14px;
+  --light-fade: 30px;
   position: fixed;
   inset: 0;
+  isolation: isolate;
   box-sizing: border-box;
-  width: min(28rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem);
+  width: min(28rem, calc(100% - 2 * var(--light-fade)));
+  max-height: calc(100dvh - 2 * var(--light-fade));
   margin: auto;
-  padding: clamp(1.25rem, 5vw, 2rem);
-  border: 2px solid var(--accent);
-  border-radius: 0.9rem;
-  background: var(--surface);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
   color: var(--text);
-  box-shadow: 0 0 2rem color-mix(in srgb, var(--accent) 28%, transparent);
   text-align: center;
 }
 
+/* The pending dialog has no controls to navigate to. */
+.signup-progress:focus-visible {
+  outline: none;
+}
+
+.signup-progress-panel {
+  max-height: inherit;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  overflow: auto;
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+}
+
 .signup-progress::backdrop {
-  background: rgb(6 5 18 / 62%);
+  background-color: rgb(6 5 18 / 65%);
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
 }
 
-.signup-progress svg {
-  width: 2.25rem;
-  height: 2.25rem;
-  margin: 0 auto 0.65rem;
-  color: var(--accent);
+.signup-progress::before {
+  --light-diameter: clamp(12rem, 42vmin, 24rem);
+  --light-spread: clamp(5rem, 15vw, 11rem);
+  --light-edge: calc(var(--panel-radius) + var(--light-fade));
+  --mask-stops: #000 var(--panel-radius), transparent var(--light-edge);
+  --mask-center: calc(100% - 2 * var(--light-edge));
+  --mask-sides:
+    transparent, #000 var(--light-fade), #000 calc(100% - var(--light-fade)),
+    transparent;
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--light-fade));
+  content: "";
+  pointer-events: none;
+  /* Fade out from the panel's straight edges and rounded corners. */
+  mask:
+    linear-gradient(to right, var(--mask-sides)) center / 100%
+      var(--mask-center),
+    linear-gradient(to bottom, var(--mask-sides)) center / var(--mask-center)
+      100%,
+    radial-gradient(circle at bottom right, var(--mask-stops)) top left /
+      var(--light-edge) var(--light-edge),
+    radial-gradient(circle at bottom left, var(--mask-stops)) top right /
+      var(--light-edge) var(--light-edge),
+    radial-gradient(circle at top right, var(--mask-stops)) bottom left /
+      var(--light-edge) var(--light-edge),
+    radial-gradient(circle at top left, var(--mask-stops)) bottom right /
+      var(--light-edge) var(--light-edge);
+  mask-repeat: no-repeat;
+  background-image:
+    radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--progress-cyan) 64%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--progress-pink) 68%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--progress-violet) 72%, transparent),
+      transparent
+    );
+  background-repeat: no-repeat;
+  background-size: var(--light-diameter) var(--light-diameter);
+  background-position:
+    calc(50% - var(--light-spread)) calc(50% - 2.5rem),
+    calc(50% + var(--light-spread)) calc(50% + 2rem),
+    50% calc(50% + 4rem);
 }
 
 .signup-progress h2 {
@@ -249,16 +334,59 @@
   line-height: 1.45;
 }
 
-.signup-progress progress {
-  display: block;
-  width: 100%;
+.signup-progress-bar {
   height: 0.5rem;
-  accent-color: var(--accent);
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 0 0.65rem
+    color-mix(in srgb, var(--progress-violet) 55%, transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .signup-progress progress {
-    visibility: hidden;
+.signup-progress-bar::before {
+  display: block;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(
+      90deg,
+      var(--progress-cyan),
+      var(--progress-violet) 48%,
+      var(--progress-pink) 82%,
+      var(--progress-cyan)
+    )
+    0 0 / 50% 100% repeat-x;
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signup-progress-bar::before {
+    /* Move by one of the two identical gradient tiles. */
+    animation: signup-progress-flow 1.35s linear infinite;
+  }
+
+  .signup-progress::before {
+    animation: signup-progress-lights 6s ease-in-out infinite;
+  }
+
+  @keyframes signup-progress-flow {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes signup-progress-lights {
+    35% {
+      background-position:
+        calc(50% + 4rem) calc(50% - 4rem),
+        calc(50% + var(--light-spread)) calc(50% - 2.5rem),
+        calc(50% - var(--light-spread)) calc(50% + 2.5rem);
+    }
+
+    70% {
+      background-position:
+        calc(50% + var(--light-spread)) calc(50% + 3rem),
+        calc(50% - 5rem) calc(50% - 3.5rem),
+        calc(50% + 3rem) calc(50% + 4rem);
+    }
   }
 }
 

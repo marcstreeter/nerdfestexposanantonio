@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Gauge } from "lucide-react";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
 
 const fallbackMessages = [
@@ -7,8 +6,13 @@ const fallbackMessages = [
   "Charging up 1.21 gigawatts…",
 ];
 
-export default function SignupProgress() {
+interface Props {
+  onBackground?: () => void;
+}
+
+export default function SignupProgress({ onBackground }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const startedOnBackdrop = useRef(false);
   const title = useId();
   const [messages, setMessages] = useState(fallbackMessages);
   const [messageIndex, setMessageIndex] = useState(0);
@@ -17,10 +21,6 @@ export default function SignupProgress() {
     const modal = dialog.current;
     modal?.showModal();
     const controller = new AbortController();
-    const timer = window.setInterval(
-      () => setMessageIndex((index) => index + 1),
-      1700,
-    );
     void fetch(rsvpEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -46,22 +46,51 @@ export default function SignupProgress() {
       });
     return () => {
       controller.abort();
-      window.clearInterval(timer);
       modal?.close();
     };
   }, []);
+
+  useEffect(() => {
+    const delay = Math.min(5000, 1700 + 1650 * Math.log2(messageIndex + 1));
+    const timer = window.setTimeout(
+      () => setMessageIndex(messageIndex + 1),
+      delay,
+    );
+    return () => window.clearTimeout(timer);
+  }, [messageIndex]);
+
+  const sendToBackground = () => {
+    dialog.current?.close();
+    onBackground?.();
+  };
 
   return (
     <dialog
       ref={dialog}
       className="signup-progress"
       aria-labelledby={title}
-      onCancel={(event) => event.preventDefault()}
+      onPointerDown={(event) => {
+        startedOnBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (startedOnBackdrop.current && event.target === event.currentTarget) {
+          sendToBackground();
+        }
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        sendToBackground();
+      }}
     >
-      <Gauge aria-hidden="true" />
-      <h2 id={title}>Sending your signup…</h2>
-      <p aria-hidden="true">{messages[messageIndex % messages.length]}</p>
-      <progress aria-label="Signup in progress" />
+      <div className="signup-progress-panel">
+        <h2 id={title}>Sending your signup…</h2>
+        <p aria-hidden="true">{messages[messageIndex % messages.length]}</p>
+        <div
+          className="signup-progress-bar"
+          role="progressbar"
+          aria-label="Signup in progress"
+        />
+      </div>
     </dialog>
   );
 }
