@@ -26,26 +26,33 @@ const joystick =
   "M15 63 48 54 85 63 55 77Z M15 63v13l40 12 30-13V63 M55 77v11 M39 61V37 M31 61q8 5 16 0 M39 18a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M66 61a7 3 0 1 0 0 6 7 3 0 1 0 0-6";
 ---
 
-<PreviewLayout title="Beyond the Arcade">
+<PreviewLayout title="2027">
   <section class="retro-hero" aria-labelledby="retro-title">
     <CitySkyline placement="hero" />
     <div class="wrap retro-hero-inner">
       <div class="retro-hero-copy">
-        <h1 id="retro-title">
-          <span>Beyond</span><small>the</small><strong>Arcade</strong>
-        </h1>
-        <a
-          class="retro-hero-date"
-          href={calendar}
-          download
-          title="Add Nerd Fest + Expo to your calendar"
-        >
-          <time datetime={event.start}>
-            <span class="retro-date-full">{event.date}</span>
-            <span class="retro-date-short">{event.shortDate}</span>
-          </time>
-          <span>{event.hours}</span>
-        </a>
+        <p class="retro-theme-title">
+          <span>Beyond</span>
+          <small>the</small>
+          <strong>Arcade</strong>
+        </p>
+        <div class="retro-hero-details">
+          <h1 id="retro-title" class="retro-hero-event">
+            3rd Annual Nerd Fest <span>+ Expo</span>
+          </h1>
+          <a
+            class="retro-hero-date"
+            href={calendar}
+            download
+            title="Add Nerd Fest + Expo to your calendar"
+          >
+            <time datetime={event.start}>
+              <span class="retro-date-full">{event.date}</span>
+              <span class="retro-date-short">{event.shortDate}</span>
+            </time>
+            <span>{event.hours}</span>
+          </a>
+        </div>
         <p class="retro-location">
           <a href={directions}>{event.address} · {event.city}</a>
         </p>
