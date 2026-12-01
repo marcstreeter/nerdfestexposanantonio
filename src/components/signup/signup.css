@@ -225,7 +225,9 @@
 }
 
 .signup-progress::backdrop {
-  background: rgb(6 5 18 / 76%);
+  background: rgb(6 5 18 / 62%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
 }
 
 .signup-progress svg {

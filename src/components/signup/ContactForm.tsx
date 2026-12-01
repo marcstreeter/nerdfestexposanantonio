@@ -25,9 +25,10 @@ export default function ContactForm({
   volunteerOnly = false,
   additionalVolunteerRoles = [],
 }: Props) {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle",
-  );
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "sent" | "volunteer-sent" | "error"
+  >("idle");
+  const [showFormAgain, setShowFormAgain] = useState(false);
   const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
     undefined,
   );
@@ -47,16 +48,20 @@ export default function ContactForm({
         rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
       ),
   );
-  const volunteering = useStore(rsvpStore, ({ rsvp }) =>
-    rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
-  );
-  const isRepeat = hasVolunteerSignup && (volunteerOnly || volunteering);
   const busy = status === "sending";
+  const receiptOnly =
+    status === "volunteer-sent" ||
+    (volunteerOnly && hasVolunteerSignup && !showFormAgain);
 
   useEffect(() => {
-    if (status === "sent") receipt.current?.focus();
+    if (status === "sent" || status === "volunteer-sent")
+      receipt.current?.focus();
     if (status === "error") errorNotice.current?.focus();
   }, [status]);
+
+  useEffect(() => {
+    if (showFormAgain) receipt.current?.focus();
+  }, [showFormAgain]);
 
   useEffect(() => {
     const url = new URL(location.href);
@@ -184,7 +189,12 @@ export default function ContactForm({
         addReservation(rsvp);
         resetRsvp();
       }
-      setStatus("sent");
+      if (isVolunteerSubmission) {
+        setShowFormAgain(false);
+        setStatus("volunteer-sent");
+      } else {
+        setStatus("sent");
+      }
     } catch {
       setStatus("error");
     }
@@ -193,6 +203,33 @@ export default function ContactForm({
   const clearStatus = () => {
     if (status === "sent" || status === "error") setStatus("idle");
   };
+
+  if (receiptOnly) {
+    return (
+      <>
+        <div
+          className="signup-receipt"
+          role="status"
+          tabIndex={-1}
+          ref={receipt}
+        >
+          <Check aria-hidden="true" />
+          <strong>Volunteer Signup already received</strong>
+        </div>
+        <div className="signup-action">
+          <Button
+            type="button"
+            onClick={() => {
+              setStatus("idle");
+              setShowFormAgain(true);
+            }}
+          >
+            Sign up again
+          </Button>
+        </div>
+      </>
+    );
+  }
 
   return (
     <form
@@ -393,11 +430,9 @@ export default function ContactForm({
           <Button type="submit" disabled={busy}>
             {status === "sending"
               ? "Sending…"
-              : isRepeat
-                ? "Sign up again"
-                : volunteerOnly
-                  ? "Sign up to volunteer"
-                  : "Confirm signup"}
+              : volunteerOnly
+                ? "Sign up to volunteer"
+                : "Confirm signup"}
           </Button>
         </div>
       </fieldset>
