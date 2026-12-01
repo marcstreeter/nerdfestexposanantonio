@@ -787,10 +787,14 @@
 .retro-page-heading {
   margin-block-end: 2rem;
 }
-.retro-page-heading h1 {
+.retro-page-heading h1,
+:root[data-preview="arcade"] .signup-header h1 {
   color: var(--text);
   font: italic 950 clamp(2.15rem, 7vw, 5.25rem)/1 var(--header-face);
   letter-spacing: -0.055em;
+}
+:root[data-preview="arcade"] .signup-header h1 em {
+  font-style: inherit;
 }
 .retro-page-heading p:not(.retro-eyebrow),
 .retro-map > p {
