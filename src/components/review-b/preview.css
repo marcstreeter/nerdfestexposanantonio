@@ -787,13 +787,12 @@
 .retro-page-heading {
   margin-block-end: 2rem;
 }
-.retro-page-heading h1,
-:root[data-preview="arcade"] .signup-header h1 {
+.retro-page-heading h1 {
   color: var(--text);
   font: italic 950 clamp(2.15rem, 7vw, 5.25rem)/1 var(--header-face);
   letter-spacing: -0.055em;
 }
-:root[data-preview="arcade"] .signup-header h1 em {
+.retro-page-heading h1 em {
   font-style: inherit;
 }
 .retro-page-heading p:not(.retro-eyebrow),
@@ -801,6 +800,11 @@
   max-width: 44rem;
   margin: 0.75rem 0;
   color: var(--muted);
+}
+.retro-interior .signup-repeat:not(:empty) {
+  border-color: var(--header-line-cyan);
+  color: var(--text);
+  background: color-mix(in srgb, var(--header-line-cyan) 12%, var(--surface));
 }
 .retro-map {
   scroll-margin-top: 1rem;

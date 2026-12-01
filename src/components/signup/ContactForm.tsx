@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { Check, Info } from "lucide-react";
+import { Check, Info, X } from "lucide-react";
 import { useStore } from "zustand";
 import { rsvpStore } from "@/stores/rsvp";
 import { browserStore } from "@/stores/uuid.ts";
@@ -50,6 +50,9 @@ export default function ContactForm({
       ),
   );
   const busy = status === "sending";
+  const volunteerSubmitLabel = hasVolunteerSignup
+    ? "Sign up to volunteer again"
+    : "Sign up to volunteer";
   const receiptOnly =
     status === "volunteer-sent" ||
     (volunteerOnly && hasVolunteerSignup && !showFormAgain);
@@ -209,28 +212,24 @@ export default function ContactForm({
 
   if (receiptOnly) {
     return (
-      <>
-        <div
-          className="signup-receipt"
-          role="status"
-          tabIndex={-1}
-          ref={receipt}
+      <div
+        className="signup-receipt signup-receipt-dismissible"
+        tabIndex={-1}
+        ref={receipt}
+      >
+        <button
+          className="signup-receipt-close"
+          type="button"
+          aria-label="Dismiss signup receipt"
+          onClick={() => {
+            setStatus("idle");
+            setShowFormAgain(true);
+          }}
         >
-          <Check aria-hidden="true" />
-          <strong>Volunteer Signup already received</strong>
-        </div>
-        <div className="signup-action">
-          <Button
-            type="button"
-            onClick={() => {
-              setStatus("idle");
-              setShowFormAgain(true);
-            }}
-          >
-            Sign up again
-          </Button>
-        </div>
-      </>
+          <X size={20} aria-hidden="true" />
+        </button>
+        <strong role="status">Signup received</strong>
+      </div>
     );
   }
 
@@ -434,7 +433,7 @@ export default function ContactForm({
             {status === "sending"
               ? "Sending…"
               : volunteerOnly
-                ? "Sign up to volunteer"
+                ? volunteerSubmitLabel
                 : "Confirm signup"}
           </Button>
         </div>

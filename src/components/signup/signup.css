@@ -186,6 +186,27 @@
   margin: 0;
 }
 
+.signup-receipt-dismissible:not(:empty) {
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  padding-inline-start: 0.5rem;
+}
+
+.signup-receipt-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.signup-receipt-close:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 .signup-repeat:not(:empty) {
   border-color: #bb7b1b;
   color: #432c05;
