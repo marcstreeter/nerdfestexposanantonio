@@ -7,6 +7,7 @@ interface Props {
   id: keyof RSVP;
   autocomplete?: autocomplete;
   required?: boolean;
+  describedBy?: string;
 }
 
 export default ({
@@ -14,6 +15,7 @@ export default ({
   id,
   autocomplete = "off",
   required = false,
+  describedBy,
 }: Props) => (
   <BaseInput
     id={id}
@@ -22,5 +24,6 @@ export default ({
     inputType="text"
     autocomplete={autocomplete}
     required={required}
+    describedBy={describedBy}
   />
 );

@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
 
 const fallbackMessages = [
-  "Revving up to 88 mph…",
-  "Charging up 1.21 gigawatts…",
+  "Revving up to 141.6 km/h…",
+  "Charging up 1,210 megawatts…",
 ];
 
 interface Props {

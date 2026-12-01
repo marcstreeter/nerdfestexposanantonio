@@ -1,0 +1,228 @@
+---
+import { Image } from "astro:assets";
+import car from "@/images/review-b-motion-car.webp";
+
+interface Props {
+  sizes: string;
+}
+
+const { sizes } = Astro.props;
+const carImage = {
+  src: car,
+  alt: "",
+  widths: [320, 480, 800, car.width],
+  sizes,
+  loading: "eager" as const,
+};
+const carEchoes = [
+  { delay: "156ms", opacity: 0.16 },
+  { delay: "104ms", opacity: 0.25 },
+  { delay: "52ms", opacity: 0.36 },
+];
+const tireShadows = [
+  { x: "8%", y: "84%", width: "8.5%", height: "6.5%" },
+  { x: "38.5%", y: "98%", width: "11%", height: "7%" },
+  { x: "83%", y: "95%", width: "10%", height: "7%" },
+];
+---
+
+<div class="motion-assembly" style={{ "--car-ratio": car.width / car.height }}>
+  <div class="motion-effects"><slot name="ground" /></div>
+  {carEchoes.map(({ delay, opacity }) => (
+    <Image
+      class="motion-car-frame motion-echo"
+      {...carImage}
+      style={{ "--echo-delay": delay, "--echo-opacity": opacity }}
+    />
+  ))}
+  <div class="motion-car-frame motion-pass">
+    {tireShadows.map(({ x, y, width, height }) => (
+      <div
+        class="motion-tire-shadow"
+        style={{ left: x, top: y, width, height }}
+      />
+    ))}
+    <Image class="motion-car" {...carImage} fetchpriority="high" />
+    <div class="motion-trail motion-trail-left"></div>
+    <div class="motion-trail motion-trail-right"></div>
+  </div>
+</div>
+
+<style>
+  @property --car-feather {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 100%;
+  }
+
+  .motion-assembly,
+  .motion-effects {
+    position: absolute;
+    inset: 0;
+  }
+  .motion-assembly {
+    --brake-duration: 1050ms;
+    --trail-duration: 924ms;
+    --brake-curve: cubic-bezier(0.16, 0.64, 0.23, 1);
+    --approach-y: calc(var(--approach-x) * 0.2);
+    --rebound: clamp(2.67px, 0.4vw, 5.33px);
+  }
+  .motion-car-frame {
+    position: absolute;
+    top: var(--car-top, auto);
+    bottom: var(--car-bottom, auto);
+    left: var(--car-left);
+    width: var(--car-width);
+    aspect-ratio: var(--car-ratio);
+  }
+  .motion-tire-shadow {
+    position: absolute;
+    opacity: 0.72;
+    transform: translate(-50%, -42%) skewX(-12deg);
+    background: radial-gradient(
+      ellipse,
+      #080410 15%,
+      #080410ab 46%,
+      transparent 75%
+    );
+  }
+  .motion-car {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto;
+    filter: var(--car-shadow, drop-shadow(0 0.55rem 0.45rem #090319b3));
+  }
+  .motion-echo {
+    height: auto;
+    opacity: 0;
+  }
+  .motion-trail {
+    position: absolute;
+    top: 39%;
+    left: var(--lamp-x);
+    width: var(--reach);
+    height: 100%;
+    opacity: 0;
+    filter: drop-shadow(0 0 5px #ff213b);
+    transform-origin: left top;
+  }
+  .motion-trail-left {
+    --lamp-x: 59%;
+    --reach: 86%;
+    --drop: 45%;
+  }
+  .motion-trail-right {
+    --lamp-x: 88%;
+    --reach: 63%;
+    --drop: 33%;
+  }
+  .motion-trail::before,
+  .motion-trail::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .motion-trail::before {
+    clip-path: polygon(
+      0.8% 0,
+      100% var(--drop),
+      100% calc(var(--drop) + 10%),
+      0 10%
+    );
+    background: linear-gradient(
+      90deg,
+      #ff293838,
+      #ff2938aa 12%,
+      #f0133988 38%,
+      #d9193c2b 78%,
+      transparent
+    );
+  }
+  .motion-trail::after {
+    clip-path: polygon(
+      0.8% 1%,
+      100% calc(var(--drop) + 1%),
+      100% calc(var(--drop) + 2.5%),
+      0.65% 2.5%
+    );
+    background: linear-gradient(
+      90deg,
+      #ff6d5888,
+      #ff454ac2 15%,
+      #fa2b4270 58%,
+      transparent
+    );
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .motion-pass,
+    .motion-effects {
+      animation: brake-in var(--brake-duration) var(--brake-curve) both;
+    }
+    .motion-trail {
+      animation: brake-trails var(--trail-duration) ease-out both;
+    }
+    .motion-car {
+      mask-image: linear-gradient(
+        #000 var(--car-feather),
+        transparent calc(var(--car-feather) + 24%)
+      );
+      animation: brake-feather var(--brake-duration) ease-out both;
+    }
+    .motion-echo {
+      animation:
+        brake-in var(--brake-duration) var(--brake-curve) var(--echo-delay) both,
+        brake-echo calc(var(--trail-duration) - var(--echo-delay)) ease-out
+          var(--echo-delay) both;
+    }
+  }
+  @keyframes brake-in {
+    0% {
+      transform: translate(var(--approach-x), var(--approach-y));
+    }
+    72% {
+      transform: translate(
+        calc(-1 * var(--rebound)),
+        calc(-0.2 * var(--rebound))
+      );
+      animation-timing-function: ease-in-out;
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes brake-trails {
+    0% {
+      opacity: 0.72;
+      transform: scale(0.98);
+    }
+    18% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.36);
+    }
+  }
+  @keyframes brake-feather {
+    from {
+      --car-feather: 77%;
+    }
+    66%,
+    to {
+      --car-feather: 100%;
+    }
+  }
+  @keyframes brake-echo {
+    0% {
+      opacity: 0;
+    }
+    24%,
+    42% {
+      opacity: var(--echo-opacity);
+    }
+    to {
+      opacity: 0;
+    }
+  }
+</style>

@@ -463,6 +463,12 @@
   mask: url(#hero-road-mask);
 }
 .retro-hero-car {
+  /* Fit the cropped car into the previous car's footprint in the 1726 × 911 art. */
+  --car-left: calc(497.5 / 1726 * 100%);
+  --car-top: calc(426.5 / 911 * 100%);
+  --car-width: calc(675 / 1726 * 100%);
+  --car-shadow: drop-shadow(0 4px 4px #09031985);
+  --approach-x: calc(var(--hero-art-width) * 0.33);
   transform: translateX(calc(min(9px, 2vw) * var(--hero-scroll-progress, 0)));
 }
 .retro-hero-cabinet img {
@@ -475,6 +481,7 @@
 .retro-hero-layer > :is(img, svg),
 .retro-cabinet-reflection,
 .retro-cabinet-reflection > img,
+.retro-delorean-ground,
 .retro-delorean-reflection,
 .retro-delorean-pass,
 .retro-delorean-mirror,
@@ -574,6 +581,11 @@
 .retro-delorean-mirror {
   transform-origin: var(--wheel-x) var(--wheel-y);
   transform: skewY(var(--reflection-skew)) scaleY(-1.32);
+}
+.retro-delorean-mirror > img.retro-delorean-image {
+  inset: var(--car-top) auto auto var(--car-left);
+  width: var(--car-width);
+  height: auto;
 }
 .retro-delorean-glow {
   opacity: 0.34;
@@ -899,6 +911,9 @@
     margin-inline-start: calc((100% - 100cqw) / 2);
     margin-top: 0.65rem;
     mask-image: linear-gradient(transparent, #000 13% 94%, transparent);
+  }
+  .retro-hero-car {
+    --approach-x: calc(var(--hero-art-width) * 0.29);
   }
   .retro-hero::after {
     background: linear-gradient(

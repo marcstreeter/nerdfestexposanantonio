@@ -1,12 +1,14 @@
 ---
 import { Image } from "astro:assets";
 import arcadeHero from "@/images/review-b-san-antonio-hero.webp";
-import delorean from "@/images/review-b-delorean.webp";
+import delorean from "@/images/review-b-motion-car.webp";
 import roadArtwork from "@/images/review-b-san-antonio-skyline.webp";
 import ArcadeScreen from "./ArcadeScreen.astro";
+import MotionCar from "./MotionCar.astro";
 const viewBox = `0 0 ${arcadeHero.width} ${arcadeHero.height}`;
 const normalizeMask = `scale(${1 / arcadeHero.width} ${1 / arcadeHero.height})`;
 const widths = [480, 768, 1200, arcadeHero.width];
+const carSizes = "(max-width: 43rem) min(47vw, 16rem), min(31vw, 26rem)";
 const imageOptions = {
   sizes: "(max-width: 43rem) min(120vw, 40rem), min(78vw, 66rem)",
   format: "webp",
@@ -39,7 +41,8 @@ const imageOptions = {
           <path
             d="M0 580C450 584 638 535 1026 534C1290 532 1520 535 1726 555V911H0Z"
             fill="url(#hero-floor-fade)"
-            mask="url(#hero-floor-edge-mask)"></path>
+            mask="url(#hero-floor-edge-mask)"
+          ></path>
         </g>
       </mask>
       <mask
@@ -72,7 +75,8 @@ const imageOptions = {
       <!-- The light follows the chassis footprint. The tires sit above it. -->
       <path
         id="hero-delorean-chassis"
-        d="M535 627 646 619 1073 641 1126 657 1038 676 640 649Z"></path>
+        d="M535 627 646 619 1073 641 1126 657 1038 676 640 649Z"
+      ></path>
       <filter
         id="hero-delorean-spill"
         x="-20%"
@@ -88,7 +92,8 @@ const imageOptions = {
           href="#hero-delorean-chassis"
           transform="translate(0 -3)"
           fill="#4ee9ff"
-          opacity=".85"></use>
+          opacity=".85"
+        ></use>
       </g>
       <mask
         id="hero-delorean-floor-light-mask"
@@ -103,7 +108,8 @@ const imageOptions = {
           href="#hero-delorean-chassis"
           transform="translate(0 12)"
           fill="#202020"
-          filter="url(#hero-delorean-spill)"></use>
+          filter="url(#hero-delorean-spill)"
+        ></use>
       </mask>
       <g
         id="hero-delorean-lit-pavement"
@@ -113,12 +119,9 @@ const imageOptions = {
           href="#hero-delorean-chassis"
           transform="translate(824 664) scale(1.17 1.5) translate(-824 -648)"
           fill="#36c9ff"
-          filter="url(#hero-delorean-spill)"></use>
+          filter="url(#hero-delorean-spill)"
+        ></use>
       </g>
-      <radialGradient id="hero-delorean-tire-shadow">
-        <stop stop-color="#080416" stop-opacity=".78"></stop>
-        <stop offset="1" stop-color="#080416" stop-opacity="0"></stop>
-      </radialGradient>
       <clipPath id="hero-cabinet-glass">
         <path
           d="M174 289 386 294Q400 295 403 314L419 450Q422 470 407 472H252Q236 456 221 473H192Q172 473 170 457L160 313Q158 290 174 289Z"
@@ -131,56 +134,54 @@ const imageOptions = {
     </defs>
   </svg>
   <div class="retro-hero-layer retro-hero-car">
-    {
-      ["front", "rear"].map((section) => (
-        <div
+    <MotionCar sizes={carSizes}>
+      <Fragment slot="ground">
+        {["front", "rear"].map((section) => <div
           class={`retro-delorean-reflection retro-delorean-reflection-${section}`}
         >
-          {["far", "near"].map((distance) => (
-            <div class={`retro-delorean-pass retro-delorean-pass-${distance}`}>
-              <div class="retro-delorean-mirror">
-                <svg {viewBox} focusable="false">
-                  <use
-                    class="retro-delorean-glow"
-                    href="#hero-delorean-underglow"
-                  />
-                </svg>
-                <Image src={delorean} {...imageOptions} widths={widths} />
-              </div>
+          {["far", "near"].map((distance) => <div
+            class={`retro-delorean-pass retro-delorean-pass-${distance}`}
+          >
+            <div class="retro-delorean-mirror">
+              <svg {viewBox} focusable="false">
+                <use
+                  class="retro-delorean-glow"
+                  href="#hero-delorean-underglow"
+                />
+              </svg>
+              <Image
+                class="retro-delorean-image"
+                src={delorean}
+                alt=""
+                sizes={carSizes}
+                widths={[320, 480, 800, delorean.width]}
+                loading="eager"
+              />
             </div>
-          ))}
-        </div>
-      ))
-    }
-    <svg {viewBox} focusable="false">
-      <use href="#hero-delorean-lit-pavement" opacity=".24"></use>
-      <use
-        href="#hero-delorean-chassis"
-        transform="translate(0 4)"
-        fill="#080416"
-        filter="url(#hero-delorean-spill)"></use>
-      <g class="retro-delorean-glow">
-        <use href="#hero-delorean-lit-pavement"></use>
-        <use href="#hero-delorean-underglow"></use>
-      </g>
-      <g fill="url(#hero-delorean-tire-shadow)">
-        <ellipse cx="556" cy="643" rx="37" ry="12"></ellipse>
-        <ellipse cx="750" cy="678" rx="55" ry="15"></ellipse>
-        <ellipse cx="1060" cy="674" rx="54" ry="14"></ellipse>
-      </g>
-    </svg>
-    <Image src={delorean} {...imageOptions} widths={widths} />
+          </div>)}
+        </div>)}
+        <svg class="retro-delorean-ground" {viewBox} focusable="false">
+          <use href="#hero-delorean-lit-pavement" opacity=".24"></use>
+          <use
+            href="#hero-delorean-chassis"
+            transform="translate(0 4)"
+            fill="#080416"
+            filter="url(#hero-delorean-spill)"
+          ></use>
+          <g class="retro-delorean-glow">
+            <use href="#hero-delorean-lit-pavement"></use>
+            <use href="#hero-delorean-underglow"></use>
+          </g>
+        </svg>
+      </Fragment>
+    </MotionCar>
   </div>
   <div class="retro-hero-layer retro-hero-cabinet">
-    {
-      ["side", "front"].map((face) => (
-        <div
-          class={`retro-cabinet-reflection retro-cabinet-reflection-${face}`}
-        >
-          <Image src={arcadeHero} {...imageOptions} widths={widths} />
-        </div>
-      ))
-    }
+    {["side", "front"].map((face) => <div
+      class={`retro-cabinet-reflection retro-cabinet-reflection-${face}`}
+    >
+      <Image src={arcadeHero} {...imageOptions} widths={widths} />
+    </div>)}
     <Image
       src={arcadeHero}
       {...imageOptions}
@@ -194,7 +195,8 @@ const imageOptions = {
           y="286"
           width="264"
           height="190"
-          fill="url(#hero-cabinet-glow)"></rect>
+          fill="url(#hero-cabinet-glow)"
+        ></rect>
         <g transform="matrix(1.47 .026 .065 1.59 167 298)">
           <ArcadeScreen />
         </g>

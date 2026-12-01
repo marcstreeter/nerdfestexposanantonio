@@ -8,7 +8,11 @@ import { Button } from "@/components/ui/shadcn/button";
 import { Card } from "@/components/ui/shadcn/card";
 import SelectInput from "./SelectedInput.tsx";
 import SignupProgress from "./SignupProgress.tsx";
-import { volunteerRoles, type VolunteerRole } from "./volunteer-roles";
+import {
+  normalizeVolunteerRoleId,
+  volunteerRoles,
+  type VolunteerRole,
+} from "./volunteer-roles";
 import NameFirstInput from "@components/ui/forms/NameFirstInput.tsx";
 import NameLastInput from "@components/ui/forms/NameLastInput.tsx";
 import Checkbox from "@components/ui/forms/Checkbox.tsx";
@@ -19,6 +23,61 @@ import TextAreaInput from "@components/ui/forms/TextAreaInput.tsx";
 interface Props {
   volunteerOnly?: boolean;
   additionalVolunteerRoles?: VolunteerRole[];
+}
+
+const contactPrompt = "Enter at least one email address or phone number.";
+
+type LockedSection = "volunteering" | "extras";
+
+function LockedContactWarning({
+  active,
+  closeButton,
+  onDismiss,
+}: {
+  active: boolean;
+  closeButton: React.Ref<HTMLButtonElement>;
+  onDismiss: () => void;
+}) {
+  const messageId = useId();
+
+  return (
+    <div className="signup-locked-warning" hidden={!active}>
+      <p id={messageId} role="status">
+        Enter your contact details before continuing.
+      </p>
+      <button
+        className="signup-dismiss"
+        type="button"
+        aria-label="Dismiss contact reminder"
+        aria-describedby={messageId}
+        ref={active ? closeButton : undefined}
+        onClick={onDismiss}
+      >
+        <X size={20} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+function readVolunteerDetails(form: HTMLFormElement) {
+  const readInput = (name: string) =>
+    form.elements.namedItem(name) as HTMLInputElement | null;
+  const hasContact = (name: string) => {
+    const input = readInput(name);
+    return Boolean(
+      input?.value.trim() &&
+      !input.validity.patternMismatch &&
+      !input.validity.typeMismatch,
+    );
+  };
+
+  return {
+    namesReady: Boolean(
+      readInput("NameFirst")?.value.trim() &&
+      readInput("NameLast")?.value.trim(),
+    ),
+    contactReady: hasContact("ContactEmail") || hasContact("ContactPhone"),
+  };
 }
 
 export default function ContactForm({
@@ -35,12 +94,31 @@ export default function ContactForm({
   );
   const receipt = useRef<HTMLDivElement>(null);
   const errorNotice = useRef<HTMLParagraphElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const [contactMissing, setContactMissing] = useState(false);
-  const contactHint = useId();
-  const contactWarning = `${contactHint}-warning`;
-  const contactDescription = contactMissing
-    ? `${contactHint} ${contactWarning}`
-    : contactHint;
+  const [familyNotice, setFamilyNotice] = useState<
+    "unseen" | "open" | "acknowledged"
+  >("unseen");
+  const [details, setDetails] = useState({
+    namesReady: false,
+    contactReady: false,
+  });
+  const [lockedAttempt, setLockedAttempt] = useState<{
+    section: LockedSection;
+    trigger: HTMLButtonElement;
+  } | null>(null);
+  const warningCloseButton = useRef<HTMLButtonElement>(null);
+  const volunteerLocked = !details.namesReady || !details.contactReady;
+  const needsAcknowledgment = volunteerOnly && familyNotice !== "acknowledged";
+  const familyNoticeOpen =
+    familyNotice === "open" || (needsAcknowledgment && details.namesReady);
+  const familySignupHint = useId();
+  const acknowledgeButtonId = useId();
+  const contactWarning = useId();
+  const { NameFirst, NameLast, ContactEmail, ContactPhone } = useStore(
+    rsvpStore,
+    ({ rsvp }) => rsvp,
+  );
   const hasVolunteerSignup = useStore(
     rsvpStore,
     ({ hasVolunteerSignup }) => hasVolunteerSignup,
@@ -52,6 +130,32 @@ export default function ContactForm({
   const receiptOnly =
     status === "volunteer-sent" ||
     (volunteerOnly && hasVolunteerSignup && !showFormAgain);
+
+  useEffect(() => {
+    if (form.current) setDetails(readVolunteerDetails(form.current));
+  }, [receiptOnly, NameFirst, NameLast, ContactEmail, ContactPhone]);
+
+  useEffect(() => {
+    if (!volunteerLocked) {
+      setLockedAttempt(null);
+      return;
+    }
+    if (!lockedAttempt) return;
+
+    const closeButton = warningCloseButton.current;
+    closeButton?.focus({ preventScroll: true });
+    closeButton?.closest(".signup-locked-warning")?.scrollIntoView({
+      block: "center",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [lockedAttempt, volunteerLocked]);
+
+  const dismissContactWarning = () => {
+    lockedAttempt?.trigger.focus({ preventScroll: true });
+    setLockedAttempt(null);
+  };
 
   useEffect(() => {
     if (progressInBackground) return;
@@ -66,8 +170,9 @@ export default function ContactForm({
 
   useEffect(() => {
     const url = new URL(location.href);
-    const role = url.searchParams.get("volunteer");
-    if (!role) return;
+    const requestedRole = url.searchParams.get("volunteer");
+    if (!requestedRole) return;
+    const role = normalizeVolunteerRoleId(requestedRole);
 
     const knownRole = [...volunteerRoles, ...additionalVolunteerRoles].some(
       ({ id }) => id === role,
@@ -88,6 +193,12 @@ export default function ContactForm({
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
+    if (volunteerOnly) {
+      const { namesReady, contactReady } = readVolunteerDetails(
+        event.currentTarget,
+      );
+      if (!namesReady || !contactReady || needsAcknowledgment) return;
+    }
 
     const {
       rsvp: draft,
@@ -178,6 +289,7 @@ export default function ContactForm({
       volunteerAttempt.current = undefined;
       if (isVolunteerSubmission) markVolunteerSignup();
       if (volunteerOnly) {
+        setFamilyNotice("unseen");
         const draft = rsvpStore.getState().rsvp;
         setRsvp({
           ...draft,
@@ -214,7 +326,7 @@ export default function ContactForm({
         ref={receipt}
       >
         <button
-          className="signup-receipt-close"
+          className="signup-dismiss"
           type="button"
           aria-label="Dismiss signup receipt"
           onClick={() => {
@@ -231,8 +343,17 @@ export default function ContactForm({
 
   return (
     <form
+      ref={form}
       method="post"
       onSubmit={handleSubmit}
+      onInput={(event) => {
+        if (
+          !(event.target instanceof HTMLInputElement) ||
+          !event.target.closest(".signup-contact")
+        )
+          return;
+        setDetails(readVolunteerDetails(event.currentTarget));
+      }}
       onChange={(event) => {
         const { target } = event;
         if (
@@ -287,28 +408,67 @@ export default function ContactForm({
           className="signup-card"
           aria-labelledby="signup-details"
         >
-          <h2 id="signup-details">Your details</h2>
+          <h2 id="signup-details">Your contact details</h2>
           <p className="muted">
             {volunteerOnly
               ? "We’ll use your details to contact you about volunteering."
               : "We use your details to plan the expo and contact you about your signup."}
           </p>
-          <p id={contactHint}>
-            Enter at least one email address or phone number.
-          </p>
           <div className="signup-contact">
-            <NameFirstInput id="NameFirst" required />
-            <NameLastInput id="NameLast" required />
+            <div
+              className="signup-names"
+              onFocus={() => {
+                if (familyNotice === "unseen") setFamilyNotice("open");
+              }}
+            >
+              <NameFirstInput
+                id="NameFirst"
+                describedBy={familySignupHint}
+                required
+              />
+              <NameLastInput
+                id="NameLast"
+                describedBy={familySignupHint}
+                required
+              />
+              <div className="signup-family-notice" hidden={!familyNoticeOpen}>
+                <p id={familySignupHint}>
+                  All ages are welcome, but a parent or guardian must sign up
+                  anyone under 18 and provide their own{" "}
+                  <span className="signup-family-notice-tail">
+                    contact details.
+                  </span>
+                </p>
+                <Button
+                  type="button"
+                  id={acknowledgeButtonId}
+                  aria-describedby={familySignupHint}
+                  onClick={() => {
+                    const nextInput = !NameFirst.trim()
+                      ? "#NameFirst"
+                      : !NameLast.trim()
+                        ? "#NameLast"
+                        : "#ContactEmail";
+                    form.current
+                      ?.querySelector<HTMLInputElement>(nextInput)
+                      ?.focus();
+                    setFamilyNotice("acknowledged");
+                  }}
+                >
+                  Agree
+                </Button>
+              </div>
+            </div>
             <EmailInput
               id="ContactEmail"
               label="Email address"
-              describedBy={contactDescription}
+              describedBy={contactMissing ? contactWarning : undefined}
               invalid={contactMissing || undefined}
             />
             <PhoneInput
               id="ContactPhone"
               label="Phone number"
-              describedBy={contactDescription}
+              describedBy={contactMissing ? contactWarning : undefined}
               invalid={contactMissing || undefined}
             />
             {contactMissing && (
@@ -317,8 +477,7 @@ export default function ContactForm({
                 className="signup-contact-warning"
                 role="alert"
               >
-                We need an email address or phone number before we can sign you
-                up.
+                {contactPrompt}
               </p>
             )}
             {!volunteerOnly && (
@@ -376,17 +535,31 @@ export default function ContactForm({
           role="region"
           className="signup-card"
           aria-labelledby="signup-volunteering"
+          data-locked={volunteerLocked || undefined}
         >
           <h2 id="signup-volunteering">Volunteer opportunities</h2>
           <p className="muted">
             Optional. Choose any roles you’d like to help with.
           </p>
+          <LockedContactWarning
+            active={
+              volunteerLocked && lockedAttempt?.section === "volunteering"
+            }
+            closeButton={warningCloseButton}
+            onDismiss={dismissContactWarning}
+          />
           <Checkbox
             id="Interests"
             other
             otherKey="volunteer-other"
             otherField="VolunteerOther"
             otherLabel="Other volunteer role"
+            onLockedAttempt={
+              volunteerLocked
+                ? (trigger) =>
+                    setLockedAttempt({ section: "volunteering", trigger })
+                : undefined
+            }
             options={[
               ...volunteerRoles,
               ...additionalVolunteerRoles,
@@ -398,40 +571,82 @@ export default function ContactForm({
           role="region"
           className="signup-card"
           aria-labelledby="signup-more"
+          data-locked={(volunteerOnly && volunteerLocked) || undefined}
         >
           <h2 id="signup-more">Anything else?</h2>
-          <div className="signup-extra">
-            <SelectInput
-              stateKey="Network"
-              id="rsvp-network-selector"
-              label="How did you hear about Nerd Fest + Expo?"
-              other
-              otherLabel="Other referral source"
-              options={[
-                { key: "dragon", value: "Dragon's Lair Alamo Ranch" },
-                {
-                  key: "facebookInterest",
-                  value: "Interest-Based Facebook Group",
-                },
-                {
-                  key: "facebookCommunity",
-                  value: "Local Community Facebook Group",
-                },
-                { key: "friend", value: "Friend" },
-                { key: "other", value: "Other" },
-              ]}
-            />
-            <TextAreaInput id="Comment" label="Additional comments or notes" />
+          <LockedContactWarning
+            active={volunteerLocked && lockedAttempt?.section === "extras"}
+            closeButton={warningCloseButton}
+            onDismiss={dismissContactWarning}
+          />
+          <div className="signup-extra-controls">
+            <fieldset
+              className="signup-extra"
+              disabled={volunteerOnly && volunteerLocked}
+              aria-labelledby="signup-more"
+            >
+              <SelectInput
+                stateKey="Network"
+                id="rsvp-network-selector"
+                label="How did you hear about Nerd Fest + Expo?"
+                other
+                otherLabel="Other referral source"
+                options={[
+                  { key: "dragon", value: "Dragon's Lair Alamo Ranch" },
+                  {
+                    key: "facebookInterest",
+                    value: "Interest-Based Facebook Group",
+                  },
+                  {
+                    key: "facebookCommunity",
+                    value: "Local Community Facebook Group",
+                  },
+                  { key: "friend", value: "Friend" },
+                  { key: "other", value: "Other" },
+                ]}
+              />
+              <TextAreaInput
+                id="Comment"
+                label="Additional comments or notes"
+              />
+            </fieldset>
+            {volunteerOnly && volunteerLocked && (
+              <button
+                className="signup-extra-lock"
+                type="button"
+                aria-label="Why are the additional details locked?"
+                onClick={(event) =>
+                  setLockedAttempt({
+                    section: "extras",
+                    trigger: event.currentTarget,
+                  })
+                }
+              />
+            )}
           </div>
         </Card>
         <div className="signup-action">
-          <Button type="submit" disabled={busy}>
+          <Button
+            type="submit"
+            disabled={
+              busy ||
+              (volunteerOnly && (volunteerLocked || needsAcknowledgment))
+            }
+          >
             {status === "sending"
               ? "Sending…"
               : volunteerOnly
                 ? volunteerSubmitLabel
                 : "Confirm signup"}
           </Button>
+          {!volunteerLocked && needsAcknowledgment && (
+            <p>
+              <a href={`#${acknowledgeButtonId}`}>
+                Agree to the family-friendly guidelines
+              </a>{" "}
+              to sign up.
+            </p>
+          )}
         </div>
       </fieldset>
       <p

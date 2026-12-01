@@ -1,5 +1,6 @@
 import { createStore } from "zustand/vanilla";
 import { persist } from "zustand/middleware";
+import { normalizeVolunteerRoleId } from "@components/signup/volunteer-roles";
 
 export type RSVP = {
   NameFirst: string;
@@ -56,7 +57,7 @@ export const rsvpStore = createStore<Store>()(
     }),
     {
       name: "rsvp-storage",
-      version: 1,
+      version: 2,
       partialize: ({ rsvp, hasAttendeeSignup, hasVolunteerSignup }) => ({
         rsvp,
         hasAttendeeSignup,
@@ -67,6 +68,7 @@ export const rsvpStore = createStore<Store>()(
           | {
               rsvp?: Partial<RSVP>;
               sent?: { rsvp?: Partial<RSVP> }[];
+              hasAttendeeSignup?: boolean;
               hasVolunteerSignup?: boolean;
             }
           | undefined;
@@ -76,10 +78,14 @@ export const rsvpStore = createStore<Store>()(
             [key]: legacy?.rsvp?.[key] ?? initialState[key],
           });
         }
+        rsvp.Interests = [
+          ...new Set(rsvp.Interests.map(normalizeVolunteerRoleId)),
+        ];
         const sent = Array.isArray(legacy?.sent) ? legacy.sent : [];
         return {
           rsvp,
-          hasAttendeeSignup: sent.length > 0,
+          hasAttendeeSignup:
+            legacy?.hasAttendeeSignup === true || sent.length > 0,
           hasVolunteerSignup:
             legacy?.hasVolunteerSignup === true ||
             sent.some(({ rsvp }) =>

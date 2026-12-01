@@ -63,6 +63,11 @@ const outlineButton = buttonVariants({
           <p set:html={answerHtml} />
         </details>)}
       </div>
+      <p class="retro-faq-note max-w-3xl">
+        This locally maintained website is not an official website of The Church
+        of Jesus Christ of Latter-day Saints. The Church does not sponsor or
+        endorse this website.
+      </p>
     </section>
   </div>
 </PreviewLayout>
@@ -97,9 +102,15 @@ const outlineButton = buttonVariants({
   .retro-faq details[open] summary :global(svg) {
     transform: rotate(180deg);
   }
+  .retro-faq p,
+  .retro-faq-note {
+    color: var(--muted);
+  }
   .retro-faq p {
     margin: 0 0 0.85rem;
-    color: var(--muted);
+  }
+  .retro-faq-note {
+    font-size: 0.875rem;
   }
   .retro-faq p :global(a) {
     color: var(--link);

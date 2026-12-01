@@ -16,6 +16,7 @@ interface Props {
   otherKey?: string;
   otherField?: keyof RSVP;
   otherLabel?: string;
+  onLockedAttempt?: (trigger: HTMLButtonElement) => void;
 }
 export default ({
   options,
@@ -24,6 +25,7 @@ export default ({
   otherKey = "other",
   otherField = `${id}Other` as keyof RSVP,
   otherLabel = "Please elaborate",
+  onLockedAttempt,
 }: Props) => {
   const value = useStore(rsvpStore, (state) => state.rsvp[id]) as string[];
   const handler = (optionId: string, checked: boolean | "indeterminate") => {
@@ -45,20 +47,38 @@ export default ({
     <div className="signup-field">
       <div className="signup-options">
         {options.map(({ id: optionId, label }) => (
-          <div key={optionId} className="signup-option">
+          <div
+            key={optionId}
+            className="signup-option"
+            onClickCapture={(event) => {
+              if (!onLockedAttempt) return;
+              event.preventDefault();
+              event.stopPropagation();
+              const trigger =
+                event.currentTarget.querySelector<HTMLButtonElement>(
+                  '[role="checkbox"]',
+                );
+              if (trigger) onLockedAttempt(trigger);
+            }}
+          >
             <Checkbox
               id={optionId}
               name={id}
-              onCheckedChange={(checked) => handler(optionId, checked)}
+              aria-disabled={onLockedAttempt ? true : undefined}
+              onCheckedChange={(checked) => {
+                if (!onLockedAttempt) handler(optionId, checked);
+              }}
               checked={hasWord({ targetWord: optionId, words: value ?? [] })}
             />
             <label htmlFor={optionId}>{label}</label>
           </div>
         ))}
       </div>
-      {other && hasWord({ targetWord: otherKey, words: value ?? [] }) && (
-        <TextInput id={otherField} label={otherLabel} />
-      )}
+      {other &&
+        !onLockedAttempt &&
+        hasWord({ targetWord: otherKey, words: value ?? [] }) && (
+          <TextInput id={otherField} label={otherLabel} />
+        )}
     </div>
   );
 };

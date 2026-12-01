@@ -1,82 +1,111 @@
 ---
-// Import section components
-import MainLayout from "@/layouts/MainLayout.astro";
-import Btn404 from "@components/ui/buttons/Btn404.astro";
-import { SITE } from "@data/constants";
-
-// Define types for translations
-type TranslationKeys = "en" | "fr";
-type Translations = {
-  [key in TranslationKeys]: {
-    pageTitle: string;
-    subTitle: string;
-    content: string;
-    btnTitle: string;
-  };
-};
-
-// Define variables for page content
-const defaultLang: TranslationKeys = "en";
-const translations: Translations = {
-  en: {
-    pageTitle: `Page Not Found | ${SITE.title}`,
-    subTitle: "Oops, there isn't a page here!",
-    content:
-      "Don't let this hiccup slow you down. Let's get you back to the event.",
-    btnTitle: "Go Back",
-  },
-  fr: {
-    pageTitle: `Page Non Trouvée | ${SITE.title}`,
-    subTitle: "Oops, ce n'est pas l'outil que vous recherchiez!",
-    content:
-      "Ne laissez pas ce contretemps vous ralentir. Revenons à la construction de votre chef-d'œuvre.",
-    btnTitle: "Retournez",
-  },
-};
-
-// Determine language from the URL
-const urlPath = Astro.url.pathname;
-const langCodeMatch = urlPath.match(/^\/(en|fr)\//);
-const lang: TranslationKeys = langCodeMatch
-  ? (langCodeMatch[1] as TranslationKeys)
-  : defaultLang;
-
-const { pageTitle, subTitle, content, btnTitle } = translations[lang];
+import { Image } from "astro:assets";
+import { ArrowRight } from "lucide-react";
+import skyline from "@/images/review-b-san-antonio-skyline.webp";
+import { buttonVariants } from "@/components/ui/shadcn/button";
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
 ---
 
-<MainLayout title={pageTitle}>
-  <section class="grid h-svh place-content-center">
-    <div class="mx-auto max-w-(--breakpoint-xl) px-4 py-8 lg:px-6 lg:py-16">
-      <div class="mx-auto max-w-(--breakpoint-sm) text-center">
-        <h1
-          class="text-dark mb-4 text-7xl font-extrabold text-yellow-500 dark:text-yellow-400 lg:text-9xl"
-        >
-          404
-        </h1>
-        <p
-          id="subtitle"
-          class="mb-4 text-balance text-3xl font-bold tracking-tight text-neutral-700 dark:text-neutral-300 md:text-4xl"
-        >
-          {subTitle}
-        </p>
-        <p
-          id="content"
-          class="mb-4 text-pretty text-lg text-neutral-600 dark:text-neutral-400"
-        >
-          {content}
-        </p>
-        <!-- Display a button that navigates user back to the previous page -->
-        <Btn404 title={btnTitle} id="go-back" />
-      </div>
+<PreviewLayout title="404 · Page not found">
+  <div class="error-scene">
+    <Image
+      class="error-skyline"
+      src={skyline}
+      alt=""
+      widths={[768, 1200, skyline.width]}
+      sizes="(max-aspect-ratio: 3/2) 1200px, 100vw"
+      format="webp"
+      quality={86}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="wrap error-content">
+      <h1>
+        <span class="error-code">404</span>
+        <span class="error-title">Page not found</span>
+      </h1>
+      <p>This page may have moved or been removed.</p>
+      <a href="/" class={buttonVariants({ className: "retro-button" })}>
+        Back to the expo <ArrowRight aria-hidden="true" />
+      </a>
     </div>
-  </section>
-</MainLayout>
+  </div>
+</PreviewLayout>
 
-<!-- JavaScript code to handle going back to the previous page -->
-<script>
-  const goBackButton = document.getElementById("go-back") as HTMLButtonElement;
+<style>
+  :global(body):has(.error-scene) {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+  }
 
-  goBackButton.addEventListener("click", () => {
-    history.back();
-  });
-</script>
+  :global(main):has(> .error-scene) {
+    flex: 1;
+    display: grid;
+  }
+
+  .error-scene {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    padding-block: 16rem clamp(3rem, 9vh, 7rem);
+    overflow: hidden;
+  }
+
+  .error-skyline,
+  .error-scene::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .error-skyline {
+    z-index: -2;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .error-scene::before {
+    z-index: -1;
+    background: linear-gradient(
+      to bottom,
+      transparent 35%,
+      rgb(11 9 32 / 83%) 68%,
+      var(--page) 100%
+    );
+    content: "";
+  }
+
+  .error-content {
+    text-align: center;
+  }
+
+  .error-code,
+  .error-title {
+    display: block;
+    font-family: var(--header-face);
+    font-weight: 900;
+  }
+
+  .error-code {
+    color: var(--accent);
+    font-size: clamp(5rem, 17vw, 10rem);
+    font-style: italic;
+    letter-spacing: -0.07em;
+    line-height: 0.9;
+  }
+
+  .error-title {
+    margin-top: 0.45rem;
+    font-size: clamp(1.7rem, 6vw, 3.5rem);
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+
+  .error-content p {
+    margin: 0.55rem 0 1.3rem;
+    color: var(--muted);
+  }
+</style>
