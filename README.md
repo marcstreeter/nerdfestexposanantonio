@@ -18,6 +18,7 @@ If we revisit the 3D hero, use the [1985 DeLorean time-machine model](https://sk
 3. Compress the geometry and textures into a web-ready GLB, then check load time and rendering on a phone.
 4. Change the plate from `OUTATIME` to `NF+E`.
 
-#### Attribution
+## Third-party licenses
 
-This page is derived from ![ScrewFast](https://github.com/mearashadowfax/ScrewFast/assets/125820963/cdf299bd-414a-4a2d-baf0-d188bb4709c7)
+See [template license notices](LICENSES/ScrewFast.txt) for the original
+template code retained in this repository.

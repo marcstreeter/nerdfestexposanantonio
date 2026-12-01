@@ -44,6 +44,15 @@
   background: var(--surface);
 }
 
+.signup-card[data-locked] {
+  border-color: color-mix(in srgb, var(--line) 60%, var(--page));
+  background: color-mix(in srgb, var(--surface) 60%, var(--page));
+}
+
+.signup-card[data-locked] > :not(.signup-locked-warning) {
+  opacity: 0.58;
+}
+
 .signup-card h2 {
   margin: 0;
   font-size: clamp(1.25rem, 4vw, 1.6rem);
@@ -56,7 +65,8 @@
   line-height: 1.5;
 }
 
-.signup-card h2 + .signup-extra,
+.signup-card .signup-extra-controls,
+.signup-locked-warning + .signup-field,
 .signup-card p + :is(.signup-contact, .signup-field) {
   margin-top: 1rem;
 }
@@ -73,6 +83,77 @@
   gap: 1rem;
 }
 
+.signup-names {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: inherit;
+}
+
+.signup-family-notice {
+  grid-column: 1 / -1;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--page);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.signup-family-notice:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.signup-family-notice p {
+  margin: 0;
+}
+
+.signup-family-notice button {
+  scroll-margin-top: 6rem;
+}
+
+@media (width < 40rem) {
+  .signup-family-notice {
+    --agree-width: 4.5rem;
+    --agree-height: 2.75rem;
+    --notice-padding-block: 0.65rem;
+    --notice-padding-inline: 0.85rem;
+    position: relative;
+    padding: var(--notice-padding-block) var(--notice-padding-inline);
+  }
+
+  .signup-family-notice:not([hidden]) {
+    display: block;
+  }
+
+  .signup-family-notice-tail {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+
+  /* Reserve the button's space on the final line only. */
+  .signup-family-notice-tail::after {
+    display: inline-block;
+    width: calc(var(--agree-width) + 0.65rem);
+    height: var(--agree-height);
+    content: "";
+  }
+
+  .signup-family-notice button {
+    position: absolute;
+    inset-inline-end: var(--notice-padding-inline);
+    inset-block-end: var(--notice-padding-block);
+    width: var(--agree-width);
+    height: var(--agree-height);
+    padding: 0;
+  }
+}
+
 .signup-extra,
 .signup-field {
   display: grid;
@@ -81,6 +162,28 @@
 
 .signup-field {
   gap: 0.5rem;
+}
+
+fieldset.signup-extra {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.signup-extra-controls {
+  position: relative;
+}
+
+.signup-extra-lock {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+  cursor: not-allowed;
+}
+
+.signup-extra-lock:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 0.2rem;
 }
 
 .signup-field > label {
@@ -142,9 +245,29 @@
   line-height: 1.35;
 }
 
+.signup-option:has([aria-disabled="true"]),
+.signup-option:has([aria-disabled="true"]) :is(label, button) {
+  cursor: not-allowed;
+}
+
 .signup-action button {
   width: 100%;
   min-height: 48px;
+}
+
+.signup-action button:disabled {
+  background: var(--line);
+  color: var(--page);
+  opacity: 0.75;
+}
+
+.signup-action p {
+  margin: 0.65rem 0 0;
+}
+
+.signup-action a {
+  color: var(--link);
+  text-decoration: underline;
 }
 
 .signup-receipt:not(:empty) {
@@ -193,7 +316,7 @@
   padding-inline-start: 0.5rem;
 }
 
-.signup-receipt-close {
+.signup-dismiss {
   display: grid;
   flex: none;
   place-items: center;
@@ -203,7 +326,7 @@
   cursor: pointer;
 }
 
-.signup-receipt-close:hover {
+.signup-dismiss:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
@@ -213,13 +336,29 @@
   background: #ffefc7;
 }
 
-.signup-card .signup-contact-warning {
+.signup-card .signup-contact-warning,
+.signup-card .signup-locked-warning:not([hidden]) {
   grid-column: 1 / -1;
   margin: 0;
   padding: 0.65rem 0.85rem;
   border-radius: 0.5rem;
-  color: #432c05;
-  background: #ffefc7;
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--link) 45%, var(--line));
+  border-inline-start: 0.2rem solid var(--link);
+  background: color-mix(in srgb, var(--link) 11%, var(--surface));
+}
+
+.signup-card .signup-locked-warning:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-block: 0.2rem;
+}
+
+.signup-locked-warning p {
+  margin: 0;
 }
 
 .signup-status:not(:empty) {

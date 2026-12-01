@@ -18,6 +18,15 @@ export interface VolunteerRole {
   label: string;
 }
 
+const cosplayChallenge = {
+  label: "Cosplay Challenge",
+  id: "volunteer-cosplay-challenge",
+};
+
+export function normalizeVolunteerRoleId(id: string) {
+  return id === "volunteer-triforce-challenge" ? cosplayChallenge.id : id;
+}
+
 export const volunteerRoles: VolunteerRole[] = [
   boardGameHost,
   expoSpeaker,
@@ -25,10 +34,7 @@ export const volunteerRoles: VolunteerRole[] = [
   { label: "Take down", id: "volunteer-take-down" },
   { label: "Raffle desk", id: "volunteer-raffle-desk" },
   { label: "Popcorn machine", id: "volunteer-popcorn-machine" },
-  {
-    label: "TriForce Challenge (family friendly cosplay)",
-    id: "volunteer-triforce-challenge",
-  },
+  cosplayChallenge,
   { label: "D&D Dungeon Master", id: "volunteer-dnd-dungeon-master" },
   livePrinting,
 ];
