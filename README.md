@@ -6,7 +6,10 @@ Meant to be updated such that it will rebuild and redeploy automatically.
 
 Run locally!
 
-## Optional future phase — 3D Garage
+## Future phase: 3D Garage
+
+Revisit an interactive garage in a later phase. Evaluate Three.js for the
+prototype and test it on mobile and desktop before considering it for the hero.
 
 If we revisit the 3D hero, use the [1985 DeLorean time-machine model](https://sketchfab.com/3d-models/1985-delorean-dmc-12-time-machine-bttf-6fdfe2e2adba4886b48cc523871e88be#download) as a candidate for the Review B Garage. Confirm the download, modification, and redistribution terms before bringing it into the project.
 
@@ -14,8 +17,6 @@ If we revisit the 3D hero, use the [1985 DeLorean time-machine model](https://sk
 2. Reduce the polygon count while preserving the silhouette, wheels, and recognizable time-machine details.
 3. Compress the geometry and textures into a web-ready GLB, then check load time and rendering on a phone.
 4. Change the plate from `OUTATIME` to `NF+E`.
-
-Decide whether to bring it into the hero after reviewing the Garage prototype on mobile and desktop.
 
 #### Attribution
 
