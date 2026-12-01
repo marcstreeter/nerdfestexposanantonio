@@ -61,7 +61,11 @@ export default function SignupProgress() {
       <Gauge aria-hidden="true" />
       <h2 id={title}>Sending your signup…</h2>
       <p aria-hidden="true">{messages[messageIndex % messages.length]}</p>
-      <progress aria-label="Signup in progress" />
+      <div
+        className="signup-progress-bar"
+        role="progressbar"
+        aria-label="Signup in progress"
+      />
     </dialog>
   );
 }

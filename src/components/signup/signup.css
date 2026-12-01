@@ -208,6 +208,13 @@
   background: var(--surface);
 }
 
+.signup-progress,
+.signup-progress::backdrop {
+  --progress-cyan: var(--header-line-cyan, #6be3ff);
+  --progress-violet: var(--header-line-violet, #6d5cea);
+  --progress-pink: var(--header-line-pink, #f952b5);
+}
+
 .signup-progress {
   position: fixed;
   inset: 0;
@@ -225,7 +232,31 @@
 }
 
 .signup-progress::backdrop {
-  background: rgb(6 5 18 / 62%);
+  --light-diameter: clamp(16rem, 48vmin, 30rem);
+  --light-spread: clamp(6rem, 19vw, 14rem);
+  background-color: rgb(6 5 18 / 65%);
+  background-image:
+    radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--progress-cyan) 64%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--progress-pink) 68%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--progress-violet) 72%, transparent),
+      transparent
+    );
+  background-repeat: no-repeat;
+  background-size: var(--light-diameter) var(--light-diameter);
+  background-position:
+    calc(50% - var(--light-spread)) calc(50% - 8rem),
+    calc(50% + var(--light-spread)) calc(50% + 7rem),
+    50% calc(50% + 10rem);
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
 }
@@ -249,16 +280,59 @@
   line-height: 1.45;
 }
 
-.signup-progress progress {
-  display: block;
-  width: 100%;
+.signup-progress-bar {
   height: 0.5rem;
-  accent-color: var(--accent);
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 0 0.65rem
+    color-mix(in srgb, var(--progress-violet) 55%, transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .signup-progress progress {
-    visibility: hidden;
+.signup-progress-bar::before {
+  display: block;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(
+      90deg,
+      var(--progress-cyan),
+      var(--progress-violet) 48%,
+      var(--progress-pink) 82%,
+      var(--progress-cyan)
+    )
+    0 0 / 50% 100% repeat-x;
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signup-progress-bar::before {
+    /* Move by one of the two identical gradient tiles. */
+    animation: signup-progress-flow 1.35s linear infinite;
+  }
+
+  .signup-progress::backdrop {
+    animation: signup-progress-lights 6s ease-in-out infinite;
+  }
+
+  @keyframes signup-progress-flow {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes signup-progress-lights {
+    35% {
+      background-position:
+        calc(50% + 4rem) calc(50% - 10rem),
+        calc(50% + var(--light-spread)) calc(50% - 6rem),
+        calc(50% - var(--light-spread)) calc(50% + 6rem);
+    }
+
+    70% {
+      background-position:
+        calc(50% + var(--light-spread)) calc(50% + 3rem),
+        calc(50% - 5rem) calc(50% - 8rem),
+        calc(50% + 3rem) calc(50% + 10rem);
+    }
   }
 }
 

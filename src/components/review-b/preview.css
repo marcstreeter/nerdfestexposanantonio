@@ -11,6 +11,9 @@
   --line: #64528b;
   --pink: #ff7fcd;
   --cyan: #8deaff;
+  --header-line-cyan: #6be3ff;
+  --header-line-violet: #6d5cea;
+  --header-line-pink: #f952b5;
   --button-alternate: var(--cyan);
   --header-face: "Arial Black", system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -44,9 +47,6 @@
 }
 
 .retro-header {
-  --header-line-cyan: #6be3ff;
-  --header-line-violet: #6d5cea;
-  --header-line-pink: #f952b5;
   --header-background:
     linear-gradient(var(--page), var(--page)) padding-box,
     linear-gradient(
