@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { Check, Info, X } from "lucide-react";
 import { useStore } from "zustand";
 import { rsvpStore } from "@/stores/rsvp";
-import { browserStore } from "@/stores/uuid.ts";
+import { getBrowserUuid } from "@/stores/uuid.ts";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
 import { Button } from "@/components/ui/shadcn/button";
 import { Card } from "@/components/ui/shadcn/card";
@@ -43,11 +43,7 @@ export default function ContactForm({
     : contactHint;
   const hasVolunteerSignup = useStore(
     rsvpStore,
-    ({ hasVolunteerSignup, sent }) =>
-      hasVolunteerSignup ||
-      sent.some(({ rsvp }) =>
-        rsvp.Interests.some((interest) => interest.startsWith("volunteer-")),
-      ),
+    ({ hasVolunteerSignup }) => hasVolunteerSignup,
   );
   const busy = status === "sending";
   const volunteerSubmitLabel = hasVolunteerSignup
@@ -95,7 +91,7 @@ export default function ContactForm({
 
     const {
       rsvp: draft,
-      addReservation,
+      markAttendeeSignup,
       resetRsvp,
       setRsvp,
       markVolunteerSignup,
@@ -138,7 +134,7 @@ export default function ContactForm({
         // The existing endpoint requires an attendee total of at least one.
         rsvp_total: volunteerOnly ? 1 : Number(rsvp.Total),
         rsvp_interests: interests,
-        rsvp_whoami: browserStore.getState().unique,
+        rsvp_whoami: { uuid: getBrowserUuid() },
         rsvp_network: {
           source: rsvp.Network,
           comment: rsvp.Network === "other" ? rsvp.NetworkOther : "",
@@ -192,7 +188,7 @@ export default function ContactForm({
           Comment: "",
         });
       } else {
-        addReservation(rsvp);
+        markAttendeeSignup();
         resetRsvp();
       }
       if (isVolunteerSubmission) {

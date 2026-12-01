@@ -13,23 +13,18 @@ export type RSVP = {
   VolunteerOther: string;
   Network: string;
   NetworkOther: string;
-  Whoami: string;
-};
-export type StoreSentState = {
-  uuid: string;
-  rsvp: RSVP;
 };
 
 export type StoreState = {
   rsvp: RSVP;
-  sent: StoreSentState[];
+  hasAttendeeSignup: boolean;
   hasVolunteerSignup: boolean;
 };
 
 export type StoreActions = {
   setRsvp: (nextRsvp: RSVP) => void;
   resetRsvp: () => void;
-  addReservation: (savedReservation: RSVP) => void;
+  markAttendeeSignup: () => void;
   markVolunteerSignup: () => void;
 };
 
@@ -45,7 +40,6 @@ const initialState: RSVP = {
   VolunteerOther: "",
   Network: "",
   NetworkOther: "",
-  Whoami: "",
 };
 
 export type Store = StoreState & StoreActions;
@@ -53,14 +47,48 @@ export const rsvpStore = createStore<Store>()(
   persist(
     (set) => ({
       rsvp: { ...initialState },
-      sent: [],
+      hasAttendeeSignup: false,
       hasVolunteerSignup: false,
       setRsvp: (rsvp) => set({ rsvp }),
       resetRsvp: () => set({ rsvp: { ...initialState } }),
-      addReservation: (rsvp: RSVP) =>
-        set((state) => ({ sent: [...state.sent, { uuid: "", rsvp }] })),
+      markAttendeeSignup: () => set({ hasAttendeeSignup: true }),
       markVolunteerSignup: () => set({ hasVolunteerSignup: true }),
     }),
-    { name: "rsvp-storage" },
+    {
+      name: "rsvp-storage",
+      version: 1,
+      partialize: ({ rsvp, hasAttendeeSignup, hasVolunteerSignup }) => ({
+        rsvp,
+        hasAttendeeSignup,
+        hasVolunteerSignup,
+      }),
+      migrate: (stored) => {
+        const legacy = stored as
+          | {
+              rsvp?: Partial<RSVP>;
+              sent?: { rsvp?: Partial<RSVP> }[];
+              hasVolunteerSignup?: boolean;
+            }
+          | undefined;
+        const rsvp = { ...initialState };
+        for (const key of Object.keys(initialState) as (keyof RSVP)[]) {
+          Object.assign(rsvp, {
+            [key]: legacy?.rsvp?.[key] ?? initialState[key],
+          });
+        }
+        const sent = Array.isArray(legacy?.sent) ? legacy.sent : [];
+        return {
+          rsvp,
+          hasAttendeeSignup: sent.length > 0,
+          hasVolunteerSignup:
+            legacy?.hasVolunteerSignup === true ||
+            sent.some(({ rsvp }) =>
+              rsvp?.Interests?.some((interest) =>
+                interest.startsWith("volunteer-"),
+              ),
+            ),
+        };
+      },
+    },
   ),
 );
