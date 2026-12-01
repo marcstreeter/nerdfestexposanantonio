@@ -327,32 +327,14 @@
   z-index: 1;
   padding-block: clamp(2.75rem, 4.5vw, 4.25rem);
 }
-.retro-hero-event {
-  font: italic 950 clamp(1.125rem, 3vw, 2rem)/1.12 var(--header-face);
-  letter-spacing: -0.035em;
-  text-shadow: 0 1px 5px #070416;
-}
-.retro-hero-event span {
-  color: var(--accent);
-  white-space: nowrap;
-}
-.retro-eyebrow {
-  position: relative;
-  z-index: 1;
-  margin: 0.75rem 0 0.3rem;
-  color: var(--cyan);
-  font: 750 0.875rem/1.5 var(--mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
 .retro-theme-title,
-.retro-hero-date {
+.retro-hero-details {
   position: relative;
   isolation: isolate;
   width: fit-content;
 }
 .retro-theme-title::before,
-.retro-hero-date::before {
+.retro-hero-details::before {
   position: absolute;
   z-index: -1;
   content: "";
@@ -367,7 +349,7 @@
     transparent 74%
   );
 }
-.retro-hero-date::before {
+.retro-hero-details::before {
   inset: -0.85rem -1.4rem;
   background: radial-gradient(
     ellipse,
@@ -417,17 +399,27 @@
   color: transparent;
   filter: drop-shadow(0 0.055em #4c2aa2) drop-shadow(0 0 0.09em #070416);
 }
-.retro-hero-date {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.7rem;
+.retro-hero-details {
   margin: 1.4rem 0 0.35rem;
   font-size: clamp(1.05rem, 2vw, 1.3rem);
   font-weight: 800;
   text-shadow:
     0 1px 3px #070416,
     0 0 12px #070416;
+}
+.retro-hero .retro-hero-event {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.retro-hero-event span {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.retro-hero-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
 }
 .retro-date-short {
   display: none;
@@ -803,7 +795,7 @@
 .retro-page-heading h1 em {
   font-style: inherit;
 }
-.retro-page-heading p:not(.retro-eyebrow),
+.retro-page-heading p,
 .retro-map > p {
   max-width: 44rem;
   margin: 0.75rem 0;

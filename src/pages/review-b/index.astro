@@ -31,27 +31,28 @@ const joystick =
     <CitySkyline placement="hero" />
     <div class="wrap retro-hero-inner">
       <div class="retro-hero-copy">
-        <h1 id="retro-title" class="retro-hero-event">
-          3rd Annual Nerd Fest <span>+ Expo</span>
-        </h1>
-        <p class="retro-eyebrow">2027 theme</p>
         <p class="retro-theme-title">
           <span>Beyond</span>
           <small>the</small>
           <strong>Arcade</strong>
         </p>
-        <a
-          class="retro-hero-date"
-          href={calendar}
-          download
-          title="Add Nerd Fest + Expo to your calendar"
-        >
-          <time datetime={event.start}>
-            <span class="retro-date-full">{event.date}</span>
-            <span class="retro-date-short">{event.shortDate}</span>
-          </time>
-          <span>{event.hours}</span>
-        </a>
+        <div class="retro-hero-details">
+          <h1 id="retro-title" class="retro-hero-event">
+            3rd Annual Nerd Fest <span>+ Expo</span>
+          </h1>
+          <a
+            class="retro-hero-date"
+            href={calendar}
+            download
+            title="Add Nerd Fest + Expo to your calendar"
+          >
+            <time datetime={event.start}>
+              <span class="retro-date-full">{event.date}</span>
+              <span class="retro-date-short">{event.shortDate}</span>
+            </time>
+            <span>{event.hours}</span>
+          </a>
+        </div>
         <p class="retro-location">
           <a href={directions}>{event.address} · {event.city}</a>
         </p>
