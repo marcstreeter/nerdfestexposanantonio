@@ -1,25 +1,50 @@
-import { createStore } from "zustand/vanilla";
-import { persist } from "zustand/middleware";
+import { rsvpEndpoint } from "@/lib/rsvp-api";
 
-const browserStore = createStore(
-  persist(() => ({ uuid: "" }), {
-    name: "unique-storage",
-    version: 1,
-    migrate: (stored) => {
-      const legacy = stored as { unique?: { uuid?: unknown } } | undefined;
-      return {
-        uuid:
-          typeof legacy?.unique?.uuid === "string" ? legacy.unique.uuid : "",
-      };
-    },
-  }),
-);
+const storageKey = "nerdfest-reservation-id";
+const uuidV4 =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function getBrowserUuid() {
-  const { uuid } = browserStore.getState();
-  if (uuid) return uuid;
+export function getReservationId() {
+  try {
+    localStorage.removeItem("rsvp-storage");
+    const previous = localStorage.getItem("unique-storage");
+    localStorage.removeItem("unique-storage");
+    const current = localStorage.getItem(storageKey);
+    if (current && uuidV4.test(current)) return current;
+    const legacy = previous ? JSON.parse(previous)?.state?.uuid : undefined;
+    if (typeof legacy === "string" && uuidV4.test(legacy)) {
+      saveReservationId(legacy);
+      return legacy;
+    }
+  } catch {
+    // Signup can still work when local storage is unavailable.
+  }
+  return null;
+}
 
-  const next = globalThis.crypto?.randomUUID?.() ?? "";
-  if (next) browserStore.setState({ uuid: next });
-  return next;
+export function saveReservationId(id: string) {
+  try {
+    localStorage.setItem(storageKey, id);
+  } catch {
+    // The server still has the submitted signup.
+  }
+}
+
+export async function reservationExists(
+  id: string,
+  kind: "attendee" | "volunteer",
+  signal?: AbortSignal,
+) {
+  const response = await fetch(rsvpEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "reservation-exists",
+      reservation_id: id,
+      kind,
+    }),
+    signal,
+  });
+  if (!response.ok) throw new Error("Reservation check failed");
+  return (await response.json()) === true;
 }
