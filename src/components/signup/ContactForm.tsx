@@ -2,7 +2,11 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { Check, Info, X } from "lucide-react";
 import { useStore } from "zustand";
 import { rsvpStore } from "@/stores/rsvp";
-import { getBrowserUuid } from "@/stores/uuid.ts";
+import {
+  getReservationId,
+  reservationExists,
+  saveReservationId,
+} from "@/stores/uuid";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
 import { Button } from "@/components/ui/shadcn/button";
 import { Card } from "@/components/ui/shadcn/card";
@@ -123,6 +127,22 @@ export default function ContactForm({
     rsvpStore,
     ({ hasVolunteerSignup }) => hasVolunteerSignup,
   );
+  const pendingReservationId = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const id = getReservationId();
+    if (!volunteerOnly || !id) return;
+    const request = new AbortController();
+    void reservationExists(id, "volunteer", request.signal)
+      .then((exists) => {
+        if (exists && !request.signal.aborted)
+          rsvpStore.getState().markVolunteerSignup();
+      })
+      .catch(() => {
+        // The form stays available if the reservation check fails.
+      });
+    return () => request.abort();
+  }, [volunteerOnly]);
+
   const busy = status === "sending";
   const volunteerSubmitLabel = hasVolunteerSignup
     ? "Sign up to volunteer again"
@@ -202,7 +222,6 @@ export default function ContactForm({
 
     const {
       rsvp: draft,
-      markAttendeeSignup,
       resetRsvp,
       setRsvp,
       markVolunteerSignup,
@@ -237,6 +256,9 @@ export default function ContactForm({
     setRsvp(rsvp);
 
     try {
+      const id =
+        getReservationId() ??
+        (pendingReservationId.current ??= crypto.randomUUID());
       const bodyData = {
         rsvp_name: JSON.stringify({
           first: rsvp.NameFirst,
@@ -245,7 +267,7 @@ export default function ContactForm({
         // The existing endpoint requires an attendee total of at least one.
         rsvp_total: volunteerOnly ? 1 : Number(rsvp.Total),
         rsvp_interests: interests,
-        rsvp_whoami: { uuid: getBrowserUuid() },
+        rsvp_whoami: { uuid: id },
         rsvp_network: {
           source: rsvp.Network,
           comment: rsvp.Network === "other" ? rsvp.NetworkOther : "",
@@ -286,6 +308,8 @@ export default function ContactForm({
       if (!response.ok) {
         throw new Error(`Signup request failed with status ${response.status}`);
       }
+      saveReservationId(id);
+      pendingReservationId.current = undefined;
       volunteerAttempt.current = undefined;
       if (isVolunteerSubmission) markVolunteerSignup();
       if (volunteerOnly) {
@@ -300,7 +324,6 @@ export default function ContactForm({
           Comment: "",
         });
       } else {
-        markAttendeeSignup();
         resetRsvp();
       }
       if (isVolunteerSubmission) {

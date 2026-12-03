@@ -39,25 +39,23 @@ const signupPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/volunteer/`;
 
 <script>
   import { eventAlertsEndpoint } from "@/lib/rsvp-api";
-  import { getBrowserUuid } from "@/stores/uuid";
-  import { rsvpStore } from "@/stores/rsvp";
+  import { getReservationId, reservationExists } from "@/stores/uuid";
 
   const alerts = document.querySelector<HTMLElement>("[data-event-alerts]");
   if (alerts) {
     const form = alerts.querySelector("form")!;
     const rsvp = alerts.querySelector<HTMLElement>("[data-alert-rsvp]")!;
 
-    function updateRegistration() {
-      const registered = rsvpStore.getState().hasAttendeeSignup;
+    async function updateRegistration() {
+      const id = getReservationId();
+      const registered = id
+        ? await reservationExists(id, "attendee").catch(() => false)
+        : false;
       rsvp.hidden = registered;
       form.hidden = !registered;
     }
 
-    updateRegistration();
-    addEventListener("pageshow", () => {
-      void rsvpStore.persist.rehydrate();
-      updateRegistration();
-    });
+    addEventListener("pageshow", () => void updateRegistration());
     const fields = form.querySelector("fieldset")!;
     const channel = form.querySelector<HTMLSelectElement>("[name=channel]")!;
     const destination =
@@ -105,7 +103,7 @@ const signupPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/volunteer/`;
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (form.hidden || !eventId || pending) return;
-      const uuid = getBrowserUuid();
+      const uuid = getReservationId();
       if (!uuid) {
         status.textContent = "Enable browser storage to request event updates.";
         return;
