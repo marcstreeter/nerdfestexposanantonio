@@ -32,8 +32,10 @@ const current = Astro.url.pathname.replace(/\/$/, "") === account.slice(0, -1);
       data-profile-settings={account}
       >Settings</a
     >
-    <button type="button" data-profile-sign-in disabled>Sign in</button>
-    <button type="button" data-profile-sign-out disabled>Sign out</button>
+    <button type="button" data-profile-sign-in hidden disabled>Sign in</button>
+    <button type="button" data-profile-sign-out hidden disabled>
+      Sign out
+    </button>
     <p data-profile-error role="alert" hidden></p>
   </div>
 </details>

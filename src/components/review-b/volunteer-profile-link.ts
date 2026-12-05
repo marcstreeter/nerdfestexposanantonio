@@ -55,8 +55,10 @@ if (volunteerAccountsEnabled && menus.length) {
         settings.removeAttribute("href");
         settings.setAttribute("aria-disabled", "true");
       }
-      signIn.disabled = working || Boolean(profile);
-      signOut.disabled = working || !profile;
+      signIn.hidden = Boolean(profile);
+      signIn.disabled = working || signIn.hidden;
+      signOut.hidden = !profile;
+      signOut.disabled = working || signOut.hidden;
     }
   };
 
