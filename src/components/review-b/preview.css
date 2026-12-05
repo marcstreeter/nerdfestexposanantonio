@@ -961,9 +961,12 @@
 
 .retro-profile-menu summary {
   display: flex;
-  width: max-content;
   cursor: pointer;
   list-style: none;
+}
+
+.retro-profile-menu summary.retro-button {
+  width: max-content;
 }
 
 .retro-profile-menu summary::-webkit-details-marker {
@@ -997,6 +1000,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0.45rem 0.65rem;
+  letter-spacing: normal;
   border: 0;
   border-radius: 0.35rem;
   background: transparent;
@@ -1007,9 +1011,18 @@
 
 .retro-profile-menu
   .retro-profile-panel
-  :is(a, button):is(:hover, :focus-visible) {
+  :is(a[href], button:enabled):is(:hover, :focus-visible) {
   background: var(--page);
   color: var(--cyan);
+}
+
+.retro-profile-panel :is(a[aria-disabled="true"], button:disabled) {
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+.retro-mobile-menu .retro-profile-menu[open] summary svg {
+  transform: rotate(90deg);
 }
 
 .retro-mobile-menu .retro-profile-panel {

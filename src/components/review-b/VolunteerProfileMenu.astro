@@ -1,21 +1,39 @@
 ---
 import { buttonVariants } from "@/components/ui/shadcn/button";
+import { ArrowRight } from "lucide-react";
 import { previewBase } from "./content";
 
+interface Props {
+  mobile?: boolean;
+}
+
+const { mobile = false } = Astro.props;
 const account = `${previewBase}volunteer/account/`;
 const current = Astro.url.pathname.replace(/\/$/, "") === account.slice(0, -1);
 ---
 
 <details class="retro-profile-menu" data-volunteer-profile>
   <summary
-    class={buttonVariants({ variant: "outline", className: "retro-button" })}
+    class={
+      mobile
+        ? "site-menu-disclosure"
+        : buttonVariants({ variant: "outline", className: "retro-button" })
+    }
   >
     Profile
+    {mobile && <ArrowRight aria-hidden="true" />}
   </summary>
   <div class="retro-profile-panel">
     <strong data-profile-name hidden></strong>
-    <a href={account} aria-current={current ? "page" : undefined}>Settings</a>
-    <button type="button" data-profile-sign-out hidden>Sign out</button>
+    <a
+      role="link"
+      aria-disabled="true"
+      aria-current={current ? "page" : undefined}
+      data-profile-settings={account}
+      >Settings</a
+    >
+    <button type="button" data-profile-sign-in disabled>Sign in</button>
+    <button type="button" data-profile-sign-out disabled>Sign out</button>
     <p data-profile-error role="alert" hidden></p>
   </div>
 </details>

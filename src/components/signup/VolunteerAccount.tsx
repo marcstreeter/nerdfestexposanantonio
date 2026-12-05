@@ -33,7 +33,6 @@ import VolunteerContactPreferences, {
   type EventUpdateChannel,
 } from "./VolunteerContactPreferences";
 
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 type VolunteerDetails = {
   profile: {
     first_name: string;
@@ -476,17 +475,8 @@ export default function VolunteerAccount({
     <>
       {user ? (
         <>
-          <div className="signup-account-actions">
-            <a
-              href={
-                signupPage
-                  ? `${base}/review-b/volunteer/account/`
-                  : `${base}/review-b/signup/`
-              }
-            >
-              {signupPage ? "Settings" : "Go to volunteer sign up"}
-            </a>
-            {!signOutInMenu && (
+          {!signOutInMenu && (
+            <div className="signup-account-actions">
               <Button
                 type="button"
                 variant="outline"
@@ -495,8 +485,8 @@ export default function VolunteerAccount({
               >
                 Sign out
               </Button>
-            )}
-          </div>
+            </div>
+          )}
           {!signupPage && error && <p role="alert">{error}</p>}
           {refreshError && (
             <div className="signup-account-actions">
