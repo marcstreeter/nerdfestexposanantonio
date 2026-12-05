@@ -1,0 +1,14 @@
+---
+import ReviewLayout from "@components/review/ReviewLayout.astro";
+import VolunteerAccount from "@components/signup/VolunteerAccount.tsx";
+import "@components/signup/signup.css";
+---
+
+<ReviewLayout title="Volunteer account" preview={false}>
+  <section class="world circuitry signup-world">
+    <div class="wrap signup-wrap signup-body">
+      <h1>Volunteer account</h1>
+      <VolunteerAccount client:load />
+    </div>
+  </section>
+</ReviewLayout>
