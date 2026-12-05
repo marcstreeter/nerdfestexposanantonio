@@ -2,6 +2,7 @@
 import "@styles/tailwind.css";
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import HeroBackdrop from "@components/review/HeroBackdrop.astro";
 import VolunteerProfileMenu from "./VolunteerProfileMenu.astro";
 import { eventScheduleTitle, homeUrl, rsvpUrl } from "./content";
 import "@components/ui/forms/controls.css";
@@ -12,9 +13,10 @@ import "./preview.css";
 interface Props {
   title: string;
   noindex?: boolean;
+  background?: "tabletop" | "activities" | "chess";
 }
 
-const { title, noindex } = Astro.props;
+const { title, noindex, background } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, "");
 const events = `${homeUrl}events/`;
 const signup = `${homeUrl}volunteer/`;
@@ -121,7 +123,10 @@ const links = [
         </div>
       </dialog>
     </header>
-    <main id="content"><slot /></main>
+    <main id="content" data-background={background}>
+      {background === "activities" && <HeroBackdrop />}
+      <slot />
+    </main>
   </body>
 </html>
 

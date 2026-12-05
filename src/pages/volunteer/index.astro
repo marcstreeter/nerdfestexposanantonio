@@ -11,7 +11,7 @@ const additionalVolunteerRoles = activities
   .filter(({ id }) => !volunteerRoles.some((role) => role.id === id));
 ---
 
-<PreviewLayout title="Volunteer">
+<PreviewLayout background="chess" title="Volunteer">
   <div class="wrap retro-interior">
     <header class="retro-page-heading world expo-hero signup-world">
       <ExpoLineArt />
@@ -26,3 +26,11 @@ const additionalVolunteerRoles = activities
     />
   </div>
 </PreviewLayout>
+
+<style>
+  @media (max-width: 43rem) {
+    .signup-world :global(.expo-line-art) {
+      opacity: 0.13;
+    }
+  }
+</style>

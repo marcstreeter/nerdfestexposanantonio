@@ -320,8 +320,7 @@ html:has(.site-menu[open]) {
     transparent 72%
   );
 }
-.circuitry::after,
-.story [data-scene="circuit"]::after {
+.circuitry::after {
   --pcb-width: clamp(60rem, 100vw, 112.5rem);
   --pcb-fade: linear-gradient(transparent, #000 12%, #000 82%, transparent);
   --pcb-bias: linear-gradient(112deg, #0005, #000 68%);
@@ -344,34 +343,13 @@ html:has(.site-menu[open]) {
   mask-repeat: no-repeat;
   mask-composite: intersect;
 }
-.story [data-scene="circuit"]::after {
-  /* Clear space around the chip that morphs as the page scrolls. */
-  mask-image:
-    var(--pcb-fade), var(--pcb-bias),
-    radial-gradient(ellipse 28% 46% at 74% 50%, transparent 43%, #000 95%),
-    url("./pcb-traces.svg");
-  mask-size:
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    var(--pcb-width) auto;
-  mask-position:
-    center,
-    center,
-    center,
-    right center;
-}
 :root[data-background="plain"] .circuitry::before,
-:root[data-background="plain"] .circuitry::after,
-:root[data-background="plain"] .story [data-scene="circuit"]::after {
+:root[data-background="plain"] .circuitry::after {
   content: none;
 }
 @media (max-width: 720px) {
   .circuitry::after {
     opacity: 0.16;
-  }
-  .story [data-scene="circuit"]::after {
-    opacity: 0.17;
   }
 }
 .expo-hero::before {
@@ -385,152 +363,6 @@ html:has(.site-menu[open]) {
   :root:not([data-background="plain"]) .expo-hero > .wrap {
     padding-bottom: max(3.8rem, 6vw);
   }
-}
-.story {
-  position: relative;
-  isolation: isolate;
-  background: var(--story-background);
-}
-/* The textured sections fade at both edges so the SVG can carry the transition. */
-.story [data-scene]::before {
-  opacity: var(--pattern-opacity);
-  mask-image:
-    linear-gradient(90deg, transparent, #000 58%),
-    linear-gradient(transparent, #000 24%, #000 74%, transparent);
-  mask-composite: intersect;
-}
-:root[data-background="plain"] .story [data-scene]::before {
-  content: none;
-}
-.story [data-scene="circuit"]::before {
-  background: radial-gradient(
-    ellipse at 86% 38%,
-    var(--wash-grid),
-    transparent 64%
-  );
-}
-.story [data-scene="welcome"]::before,
-.story [data-scene="printer"]::before,
-.story [data-scene="blocks"]::before,
-.story [data-scene="talks"]::before {
-  background: radial-gradient(
-    ellipse at 82% 50%,
-    var(--wash-diagonal),
-    transparent 65%
-  );
-}
-.story [data-scene="chess"]::before {
-  background-image:
-    conic-gradient(
-      var(--pattern-grid) 25%,
-      transparent 0 50%,
-      var(--pattern-grid) 0 75%,
-      transparent 0
-    ),
-    radial-gradient(ellipse at 82% 55%, var(--wash-grid), transparent 65%);
-  background-size:
-    112px 112px,
-    100% 100%;
-  background-position: right center;
-}
-.story [data-scene="cards"]::before {
-  background-image:
-    radial-gradient(ellipse at 70% 58%, var(--wash-diagonal), transparent 65%),
-    repeating-linear-gradient(
-      122deg,
-      transparent 0 46px,
-      var(--pattern-diagonal) 46px 47px,
-      transparent 47px 54px,
-      var(--pattern-diagonal) 54px 55px,
-      transparent 55px 84px
-    );
-}
-.story [data-scene="arcade"]::before {
-  background-image:
-    radial-gradient(ellipse at 85% 51%, var(--wash-pixel), transparent 67%),
-    linear-gradient(90deg, var(--pattern-pixel) 2px, transparent 2px),
-    linear-gradient(var(--pattern-pixel) 2px, transparent 2px);
-  background-size:
-    100% 100%,
-    58px 58px,
-    58px 58px;
-}
-.story [data-scene="tabletop"]::before {
-  background-image:
-    radial-gradient(ellipse at 79% 55%, var(--wash-diagonal), transparent 67%),
-    repeating-linear-gradient(
-      30deg,
-      transparent 0 42px,
-      var(--pattern-diagonal) 42px 43px
-    ),
-    repeating-linear-gradient(
-      150deg,
-      transparent 0 42px,
-      var(--pattern-diagonal) 42px 43px
-    );
-}
-.story [data-scene="vr"]::before {
-  background-image:
-    radial-gradient(ellipse at 82% 63%, var(--wash-grid), transparent 63%),
-    repeating-radial-gradient(
-      ellipse at 81% 60%,
-      transparent 0 34px,
-      var(--pattern-grid) 35px 36px,
-      transparent 37px 53px
-    );
-}
-.story-art {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  color: var(--story-line);
-}
-.story-art svg {
-  position: sticky;
-  top: max(2rem, calc((100svh - min(45vw, 34rem)) / 2));
-  display: block;
-  width: min(45vw, 34rem);
-  height: auto;
-  margin-left: auto;
-  margin-right: max(4vw, calc((100vw - 78rem) / 2));
-  opacity: 0.43;
-}
-.story-section {
-  min-height: min(70svh, 43rem);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding-block: clamp(3rem, 8vw, 7rem);
-}
-.story-section > :is(p, h1, h2) {
-  max-width: min(52%, 36rem);
-}
-.story-hero {
-  min-height: min(82svh, 50rem);
-}
-.story-hero h1 em {
-  display: block;
-}
-.story-hero :is(h1, .intro) {
-  position: relative;
-  isolation: isolate;
-}
-:root:not([data-background="plain"]) .story-hero :is(h1, .intro)::before {
-  content: "";
-  position: absolute;
-  inset: -0.65em -0.95em;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--page);
-  opacity: 0.88;
-  mask-image: radial-gradient(
-    ellipse closest-side,
-    #000 36%,
-    #000c 65%,
-    transparent
-  );
 }
 .section {
   padding-block: clamp(3.5rem, 8vw, 7rem);
@@ -724,26 +556,6 @@ h2 {
   margin: 0.35rem 0 0;
 }
 
-@media (max-width: 720px) {
-  .story [data-scene]::before {
-    opacity: calc(var(--pattern-opacity) * 0.72);
-    mask-image:
-      linear-gradient(90deg, transparent 5%, #000 90%),
-      linear-gradient(transparent, #000 24%, #000 74%, transparent);
-  }
-  .story-art svg {
-    top: 23svh;
-    width: min(68vw, 23rem);
-    margin-right: 0;
-    opacity: 0.26;
-  }
-  .story-section > :is(p, h1, h2) {
-    max-width: min(100%, 32rem);
-  }
-  .story-section {
-    min-height: min(68svh, 34rem);
-  }
-}
 @media (max-width: 430px) {
   .wrap {
     width: calc(100% - 2rem);
