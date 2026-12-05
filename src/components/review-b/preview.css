@@ -811,19 +811,6 @@
   margin: 0.75rem 0;
   color: var(--muted);
 }
-.retro-interior .signup-receipt-dismissible:not(:empty) {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--surface);
-}
-.retro-interior .signup-receipt-dismissible:focus-visible {
-  outline-color: var(--header-line-cyan);
-}
-.retro-interior .signup-repeat:not(:empty) {
-  border-color: var(--header-line-cyan);
-  color: var(--text);
-  background: color-mix(in srgb, var(--header-line-cyan) 12%, var(--surface));
-}
 .retro-map {
   scroll-margin-top: 1rem;
 }
