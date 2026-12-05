@@ -100,11 +100,22 @@ export function clearVolunteerCache() {
 const sessionLimitMs = 12 * 60 * 60 * 1000;
 const sessionDeadlineKey = "volunteer-session-deadline";
 
+export const adminUsersCacheKey = "nerd-fest:admin-users";
+
+export function clearAdminUsersCache() {
+  try {
+    sessionStorage.removeItem(adminUsersCacheKey);
+  } catch {
+    // Sign-in and sign-out can complete when browser storage is unavailable.
+  }
+}
+
 export function startVolunteerSession() {
   sessionStorage.setItem(
     sessionDeadlineKey,
     String(Date.now() + sessionLimitMs),
   );
+  clearAdminUsersCache();
   clearVolunteerCache();
 }
 
@@ -120,5 +131,6 @@ export function volunteerSessionDeadline(user: User) {
 
 export function endVolunteerSession() {
   sessionStorage.removeItem(sessionDeadlineKey);
+  clearAdminUsersCache();
   clearVolunteerCache();
 }
