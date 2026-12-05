@@ -38,7 +38,7 @@ const joystick =
         </p>
         <div class="retro-hero-details">
           <h1 id="retro-title" class="retro-hero-event">
-            3rd Annual Nerd Fest <span>+ Expo</span>
+            3rd Annual Nerd Fest <span>Expo</span>
           </h1>
           <a
             class="retro-hero-date"
@@ -130,7 +130,7 @@ const joystick =
     <div class="wrap retro-welcome-inner">
       <div>
         <h2 id="retro-welcome-title">Everyone is welcome</h2>
-        <p class="intro">Free to attend, thanks to our hosts and volunteers.</p>
+        <p class="intro">Our hosts and volunteers make it free to attend.</p>
       </div>
       <div class="retro-welcome-links">
         <a class="text-link" href={directions}>
@@ -146,7 +146,7 @@ const joystick =
               d="M12 1a8 8 0 0 0-8 8c0 5 8 14 8 14s8-9 8-14a8 8 0 0 0-8-8Zm0 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"
             ></path>
           </svg>
-          {event.address}
+          {event.shortAddress}
         </a>
         <a
           class="text-link"
@@ -159,6 +159,32 @@ const joystick =
             <span class="retro-welcome-date-full">{event.date}</span>
             <span class="retro-welcome-date-short">{calendarShortDate}</span>
           </time>
+        </a>
+        <a
+          class="text-link"
+          href="https://www.instagram.com/nerdfestexpo?bqrl=MTVjcTRvdXdjMW9lMA=="
+          aria-label="Nerd Fest + Expo on Instagram"
+          title="Instagram"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle
+              cx="17.5"
+              cy="6.5"
+              r="1"
+              fill="currentColor"
+              stroke="none"
+            ></circle>
+          </svg>
         </a>
       </div>
     </div>

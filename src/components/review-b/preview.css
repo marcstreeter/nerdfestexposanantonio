@@ -142,8 +142,16 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.retro-brand b {
-  color: var(--accent);
+.retro-brand sup {
+  position: relative;
+  top: -0.45em;
+  color: var(--header-line-pink);
+  font-size: 0.65em;
+  line-height: 0;
+  vertical-align: super;
+}
+[data-admin-area] .retro-brand sup {
+  color: #b80667;
 }
 .retro-nav nav {
   display: flex;
@@ -411,7 +419,7 @@
   letter-spacing: inherit;
 }
 .retro-hero-event span {
-  color: var(--accent);
+  color: #fff;
   white-space: nowrap;
 }
 .retro-hero-date {
@@ -1103,10 +1111,6 @@ main[data-background="chess"]::before {
   --button-alternate: #e9b74c;
 }
 
-[data-admin-area] .retro-brand b {
-  color: #4e245f;
-}
-
 [data-admin-area] .retro-header .retro-button.text-primary-foreground {
   border: 1px solid var(--line);
   background: var(--surface);
@@ -1151,6 +1155,16 @@ main[data-background="chess"]::before {
 
 [data-admin-area] .site-menu {
   background: var(--page);
+  color: var(--text);
+}
+
+:root[data-preview="arcade"][data-admin-area]
+  :is(
+    .retro-header .retro-button,
+    .retro-header .retro-menu-toggle,
+    .retro-header .site-menu-links :is(a, button, summary)
+  ):is(:hover, :focus-visible) {
+  background: var(--button-alternate);
   color: var(--text);
 }
 
