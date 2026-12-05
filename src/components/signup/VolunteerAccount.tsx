@@ -31,9 +31,6 @@ import NameLastInput from "@components/ui/forms/NameLastInput.tsx";
 import EmailInput from "@components/ui/forms/EmailInput.tsx";
 import PhoneInput from "@components/ui/forms/PhoneInput.tsx";
 import { Card } from "@/components/ui/shadcn/card";
-import VolunteerContactPreferences, {
-  type EventUpdateChannel,
-} from "./VolunteerContactPreferences";
 
 type VolunteerDetails = {
   profile: {
@@ -41,12 +38,15 @@ type VolunteerDetails = {
     last_name: string;
     email: string;
     phone: string;
-    event_updates: EventUpdateChannel[];
   };
   signup: {
     interests: string[] | null;
     network: { source?: string; comment?: string } | null;
-    contact: { comment?: string; other_volunteer_role?: string };
+    contact: {
+      comment?: string;
+      other_volunteer_role?: string;
+      signup_notifications?: boolean;
+    };
   } | null;
 };
 
@@ -70,7 +70,6 @@ function readCachedDetails(
       typeof details.profile.last_name === "string" &&
       typeof details.profile.email === "string" &&
       typeof details.profile.phone === "string" &&
-      Array.isArray(details.profile.event_updates) &&
       (details.signup === null ||
         (details.signup?.contact &&
           (details.signup.interests === null ||
@@ -105,25 +104,7 @@ function storeCachedDetails(
   }
 }
 
-function notificationChannels(
-  channels: EventUpdateChannel[],
-  email: string,
-  phone: string,
-): EventUpdateChannel[] {
-  if (!channels.length) return [];
-  const available = channels.filter((channel) =>
-    channel === "email" ? email : phone,
-  );
-  return available.length
-    ? available
-    : email
-      ? ["email"]
-      : phone
-        ? ["sms"]
-        : [];
-}
-
-function contactDetails(fields: FormData, channels: EventUpdateChannel[]) {
+function contactDetails(fields: FormData) {
   const email = String(fields.get("ContactEmail") ?? "").trim();
   const phone = String(fields.get("ContactPhone") ?? "").trim();
   return {
@@ -131,11 +112,13 @@ function contactDetails(fields: FormData, channels: EventUpdateChannel[]) {
     last_name: String(fields.get("NameLast") ?? "").trim(),
     email,
     phone,
-    event_updates: notificationChannels(channels, email, phone),
   };
 }
 
-function contactError({ email, phone }: VolunteerDetails["profile"]) {
+function contactError({
+  email,
+  phone,
+}: Pick<VolunteerDetails["profile"], "email" | "phone">) {
   return email || phone ? "" : "Enter an email address or phone number.";
 }
 
@@ -183,7 +166,6 @@ export default function VolunteerAccount({
   const hasDraft = useRef(false);
   const saveRevision = useRef(0);
   const [refreshError, setRefreshError] = useState("");
-  const [channels, setChannels] = useState<EventUpdateChannel[]>([]);
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
   const {
@@ -201,18 +183,19 @@ export default function VolunteerAccount({
     (contactDraft.NameFirst.trim() !== savedProfile.first_name.trim() ||
       contactDraft.NameLast.trim() !== savedProfile.last_name.trim() ||
       contactDraft.ContactEmail.trim() !== savedProfile.email.trim() ||
-      contactDraft.ContactPhone.trim() !== savedProfile.phone.trim() ||
-      Boolean(channels.length) !== Boolean(savedProfile.event_updates.length));
+      contactDraft.ContactPhone.trim() !== savedProfile.phone.trim());
 
   const applyDetails = useCallback((next: VolunteerDetails) => {
     const { profile, signup } = next;
     const { rsvp, setRsvp } = rsvpStore.getState();
-    const signupDraft = {
+    const signupDraft: RSVP = {
       ...rsvp,
       NameFirst: profile.first_name,
       NameLast: profile.last_name,
       ContactEmail: profile.email,
       ContactPhone: profile.phone,
+      SignupNotifications:
+        signup?.contact.signup_notifications === true ? "yes" : "",
       Interests: (signup?.interests ?? []).map(normalizeVolunteerRoleId),
       VolunteerOther: signup?.contact.other_volunteer_role ?? "",
       Network: signup?.network?.source ?? "",
@@ -221,7 +204,6 @@ export default function VolunteerAccount({
     };
     setRsvp(signupDraft);
     hasDraft.current = false;
-    setChannels(profile.event_updates);
     setDetails({ ...next, signupDraft });
   }, []);
 
@@ -230,7 +212,6 @@ export default function VolunteerAccount({
     setUser(null);
     setDeadline(undefined);
     setDetails(undefined);
-    setChannels([]);
     rsvpStore.getState().resetRsvp();
   }, []);
 
@@ -330,7 +311,7 @@ export default function VolunteerAccount({
     const currentUser = activeUser.current;
     if (!session || !currentUser || working || savingContact || !contactChanged)
       return;
-    const profile = contactDetails(new FormData(event.currentTarget), channels);
+    const profile = contactDetails(new FormData(event.currentTarget));
     const validation = contactError(profile);
     setError(validation);
     if (validation) return;
@@ -431,11 +412,6 @@ export default function VolunteerAccount({
       last_name: name.last,
       email: signup.rsvp_contact.email,
       phone: signup.rsvp_contact.phone,
-      event_updates: notificationChannels(
-        channels,
-        signup.rsvp_contact.email,
-        signup.rsvp_contact.phone,
-      ),
     };
     const validation = contactError(profile);
     setError(validation);
@@ -536,15 +512,7 @@ export default function VolunteerAccount({
                   volunteerOnly
                   additionalVolunteerRoles={additionalVolunteerRoles}
                   submitForAccount={submit}
-                  savedSignup={
-                    details.signup
-                      ? {
-                          rsvp: details.signupDraft,
-                          channels: details.profile.event_updates,
-                        }
-                      : undefined
-                  }
-                  contactPreferences={{ channels, onChange: setChannels }}
+                  savedSignup={details.signup ? details.signupDraft : undefined}
                   accountError={error}
                 />
               ) : (
@@ -561,10 +529,6 @@ export default function VolunteerAccount({
                         </div>
                         <EmailInput id="ContactEmail" label="Email address" />
                         <PhoneInput id="ContactPhone" label="Phone number" />
-                        <VolunteerContactPreferences
-                          channels={channels}
-                          onChange={setChannels}
-                        />
                       </div>
                     </Card>
                     <div className="signup-action">

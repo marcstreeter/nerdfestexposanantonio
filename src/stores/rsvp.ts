@@ -5,6 +5,7 @@ export type RSVP = {
   NameLast: string;
   ContactPhone: string;
   ContactEmail: string;
+  SignupNotifications: "" | "yes";
   Comment: string;
   Total: string;
   Interests: string[];
@@ -30,6 +31,7 @@ const initialState: RSVP = {
   NameLast: "",
   ContactPhone: "",
   ContactEmail: "",
+  SignupNotifications: "",
   Comment: "",
   Total: "",
   Interests: [],

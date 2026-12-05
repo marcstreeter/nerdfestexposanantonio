@@ -6,9 +6,6 @@ import { getReservationId, saveReservationId } from "@/stores/uuid";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
 import { Button } from "@/components/ui/shadcn/button";
 import { Card } from "@/components/ui/shadcn/card";
-import VolunteerContactPreferences, {
-  type EventUpdateChannel,
-} from "./VolunteerContactPreferences";
 import SaveButton, { useSaveStatus } from "./SaveButton";
 import SelectInput from "./SelectedInput.tsx";
 import {
@@ -27,23 +24,18 @@ interface Props {
   volunteerOnly?: boolean;
   additionalVolunteerRoles?: VolunteerRole[];
   submitForAccount?: (body: string) => Promise<Response>;
-  savedSignup?: { rsvp: RSVP; channels: EventUpdateChannel[] };
-  contactPreferences?: {
-    channels: EventUpdateChannel[];
-    onChange: (channels: EventUpdateChannel[]) => void;
-  };
+  savedSignup?: RSVP;
   accountError?: string;
 }
 
 const contactPrompt = "Enter at least one email address or phone number.";
 
-function draftSnapshot(rsvp: RSVP, channels: EventUpdateChannel[] = []) {
+function draftSnapshot(rsvp: RSVP) {
   return JSON.stringify({
     ...rsvp,
     ContactEmail: rsvp.ContactEmail.trim(),
     ContactPhone: rsvp.ContactPhone.trim(),
     Interests: [...rsvp.Interests].sort(),
-    channels: [...channels].sort(),
   });
 }
 
@@ -105,18 +97,16 @@ export default function ContactForm({
   additionalVolunteerRoles = [],
   submitForAccount,
   savedSignup: accountSavedSignup,
-  contactPreferences,
   accountError,
 }: Props) {
   const { status, setStatus, busy } = useSaveStatus();
   const [localSavedSignup, setLocalSavedSignup] = useState<RSVP>();
-  const savedSignup = accountSavedSignup?.rsvp ?? localSavedSignup;
+  const savedSignup = accountSavedSignup ?? localSavedSignup;
   const draft = useStore(rsvpStore, ({ rsvp }) => rsvp);
   const { NameFirst, NameLast, ContactEmail, ContactPhone } = draft;
   const unchanged =
     savedSignup !== undefined &&
-    draftSnapshot(draft, contactPreferences?.channels) ===
-      draftSnapshot(savedSignup, accountSavedSignup?.channels);
+    draftSnapshot(draft) === draftSnapshot(savedSignup);
   const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
     undefined,
   );
@@ -261,6 +251,9 @@ export default function ContactForm({
           phone: rsvp.ContactPhone,
           comment: rsvp.Comment,
           signup_type: volunteerOnly ? "volunteer" : undefined,
+          signup_notifications: volunteerOnly
+            ? rsvp.SignupNotifications === "yes"
+            : undefined,
           other_activity: interests.includes("rsvp-other")
             ? rsvp.InterestsOther
             : undefined,
@@ -416,8 +409,22 @@ export default function ContactForm({
                 {contactPrompt}
               </p>
             )}
-            {contactPreferences && (
-              <VolunteerContactPreferences {...contactPreferences} />
+            {volunteerOnly && (
+              <label className="signup-update-choice">
+                Notifications
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={draft.SignupNotifications === "yes"}
+                  onChange={(event) => {
+                    const store = rsvpStore.getState();
+                    store.setRsvp({
+                      ...store.rsvp,
+                      SignupNotifications: event.target.checked ? "yes" : "",
+                    });
+                  }}
+                />
+              </label>
             )}
             {!volunteerOnly && (
               <SelectInput
