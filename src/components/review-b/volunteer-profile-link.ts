@@ -1,8 +1,10 @@
 import type { User } from "oidc-client-ts";
+import { adminRequest } from "@/lib/volunteer-admin";
 import {
   createVolunteerSession,
   volunteerAccountsEnabled,
   signOutVolunteer,
+  volunteerSessionDeadline,
 } from "@/lib/volunteer-auth";
 
 const menus = Array.from(
@@ -36,6 +38,36 @@ if (volunteerAccountsEnabled && menus.length) {
   const session = createVolunteerSession();
   let user: User | null = null;
   let working = false;
+  const adminLinks = document.querySelectorAll<HTMLElement>(
+    "[data-volunteer-admin]",
+  );
+  let adminCheck: AbortController | undefined;
+  let adminExpiry: number | undefined;
+
+  function hideAdminLinks() {
+    adminCheck?.abort();
+    window.clearTimeout(adminExpiry);
+    for (const link of adminLinks) link.hidden = true;
+  }
+
+  function updateAdminLinks(user: User | null) {
+    hideAdminLinks();
+    if (!user || user.expired || !adminLinks.length) return;
+    const deadline = volunteerSessionDeadline(user);
+    if (Date.now() >= deadline) return;
+    const check = new AbortController();
+    adminCheck = check;
+    void adminRequest(user, "access", {}, check.signal)
+      .then((response) => {
+        if (!response.ok || check.signal.aborted) return;
+        if (Date.now() >= deadline || user.expired) return;
+        for (const link of adminLinks) link.hidden = false;
+        adminExpiry = window.setTimeout(hideAdminLinks, deadline - Date.now());
+      })
+      .catch(() => {});
+  }
+
+  window.addEventListener("pagehide", hideAdminLinks);
 
   const renderProfile = () => {
     const profile = user && !user.expired ? user.profile : null;
@@ -65,6 +97,7 @@ if (volunteerAccountsEnabled && menus.length) {
   const updateProfile = (nextUser: User | null) => {
     user = nextUser;
     renderProfile();
+    updateAdminLinks(nextUser);
   };
   const clearProfile = () => updateProfile(null);
   session.events.addUserLoaded(updateProfile);

@@ -3,6 +3,7 @@ import "@styles/tailwind.css";
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import HeroBackdrop from "@components/review/HeroBackdrop.astro";
+import { volunteerAdminPath } from "@/lib/volunteer-admin";
 import VolunteerProfileMenu from "./VolunteerProfileMenu.astro";
 import { eventScheduleTitle, homeUrl, rsvpUrl } from "./content";
 import "@components/ui/forms/controls.css";
@@ -69,6 +70,19 @@ const links = [
           >
             {label} {external && <ArrowUpRight aria-hidden="true" />}
           </a>)}
+          <a
+            data-volunteer-admin
+            hidden
+            href={volunteerAdminPath}
+            aria-current={
+              current === volunteerAdminPath.slice(0, -1) ? "page" : undefined
+            }
+            class={buttonVariants({
+              variant: "outline",
+              className: "retro-button",
+            })}
+            >Volunteer Admin</a
+          >
           <VolunteerProfileMenu />
         </nav>
         <button
@@ -117,6 +131,17 @@ const links = [
                   <ArrowRight aria-hidden="true" />
                 )}
               </a>)}
+              <a
+                data-volunteer-admin
+                hidden
+                href={volunteerAdminPath}
+                aria-current={
+                  current === volunteerAdminPath.slice(0, -1)
+                    ? "page"
+                    : undefined
+                }
+                >Volunteer Admin <ArrowRight aria-hidden="true"
+              /></a>
               <VolunteerProfileMenu mobile />
             </nav>
           </div>
@@ -180,7 +205,7 @@ const links = [
       trigger.setAttribute("aria-expanded", "false"),
     );
 
-    const narrow = matchMedia("(max-width: 43rem)");
+    const narrow = matchMedia("(max-width: 64rem)");
     narrow.addEventListener("change", () => {
       if (!narrow.matches) menu.close();
     });
