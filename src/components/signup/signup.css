@@ -551,12 +551,44 @@ fieldset.signup-extra {
 
 .signup-update-choice {
   display: flex;
+  grid-column: 1 / -1;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  width: fit-content;
+  cursor: pointer;
 }
 
 .signup-update-choice input {
-  accent-color: var(--accent);
+  display: grid;
+  flex: none;
+  align-items: center;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0.14rem;
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--page);
+  cursor: inherit;
+}
+
+.signup-update-choice input::before {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--text);
+  content: "";
+}
+
+.signup-update-choice input:checked {
+  justify-items: end;
+  background: var(--accent);
+}
+
+.signup-update-choice input:checked::before {
+  background: var(--page);
 }
 
 .signup-fields[data-read-only] :is(.signup-field, .signup-option) {
