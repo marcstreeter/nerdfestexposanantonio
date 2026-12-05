@@ -10,11 +10,11 @@ const additionalVolunteerRoles = activities
   .filter(({ id }) => !volunteerRoles.some((role) => role.id === id));
 ---
 
-<PreviewLayout title="Account">
+<PreviewLayout title="Settings">
   <section class="world circuitry account-background">
     <div class="wrap retro-interior">
       <header class="retro-page-heading world expo-hero signup-world">
-        <h1>Account</h1>
+        <h1>Settings</h1>
       </header>
       <VolunteerAccount client:load signOutInMenu {additionalVolunteerRoles} />
     </div>

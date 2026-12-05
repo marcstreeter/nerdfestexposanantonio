@@ -1,22 +1,21 @@
 ---
-import { UserRound } from "lucide-react";
+import { buttonVariants } from "@/components/ui/shadcn/button";
 import { previewBase } from "./content";
 
 const account = `${previewBase}volunteer/account/`;
 const current = Astro.url.pathname.replace(/\/$/, "") === account.slice(0, -1);
 ---
 
-<details class="retro-profile-menu" data-volunteer-profile hidden>
-  <summary aria-label="Volunteer account options">
-    <span class="retro-profile-avatar" aria-hidden="true">
-      <span data-profile-initials hidden></span>
-      <UserRound data-profile-icon />
-    </span>
+<details class="retro-profile-menu" data-volunteer-profile>
+  <summary
+    class={buttonVariants({ variant: "outline", className: "retro-button" })}
+  >
+    Profile
   </summary>
   <div class="retro-profile-panel">
-    <strong data-profile-name></strong>
-    <a href={account} aria-current={current ? "page" : undefined}>Account</a>
-    <button type="button" data-profile-sign-out>Sign out</button>
+    <strong data-profile-name hidden></strong>
+    <a href={account} aria-current={current ? "page" : undefined}>Settings</a>
+    <button type="button" data-profile-sign-out hidden>Sign out</button>
     <p data-profile-error role="alert" hidden></p>
   </div>
 </details>

@@ -34,14 +34,7 @@ import VolunteerContactPreferences, {
 } from "./VolunteerContactPreferences";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-const accountTypes = {
-  admin: "Admin",
-  volunteer: "Volunteer",
-  attendee: "Attendee",
-};
-
 type VolunteerDetails = {
-  account_type: keyof typeof accountTypes;
   profile: {
     first_name: string;
     last_name: string;
@@ -72,7 +65,6 @@ function readCachedDetails(
     const details = cached.details;
     if (
       details &&
-      Object.hasOwn(accountTypes, details.account_type) &&
       typeof details.profile?.first_name === "string" &&
       typeof details.profile.last_name === "string" &&
       typeof details.profile.email === "string" &&
@@ -112,27 +104,38 @@ function storeCachedDetails(
   }
 }
 
-function contactDetails(fields: FormData, eventUpdates: EventUpdateChannel[]) {
+function notificationChannels(
+  channels: EventUpdateChannel[],
+  email: string,
+  phone: string,
+): EventUpdateChannel[] {
+  if (!channels.length) return [];
+  const available = channels.filter((channel) =>
+    channel === "email" ? email : phone,
+  );
+  return available.length
+    ? available
+    : email
+      ? ["email"]
+      : phone
+        ? ["sms"]
+        : [];
+}
+
+function contactDetails(fields: FormData, channels: EventUpdateChannel[]) {
+  const email = String(fields.get("ContactEmail") ?? "").trim();
+  const phone = String(fields.get("ContactPhone") ?? "").trim();
   return {
     first_name: String(fields.get("NameFirst") ?? "").trim(),
     last_name: String(fields.get("NameLast") ?? "").trim(),
-    email: String(fields.get("ContactEmail") ?? "").trim(),
-    phone: String(fields.get("ContactPhone") ?? "").trim(),
-    event_updates: eventUpdates,
+    email,
+    phone,
+    event_updates: notificationChannels(channels, email, phone),
   };
 }
 
-function contactError({
-  email,
-  phone,
-  event_updates,
-}: VolunteerDetails["profile"]) {
-  if (!email && !phone) return "Enter an email address or phone number.";
-  if (event_updates.includes("email") && !email)
-    return "Enter an email address to receive email notifications.";
-  if (event_updates.includes("sms") && !phone)
-    return "Enter a phone number to receive text notifications.";
-  return "";
+function contactError({ email, phone }: VolunteerDetails["profile"]) {
+  return email || phone ? "" : "Enter an email address or phone number.";
 }
 
 async function accountRequest(session: UserManager, action: string, body = {}) {
@@ -410,7 +413,11 @@ export default function VolunteerAccount({
       last_name: name.last,
       email: signup.rsvp_contact.email,
       phone: signup.rsvp_contact.phone,
-      event_updates: channels,
+      event_updates: notificationChannels(
+        channels,
+        signup.rsvp_contact.email,
+        signup.rsvp_contact.phone,
+      ),
     };
     const validation = contactError(profile);
     setError(validation);
@@ -474,7 +481,7 @@ export default function VolunteerAccount({
                   : `${base}/review-b/signup/`
               }
             >
-              {signupPage ? "Account" : "Go to volunteer sign up"}
+              {signupPage ? "Settings" : "Go to volunteer sign up"}
             </a>
             {!signOutInMenu && (
               <Button
@@ -535,17 +542,8 @@ export default function VolunteerAccount({
                     className="signup-fields"
                     disabled={saving || working}
                   >
-                    <div className="signup-field">
-                      <label htmlFor="account-type">Account type</label>
-                      <input
-                        id="account-type"
-                        className="form-control"
-                        value={accountTypes[details.account_type]}
-                        readOnly
-                      />
-                    </div>
                     <Card className="signup-card">
-                      <h2>Your contact details</h2>
+                      <h2>Contact details</h2>
                       <div className="signup-contact">
                         <div className="signup-names">
                           <NameFirstInput id="NameFirst" />
