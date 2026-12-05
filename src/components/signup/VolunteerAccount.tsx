@@ -318,13 +318,33 @@ export default function VolunteerAccount({
           )}
         </>
       ) : (
-        <Button
-          type="button"
-          disabled={working}
-          onClick={() => void changeSession(false)}
-        >
-          Sign in or create an account
-        </Button>
+        <section className="relative isolate grid min-h-80 place-items-center overflow-hidden rounded-2xl border border-[#797095]/45 px-4 py-10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 grid content-start gap-5 bg-[#17132e] p-6 opacity-50 blur-[4px] sm:p-10"
+          >
+            {["Name", "Email address", "Volunteer roles"].map((label) => (
+              <div key={label} className="grid gap-2">
+                <span>{label}</span>
+                <div className="h-11 rounded-lg border border-[#797095] bg-[#0e0c21]" />
+              </div>
+            ))}
+          </div>
+          <div className="grid w-full max-w-md justify-items-center gap-4 rounded-xl border border-[#797095] bg-[#15112a] p-6 text-center text-[#fff4ff] shadow-xl sm:p-8">
+            <h2 className="text-xl font-bold">Sign in to volunteer</h2>
+            <p className="text-sm leading-relaxed text-[#d9cfe8]">
+              Sign in or create an account to unlock the form and view your
+              volunteer signups later.
+            </p>
+            <Button
+              type="button"
+              disabled={working}
+              onClick={() => void changeSession(false)}
+            >
+              {working ? "Opening sign-in…" : "Sign in or create an account"}
+            </Button>
+          </div>
+        </section>
       )}
     </>
   );
