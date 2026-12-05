@@ -1,0 +1,29 @@
+---
+import { legacyReviewBRoutes, siteBase } from "@/lib/site-routes";
+
+export function getStaticPaths() {
+  return Object.entries(legacyReviewBRoutes).map(([legacy, path]) => ({
+    params: { legacy: legacy || undefined },
+    props: { path },
+  }));
+}
+
+const destination = `${siteBase}${Astro.props.path}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0;url=${destination}`} />
+    <title>Page moved | Nerd Fest + Expo</title>
+  </head>
+  <body>
+    <a id="destination" href={destination}>Continue to Nerd Fest + Expo</a>
+    <script is:inline>
+      const destination = document.getElementById("destination").href;
+      location.replace(destination + location.search + location.hash);
+    </script>
+  </body>
+</html>

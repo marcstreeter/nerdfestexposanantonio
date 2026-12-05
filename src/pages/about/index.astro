@@ -8,7 +8,7 @@ import {
   directions,
   event,
   eventScheduleTitle,
-  previewBase,
+  homeUrl,
   rsvpUrl,
 } from "@components/review-b/content";
 import { renderFaqAnswerWithLinks } from "@utils/faqAnswer";
@@ -38,8 +38,8 @@ const outlineButton = buttonVariants({
       <p>{aboutIntro}</p>
       <CommunityWelcome showAttendanceInfo={false} />
       <div class="retro-actions">
-        <a class={outlineButton} href={`${previewBase}signup/`}>Volunteer</a>
-        <a class={outlineButton} href={`${previewBase}events/`}
+        <a class={outlineButton} href={`${homeUrl}volunteer/`}>Volunteer</a>
+        <a class={outlineButton} href={`${homeUrl}events/`}
           >{eventScheduleTitle}</a
         >
         <a class={buttonVariants({ className: "retro-button" })} href={rsvpUrl}>

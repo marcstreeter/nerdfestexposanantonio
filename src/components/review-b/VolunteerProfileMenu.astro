@@ -1,14 +1,14 @@
 ---
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import { ArrowRight } from "lucide-react";
-import { previewBase } from "./content";
+import { homeUrl } from "./content";
 
 interface Props {
   mobile?: boolean;
 }
 
 const { mobile = false } = Astro.props;
-const account = `${previewBase}volunteer/account/`;
+const account = `${homeUrl}volunteer/account/`;
 const current = Astro.url.pathname.replace(/\/$/, "") === account.slice(0, -1);
 ---
 

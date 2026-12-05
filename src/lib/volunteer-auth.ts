@@ -1,3 +1,4 @@
+import { legacyReviewBRoutes, siteBase } from "@/lib/site-routes";
 import { rsvpStore } from "@/stores/rsvp";
 import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
 
@@ -41,21 +42,33 @@ export async function signOutVolunteer(session = createVolunteerSession()) {
 }
 
 export function volunteerReturnUrl(value: unknown) {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   const fallback = new URL(
-    `${base}/volunteer/account/`,
+    `${siteBase}/volunteer/account/`,
     window.location.origin,
   );
   if (typeof value !== "string" || !value.startsWith("/")) return fallback;
 
-  const url = new URL(value, window.location.origin);
-  const legacyAccount = `${base}/volunteer/account`;
-  return url.origin === fallback.origin &&
-    (url.pathname.replace(/\/$/, "") === legacyAccount ||
-      url.pathname.startsWith(`${base}/review-b/`) ||
-      url.pathname === `${base}/review-b`)
-    ? url
-    : fallback;
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== fallback.origin) return fallback;
+
+    const path = url.pathname.replace(/\/$/, "");
+    for (const [legacy, destination] of Object.entries(legacyReviewBRoutes)) {
+      const legacyPath = legacy ? `/review-b/${legacy}` : "/review-b";
+      const canonical = `${siteBase}${destination}`;
+      if (
+        path === `${siteBase}${legacyPath}` ||
+        path === canonical.slice(0, -1)
+      ) {
+        url.pathname = canonical;
+        return url;
+      }
+    }
+  } catch {
+    return fallback;
+  }
+
+  return fallback;
 }
 export const volunteerCachePrefix = "nerd-fest:volunteer-details:";
 const cacheGenerationKey = "nerd-fest:volunteer-cache-generation";

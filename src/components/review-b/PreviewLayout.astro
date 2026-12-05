@@ -3,7 +3,7 @@ import "@styles/tailwind.css";
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import VolunteerProfileMenu from "./VolunteerProfileMenu.astro";
-import { eventScheduleTitle, previewBase, rsvpUrl } from "./content";
+import { eventScheduleTitle, homeUrl, rsvpUrl } from "./content";
 import "@components/ui/forms/controls.css";
 import "@components/review/theme.css";
 import "@components/review/review.css";
@@ -11,13 +11,14 @@ import "./preview.css";
 
 interface Props {
   title: string;
+  noindex?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, noindex } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, "");
-const events = `${previewBase}events/`;
-const signup = `${previewBase}signup/`;
-const about = `${previewBase}about/`;
+const events = `${homeUrl}events/`;
+const signup = `${homeUrl}volunteer/`;
+const about = `${homeUrl}about/`;
 const links = [
   {
     label: eventScheduleTitle,
@@ -46,7 +47,8 @@ const links = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={`${homeUrl}favicon.ico`} />
     <meta name="theme-color" content="#0b0920" />
     <title>{title} | Nerd Fest + Expo</title>
   </head>
@@ -54,7 +56,7 @@ const links = [
     <a class="skip-link" href="#content">Skip to content</a>
     <header class="retro-header">
       <div class="wrap retro-nav">
-        <a class="retro-brand" href={previewBase}>
+        <a class="retro-brand" href={homeUrl}>
           <span>Nerd Fest <b>+ Expo</b></span>
         </a>
         <nav aria-label="Main navigation">
@@ -87,7 +89,7 @@ const links = [
       >
         <div class="site-menu-header">
           <div class="wrap retro-nav">
-            <a class="retro-brand" href={previewBase}>
+            <a class="retro-brand" href={homeUrl}>
               <span>Nerd Fest <b>+ Expo</b></span>
             </a>
             <button
