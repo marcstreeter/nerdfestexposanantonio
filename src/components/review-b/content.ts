@@ -21,6 +21,7 @@ export const event = {
   end: "2027-02-20T17:00:00-06:00",
   hours: "1–5 PM",
   address: "3644 Talley Road",
+  shortAddress: "3644 Talley Rd",
   city: "San Antonio, TX",
 };
 
