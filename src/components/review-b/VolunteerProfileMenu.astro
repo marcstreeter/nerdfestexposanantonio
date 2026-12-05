@@ -1,0 +1,22 @@
+---
+import { UserRound } from "lucide-react";
+import { previewBase } from "./content";
+
+const account = `${previewBase}volunteer/account/`;
+const current = Astro.url.pathname.replace(/\/$/, "") === account.slice(0, -1);
+---
+
+<details class="retro-profile-menu" data-volunteer-profile hidden>
+  <summary aria-label="Volunteer account options">
+    <span class="retro-profile-avatar" aria-hidden="true">
+      <span data-profile-initials hidden></span>
+      <UserRound data-profile-icon />
+    </span>
+  </summary>
+  <div class="retro-profile-panel">
+    <strong data-profile-name></strong>
+    <a href={account} aria-current={current ? "page" : undefined}>Account</a>
+    <button type="button" data-profile-sign-out>Sign out</button>
+    <p data-profile-error role="alert" hidden></p>
+  </div>
+</details>

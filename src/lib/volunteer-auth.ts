@@ -1,3 +1,4 @@
+import { rsvpStore } from "@/stores/rsvp";
 import { UserManager, WebStorageStateStore } from "oidc-client-ts";
 
 const authority = import.meta.env.PUBLIC_COGNITO_ISSUER;
@@ -23,6 +24,20 @@ export function createVolunteerSession() {
   }));
 }
 
+export async function signOutVolunteer(session = createVolunteerSession()) {
+  const metadata = await session.metadataService.getMetadata();
+  const logout = new URL("/logout", metadata.authorization_endpoint);
+  logout.searchParams.set("client_id", session.settings.client_id);
+  logout.searchParams.set("logout_uri", session.settings.redirect_uri);
+  await session.removeUser();
+  rsvpStore.getState().resetRsvp();
+  window.sessionStorage.setItem(
+    "volunteer-logout-return",
+    window.location.pathname + window.location.search + window.location.hash,
+  );
+  window.location.assign(logout);
+}
+
 export function volunteerReturnUrl(value: unknown) {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   const fallback = new URL(
@@ -32,9 +47,11 @@ export function volunteerReturnUrl(value: unknown) {
   if (typeof value !== "string" || !value.startsWith("/")) return fallback;
 
   const url = new URL(value, window.location.origin);
-  const allowedPaths = [`${base}/volunteer/account`, `${base}/review-b/signup`];
+  const legacyAccount = `${base}/volunteer/account`;
   return url.origin === fallback.origin &&
-    allowedPaths.includes(url.pathname.replace(/\/$/, ""))
+    (url.pathname.replace(/\/$/, "") === legacyAccount ||
+      url.pathname.startsWith(`${base}/review-b/`) ||
+      url.pathname === `${base}/review-b`)
     ? url
     : fallback;
 }

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/shadcn/button";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
 import {
   createVolunteerSession,
+  signOutVolunteer,
   volunteerAccountsEnabled,
 } from "@/lib/volunteer-auth";
 import { rsvpStore } from "@/stores/rsvp";
@@ -45,11 +46,15 @@ async function accountRequest(session: UserManager, action: string, body = {}) {
 interface Props {
   additionalVolunteerRoles?: VolunteerRole[];
   allowLegacySignup?: boolean;
+  accountPage?: boolean;
+  signOutInMenu?: boolean;
 }
 
 export default function VolunteerAccount({
   additionalVolunteerRoles = [],
   allowLegacySignup = false,
+  accountPage = false,
+  signOutInMenu = false,
 }: Props) {
   const sessionRef = useRef<UserManager | null>(null);
   const [user, setUser] = useState<User | null>();
@@ -57,6 +62,7 @@ export default function VolunteerAccount({
   const [profileEmail, setProfileEmail] = useState<string | null>();
   const [profileError, setProfileError] = useState("");
   const [savingEmail, setSavingEmail] = useState(false);
+  const [emailSaved, setEmailSaved] = useState(false);
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
 
@@ -89,11 +95,16 @@ export default function VolunteerAccount({
           return;
         }
         const profile: { email: string | null } = await response.json();
+        if (email !== undefined && profile.email !== email) {
+          setProfileError("We couldn’t save your email. Please try again.");
+          return;
+        }
         if (profile.email) {
           const { rsvp, setRsvp } = rsvpStore.getState();
           setRsvp({ ...rsvp, ContactEmail: profile.email });
         }
         setProfileEmail(profile.email);
+        if (email !== undefined) setEmailSaved(true);
       } catch {
         setProfileError(
           "We couldn’t load or save your email. Please try again.",
@@ -108,6 +119,7 @@ export default function VolunteerAccount({
     const session = sessionRef.current;
     if (!session) return;
     const email = String(new FormData(event.currentTarget).get("email")).trim();
+    setEmailSaved(false);
     setSavingEmail(true);
     await loadProfile(session, email);
     setSavingEmail(false);
@@ -180,22 +192,8 @@ export default function VolunteerAccount({
     setError("");
     try {
       if (signOut) {
-        const metadata = await session.metadataService.getMetadata();
-        const logout = new URL("/logout", metadata.authorization_endpoint);
-        logout.searchParams.set("client_id", session.settings.client_id);
-        logout.searchParams.set("logout_uri", session.settings.redirect_uri);
-        await session.removeUser();
+        await signOutVolunteer(session);
         setUser(null);
-        setSignups(undefined);
-        setProfileEmail(undefined);
-        rsvpStore.getState().resetRsvp();
-        window.sessionStorage.setItem(
-          "volunteer-logout-return",
-          window.location.pathname +
-            window.location.search +
-            window.location.hash,
-        );
-        window.location.assign(logout);
       } else {
         await session.signinRedirect({
           state:
@@ -235,14 +233,16 @@ export default function VolunteerAccount({
       {error && <p role="alert">{error}</p>}
       {user ? (
         <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={working}
-            onClick={() => void changeSession(true)}
-          >
-            Sign out
-          </Button>
+          {!signOutInMenu && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={working}
+              onClick={() => void changeSession(true)}
+            >
+              Sign out
+            </Button>
+          )}
           <section aria-labelledby="my-volunteer-signups">
             <h2 id="my-volunteer-signups">My Volunteer Signups</h2>
             {error && (
@@ -293,23 +293,32 @@ export default function VolunteerAccount({
             ) : (
               <p role="status">Loading profile…</p>
             ))}
-          {profileEmail === null && (
-            <form onSubmit={saveEmail}>
+          {(profileEmail === null ||
+            (accountPage && profileEmail !== undefined)) && (
+            <form
+              className="my-6 grid max-w-md gap-3"
+              onSubmit={saveEmail}
+              onInput={() => setEmailSaved(false)}
+            >
               <label htmlFor="volunteer-profile-email">Email address</label>
               <input
+                key={profileEmail}
                 id="volunteer-profile-email"
+                className="rounded-md border border-current bg-transparent px-3 py-2"
                 name="email"
+                defaultValue={profileEmail ?? ""}
                 type="email"
                 autoComplete="email"
                 required
                 maxLength={254}
               />
               <Button type="submit" disabled={savingEmail || working}>
-                Save email and continue
+                {accountPage ? "Save email" : "Save email and continue"}
               </Button>
+              {emailSaved && <p role="status">Email saved.</p>}
             </form>
           )}
-          {profileEmail && signups !== undefined && (
+          {!accountPage && profileEmail && signups !== undefined && (
             <ContactForm
               volunteerOnly
               additionalVolunteerRoles={additionalVolunteerRoles}

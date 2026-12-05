@@ -1,0 +1,26 @@
+---
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+import { activities, previewBase } from "@components/review-b/content";
+import VolunteerAccount from "@components/signup/VolunteerAccount.tsx";
+import { volunteerRoles } from "@components/signup/volunteer-roles";
+import "@components/signup/signup.css";
+
+const additionalVolunteerRoles = activities
+  .map(({ role }) => role)
+  .filter(({ id }) => !volunteerRoles.some((role) => role.id === id));
+---
+
+<PreviewLayout title="Volunteer account">
+  <div class="wrap retro-interior">
+    <header class="retro-page-heading world expo-hero signup-world">
+      <h1>Volunteer <em>account</em></h1>
+      <a href={`${previewBase}signup/`}>Go to volunteer sign up</a>
+    </header>
+    <VolunteerAccount
+      client:load
+      accountPage
+      signOutInMenu
+      {additionalVolunteerRoles}
+    />
+  </div>
+</PreviewLayout>
