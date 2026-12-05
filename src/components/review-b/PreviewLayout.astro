@@ -3,7 +3,7 @@ import "@styles/tailwind.css";
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import HeroBackdrop from "@components/review/HeroBackdrop.astro";
-import { volunteerAdminPath } from "@/lib/volunteer-admin";
+import AdminMenu from "@components/admin/AdminMenu.astro";
 import VolunteerProfileMenu from "./VolunteerProfileMenu.astro";
 import { eventScheduleTitle, homeUrl, rsvpUrl } from "./content";
 import "@components/ui/forms/controls.css";
@@ -14,10 +14,11 @@ import "./preview.css";
 interface Props {
   title: string;
   noindex?: boolean;
+  adminArea?: boolean;
   background?: "tabletop" | "activities" | "chess";
 }
 
-const { title, noindex, background } = Astro.props;
+const { title, noindex, adminArea, background } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, "");
 const events = `${homeUrl}events/`;
 const signup = `${homeUrl}volunteer/`;
@@ -46,13 +47,13 @@ const links = [
 ---
 
 <!doctype html>
-<html lang="en" data-preview="arcade">
+<html lang="en" data-preview="arcade" data-admin-area={adminArea || undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href={`${homeUrl}favicon.ico`} />
-    <meta name="theme-color" content="#0b0920" />
+    <meta name="theme-color" content={adminArea ? "#ffd66b" : "#0b0920"} />
     <title>{title} | Nerd Fest + Expo</title>
   </head>
   <body>
@@ -70,19 +71,7 @@ const links = [
           >
             {label} {external && <ArrowUpRight aria-hidden="true" />}
           </a>)}
-          <a
-            data-volunteer-admin
-            hidden
-            href={volunteerAdminPath}
-            aria-current={
-              current === volunteerAdminPath.slice(0, -1) ? "page" : undefined
-            }
-            class={buttonVariants({
-              variant: "outline",
-              className: "retro-button",
-            })}
-            >Volunteer Admin</a
-          >
+          <AdminMenu />
           <VolunteerProfileMenu />
         </nav>
         <button
@@ -131,17 +120,7 @@ const links = [
                   <ArrowRight aria-hidden="true" />
                 )}
               </a>)}
-              <a
-                data-volunteer-admin
-                hidden
-                href={volunteerAdminPath}
-                aria-current={
-                  current === volunteerAdminPath.slice(0, -1)
-                    ? "page"
-                    : undefined
-                }
-                >Volunteer Admin <ArrowRight aria-hidden="true"
-              /></a>
+              <AdminMenu mobile />
               <VolunteerProfileMenu mobile />
             </nav>
           </div>

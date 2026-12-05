@@ -1,0 +1,31 @@
+---
+import AdminMaze from "./AdminMaze.astro";
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+import { adminLinks } from "@/lib/volunteer-admin";
+
+const { title } = Astro.props;
+const current = Astro.url.pathname.replace(/\/$/, "");
+---
+
+<PreviewLayout title={`Admin · ${title}`} noindex adminArea>
+  <AdminMaze />
+  <section class="wrap relative grid max-w-4xl gap-5 py-8 sm:py-12">
+    <nav
+      class="admin-section-nav"
+      aria-label="Admin navigation"
+      data-volunteer-admin
+      hidden
+    >
+      {adminLinks.map(({ label, href, permission }) => <a
+        href={href}
+        data-admin-permission={permission}
+        hidden
+        aria-current={current === href.slice(0, -1) ? "page" : undefined}
+      >
+        {label}
+      </a>)}
+    </nav>
+    <h1 class="text-3xl! font-bold! tracking-tight! sm:text-4xl!">{title}</h1>
+    <slot />
+  </section>
+</PreviewLayout>
