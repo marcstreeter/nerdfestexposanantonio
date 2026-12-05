@@ -1,4 +1,4 @@
-import { legacyReviewBRoutes, siteBase } from "@/lib/site-routes";
+import { siteBase } from "@/lib/site-routes";
 import { rsvpStore } from "@/stores/rsvp";
 import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
 
@@ -53,16 +53,19 @@ export function volunteerReturnUrl(value: unknown) {
     if (url.origin !== fallback.origin) return fallback;
 
     const path = url.pathname.replace(/\/$/, "");
-    for (const [legacy, destination] of Object.entries(legacyReviewBRoutes)) {
-      const legacyPath = legacy ? `/review-b/${legacy}` : "/review-b";
-      const canonical = `${siteBase}${destination}`;
-      if (
-        path === `${siteBase}${legacyPath}` ||
-        path === canonical.slice(0, -1)
-      ) {
-        url.pathname = canonical;
-        return url;
-      }
+    const destinations = [
+      "/",
+      "/events/",
+      "/about/",
+      "/volunteer/",
+      "/volunteer/account/",
+    ];
+    const destination = destinations.find(
+      (candidate) => path === `${siteBase}${candidate.slice(0, -1)}`,
+    );
+    if (destination) {
+      url.pathname = `${siteBase}${destination}`;
+      return url;
     }
   } catch {
     return fallback;
