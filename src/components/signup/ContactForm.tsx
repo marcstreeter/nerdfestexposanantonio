@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/shadcn/card";
 import VolunteerContactPreferences, {
   type EventUpdateChannel,
 } from "./VolunteerContactPreferences";
+import SaveButton, { useSaveStatus } from "./SaveButton";
 import SelectInput from "./SelectedInput.tsx";
 import {
   normalizeVolunteerRoleId,
@@ -107,9 +108,7 @@ export default function ContactForm({
   contactPreferences,
   accountError,
 }: Props) {
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
-    "idle",
-  );
+  const { status, setStatus, busy } = useSaveStatus();
   const [localSavedSignup, setLocalSavedSignup] = useState<RSVP>();
   const savedSignup = accountSavedSignup?.rsvp ?? localSavedSignup;
   const draft = useStore(rsvpStore, ({ rsvp }) => rsvp);
@@ -118,7 +117,6 @@ export default function ContactForm({
     savedSignup !== undefined &&
     draftSnapshot(draft, contactPreferences?.channels) ===
       draftSnapshot(savedSignup, accountSavedSignup?.channels);
-  const busy = status === "saving" || status === "saved";
   const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
     undefined,
   );
@@ -151,12 +149,6 @@ export default function ContactForm({
   useEffect(() => {
     if (form.current) setDetails(readVolunteerDetails(form.current));
   }, [NameFirst, NameLast, ContactEmail, ContactPhone]);
-
-  useEffect(() => {
-    if (status !== "saved") return;
-    const timer = window.setTimeout(() => setStatus("idle"), 1000);
-    return () => window.clearTimeout(timer);
-  }, [status]);
 
   useEffect(() => {
     if (!volunteerLocked) {
@@ -573,31 +565,20 @@ export default function ContactForm({
           </div>
         </Card>
         <div className="signup-action">
-          <Button
-            type="submit"
+          <SaveButton
+            status={status}
+            label={
+              savedSignup
+                ? "Update"
+                : volunteerOnly
+                  ? "Sign up to volunteer"
+                  : "Confirm signup"
+            }
             disabled={
-              busy ||
               unchanged ||
               (volunteerOnly && (volunteerLocked || needsAcknowledgment))
             }
-          >
-            {status === "saving" ? (
-              <span>
-                Saving
-                <span className="signup-saving-dots" aria-hidden="true">
-                  ...
-                </span>
-              </span>
-            ) : status === "saved" ? (
-              "Saved."
-            ) : savedSignup ? (
-              "Update"
-            ) : volunteerOnly ? (
-              "Sign up to volunteer"
-            ) : (
-              "Confirm signup"
-            )}
-          </Button>
+          />
           {!volunteerLocked && needsAcknowledgment && (
             <p>
               <a href={`#${acknowledgeButtonId}`}>
@@ -618,10 +599,6 @@ export default function ContactForm({
           (accountError ||
             "We couldn’t save your signup. Your answers are still here. Please try again.")}
       </p>
-      <span className="sr-only" role="status">
-        {status === "saving" && "Saving signup."}
-        {status === "saved" && "Signup saved."}
-      </span>
     </form>
   );
 }

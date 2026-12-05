@@ -5,6 +5,7 @@ import {
   useState,
   type SubmitEvent,
 } from "react";
+import { useStore } from "zustand";
 import type { User, UserManager } from "oidc-client-ts";
 import { Button } from "@/components/ui/shadcn/button";
 import { rsvpEndpoint } from "@/lib/rsvp-api";
@@ -20,6 +21,7 @@ import {
 } from "@/lib/volunteer-auth";
 import { rsvpStore, type RSVP } from "@/stores/rsvp";
 import ContactForm from "./ContactForm";
+import SaveButton, { useSaveStatus } from "./SaveButton";
 import {
   normalizeVolunteerRoleId,
   type VolunteerRole,
@@ -184,8 +186,23 @@ export default function VolunteerAccount({
   const [channels, setChannels] = useState<EventUpdateChannel[]>([]);
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const {
+    status: contactStatus,
+    setStatus: setContactStatus,
+    busy: savingContact,
+  } = useSaveStatus();
+  const contactDraft = useStore(rsvpStore, ({ rsvp }) =>
+    signupPage ? undefined : rsvp,
+  );
+  const savedProfile = details?.profile;
+  const contactChanged =
+    contactDraft &&
+    savedProfile &&
+    (contactDraft.NameFirst.trim() !== savedProfile.first_name.trim() ||
+      contactDraft.NameLast.trim() !== savedProfile.last_name.trim() ||
+      contactDraft.ContactEmail.trim() !== savedProfile.email.trim() ||
+      contactDraft.ContactPhone.trim() !== savedProfile.phone.trim() ||
+      Boolean(channels.length) !== Boolean(savedProfile.event_updates.length));
 
   const applyDetails = useCallback((next: VolunteerDetails) => {
     const { profile, signup } = next;
@@ -311,14 +328,14 @@ export default function VolunteerAccount({
     event.preventDefault();
     const session = sessionRef.current;
     const currentUser = activeUser.current;
-    if (!session || !currentUser || saving) return;
+    if (!session || !currentUser || working || savingContact || !contactChanged)
+      return;
     const profile = contactDetails(new FormData(event.currentTarget), channels);
     const validation = contactError(profile);
-    setSaved(false);
     setError(validation);
     if (validation) return;
     saveRevision.current++;
-    setSaving(true);
+    setContactStatus("saving");
     try {
       const response = await accountRequest(
         session,
@@ -327,13 +344,12 @@ export default function VolunteerAccount({
       );
       if (!response.ok) throw new Error("Could not save details");
       await acceptSave(session, currentUser, response);
-      setSaved(true);
+      setContactStatus("saved");
     } catch {
       setError(
         "We couldn’t save your contact details. Check your entries and try again.",
       );
-    } finally {
-      setSaving(false);
+      setContactStatus("error");
     }
   }
 
@@ -480,7 +496,7 @@ export default function VolunteerAccount({
               <Button
                 type="button"
                 variant="outline"
-                disabled={working || saving}
+                disabled={working || savingContact}
                 onClick={() => void changeSession(true)}
               >
                 Sign out
@@ -532,13 +548,12 @@ export default function VolunteerAccount({
                   accountError={error}
                 />
               ) : (
-                <form onSubmit={saveContact} onChange={() => setSaved(false)}>
+                <form onSubmit={saveContact}>
                   <fieldset
                     className="signup-fields"
-                    disabled={saving || working}
+                    disabled={savingContact || working}
                   >
                     <Card className="signup-card">
-                      <h2>Contact details</h2>
                       <div className="signup-contact">
                         <div className="signup-names">
                           <NameFirstInput id="NameFirst" />
@@ -552,10 +567,13 @@ export default function VolunteerAccount({
                         />
                       </div>
                     </Card>
-                    <Button type="submit">
-                      {saving ? "Saving…" : "Save contact details"}
-                    </Button>
-                    {saved && <p role="status">Contact details saved.</p>}
+                    <div className="signup-action">
+                      <SaveButton
+                        status={contactStatus}
+                        label="Update"
+                        disabled={!contactChanged}
+                      />
+                    </div>
                   </fieldset>
                 </form>
               ))}
