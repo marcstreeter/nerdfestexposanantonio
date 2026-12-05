@@ -1,5 +1,5 @@
 import { rsvpStore } from "@/stores/rsvp";
-import { UserManager, WebStorageStateStore } from "oidc-client-ts";
+import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
 
 const authority = import.meta.env.PUBLIC_COGNITO_ISSUER;
 const clientId = import.meta.env.PUBLIC_COGNITO_CLIENT_ID;
@@ -25,12 +25,14 @@ export function createVolunteerSession() {
 }
 
 export async function signOutVolunteer(session = createVolunteerSession()) {
+  endVolunteerSession();
+  await session.removeUser();
+  rsvpStore.getState().resetRsvp();
+
   const metadata = await session.metadataService.getMetadata();
   const logout = new URL("/logout", metadata.authorization_endpoint);
   logout.searchParams.set("client_id", session.settings.client_id);
   logout.searchParams.set("logout_uri", session.settings.redirect_uri);
-  await session.removeUser();
-  rsvpStore.getState().resetRsvp();
   window.sessionStorage.setItem(
     "volunteer-logout-return",
     window.location.pathname + window.location.search + window.location.hash,
@@ -54,4 +56,51 @@ export function volunteerReturnUrl(value: unknown) {
       url.pathname === `${base}/review-b`)
     ? url
     : fallback;
+}
+export const volunteerCachePrefix = "nerd-fest:volunteer-details:";
+const cacheGenerationKey = "nerd-fest:volunteer-cache-generation";
+
+export function volunteerCacheGeneration() {
+  try {
+    return localStorage.getItem(cacheGenerationKey);
+  } catch {
+    return null;
+  }
+}
+
+export function clearVolunteerCache() {
+  try {
+    localStorage.setItem(cacheGenerationKey, crypto.randomUUID());
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(volunteerCachePrefix)) localStorage.removeItem(key);
+    }
+  } catch {
+    // Sign-in and sign-out can complete when browser storage is unavailable.
+  }
+}
+
+const sessionLimitMs = 12 * 60 * 60 * 1000;
+const sessionDeadlineKey = "volunteer-session-deadline";
+
+export function startVolunteerSession() {
+  sessionStorage.setItem(
+    sessionDeadlineKey,
+    String(Date.now() + sessionLimitMs),
+  );
+  clearVolunteerCache();
+}
+
+export function volunteerSessionDeadline(user: User) {
+  const saved = Number(sessionStorage.getItem(sessionDeadlineKey));
+  if (Number.isFinite(saved) && saved > 0) return saved;
+  const issued = user.profile.auth_time ?? user.profile.iat;
+  const deadline =
+    (typeof issued === "number" ? issued * 1000 : Date.now()) + sessionLimitMs;
+  sessionStorage.setItem(sessionDeadlineKey, String(deadline));
+  return deadline;
+}
+
+export function endVolunteerSession() {
+  sessionStorage.removeItem(sessionDeadlineKey);
+  clearVolunteerCache();
 }
