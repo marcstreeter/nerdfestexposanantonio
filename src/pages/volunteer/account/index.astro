@@ -1,14 +1,34 @@
 ---
-import ReviewLayout from "@components/review/ReviewLayout.astro";
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+import { activities } from "@components/review-b/content";
 import VolunteerAccount from "@components/signup/VolunteerAccount.tsx";
+import { volunteerRoles } from "@components/signup/volunteer-roles";
 import "@components/signup/signup.css";
+
+const additionalVolunteerRoles = activities
+  .map(({ role }) => role)
+  .filter(({ id }) => !volunteerRoles.some((role) => role.id === id));
 ---
 
-<ReviewLayout title="Settings" preview={false}>
-  <section class="world circuitry signup-world">
-    <div class="wrap signup-wrap signup-body">
-      <h1>Settings</h1>
-      <VolunteerAccount client:load />
+<PreviewLayout title="Settings" noindex>
+  <section class="world circuitry account-background">
+    <div class="wrap retro-interior">
+      <header class="retro-page-heading world expo-hero signup-world">
+        <h1>Settings</h1>
+      </header>
+      <VolunteerAccount client:load signOutInMenu {additionalVolunteerRoles} />
     </div>
   </section>
-</ReviewLayout>
+</PreviewLayout>
+
+<style>
+  .account-background {
+    --story-line: var(--cyan);
+    --circuit-background: color-mix(
+      in srgb,
+      var(--header-line-violet) 25%,
+      transparent
+    );
+    min-block-size: 32rem;
+  }
+</style>

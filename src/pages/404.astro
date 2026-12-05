@@ -3,10 +3,11 @@ import { Image } from "astro:assets";
 import { ArrowRight } from "lucide-react";
 import skyline from "@/images/review-b-san-antonio-skyline.webp";
 import { buttonVariants } from "@/components/ui/shadcn/button";
+import { homeUrl } from "@components/review-b/content";
 import PreviewLayout from "@components/review-b/PreviewLayout.astro";
 ---
 
-<PreviewLayout title="404 · Page not found">
+<PreviewLayout title="404 · Page not found" noindex>
   <div class="error-scene">
     <Image
       class="error-skyline"
@@ -25,7 +26,7 @@ import PreviewLayout from "@components/review-b/PreviewLayout.astro";
         <span class="error-title">Page not found</span>
       </h1>
       <p>This page may have moved or been removed.</p>
-      <a href="/" class={buttonVariants({ className: "retro-button" })}>
+      <a href={homeUrl} class={buttonVariants({ className: "retro-button" })}>
         Back to the expo <ArrowRight aria-hidden="true" />
       </a>
     </div>

@@ -1,8 +1,28 @@
 ---
-import ReviewLayout from "@components/review/ReviewLayout.astro";
-import SignupContent from "@components/signup/SignupContent.astro";
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+import { activities } from "@components/review-b/content";
+import { volunteerRoles } from "@components/signup/volunteer-roles";
+import ExpoLineArt from "@components/review/ExpoLineArt.astro";
+import VolunteerAccount from "@components/signup/VolunteerAccount.tsx";
+import "@components/signup/signup.css";
+
+const additionalVolunteerRoles = activities
+  .map(({ role }) => role)
+  .filter(({ id }) => !volunteerRoles.some((role) => role.id === id));
 ---
 
-<ReviewLayout title="Sign up" preview={false}>
-  <SignupContent />
-</ReviewLayout>
+<PreviewLayout title="Volunteer">
+  <div class="wrap retro-interior">
+    <header class="retro-page-heading world expo-hero signup-world">
+      <ExpoLineArt />
+      <h1>Volunteer <em>sign up</em></h1>
+      <p>Tell us how you’d like to help at Nerd Fest + Expo.</p>
+    </header>
+    <VolunteerAccount
+      client:load
+      signupPage
+      signOutInMenu
+      {additionalVolunteerRoles}
+    />
+  </div>
+</PreviewLayout>

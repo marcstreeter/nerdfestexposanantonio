@@ -5,8 +5,9 @@ import {
 } from "@components/signup/volunteer-roles";
 import type { storyScenes } from "@components/review/story-art";
 
-const siteBase = import.meta.env.BASE_URL.replace(/\/$/, "");
-export const previewBase = `${siteBase}/review-b/`;
+import { siteBase } from "@/lib/site-routes";
+
+export const homeUrl = `${siteBase}/`;
 export const eventScheduleTitle = "Schedule";
 export const rsvpUrl =
   "https://local.churchofjesuschrist.org/e/179861491?icid=actsh|cal|web|mis|global|global";
