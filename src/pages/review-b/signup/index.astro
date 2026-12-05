@@ -3,7 +3,7 @@ import PreviewLayout from "@components/review-b/PreviewLayout.astro";
 import { activities } from "@components/review-b/content";
 import { volunteerRoles } from "@components/signup/volunteer-roles";
 import ExpoLineArt from "@components/review/ExpoLineArt.astro";
-import ContactForm from "@components/signup/ContactForm.tsx";
+import VolunteerAccount from "@components/signup/VolunteerAccount.tsx";
 import "@components/signup/signup.css";
 
 const additionalVolunteerRoles = activities
@@ -18,6 +18,10 @@ const additionalVolunteerRoles = activities
       <h1>Volunteer <em>sign up</em></h1>
       <p>Tell us how you’d like to help at Nerd Fest + Expo.</p>
     </header>
-    <ContactForm client:load volunteerOnly {additionalVolunteerRoles} />
+    <VolunteerAccount
+      client:load
+      allowLegacySignup
+      {additionalVolunteerRoles}
+    />
   </div>
 </PreviewLayout>

@@ -27,6 +27,7 @@ import TextAreaInput from "@components/ui/forms/TextAreaInput.tsx";
 interface Props {
   volunteerOnly?: boolean;
   additionalVolunteerRoles?: VolunteerRole[];
+  submitForAccount?: (body: string) => Promise<Response>;
 }
 
 const contactPrompt = "Enter at least one email address or phone number.";
@@ -87,6 +88,7 @@ function readVolunteerDetails(form: HTMLFormElement) {
 export default function ContactForm({
   volunteerOnly = false,
   additionalVolunteerRoles = [],
+  submitForAccount,
 }: Props) {
   const [status, setStatus] = useState<
     "idle" | "sending" | "sent" | "volunteer-sent" | "error"
@@ -130,7 +132,7 @@ export default function ContactForm({
   const pendingReservationId = useRef<string | undefined>(undefined);
   useEffect(() => {
     const id = getReservationId();
-    if (!volunteerOnly || !id) return;
+    if (submitForAccount || !volunteerOnly || !id) return;
     const request = new AbortController();
     void reservationExists(id, "volunteer", request.signal)
       .then((exists) => {
@@ -141,15 +143,19 @@ export default function ContactForm({
         // The form stays available if the reservation check fails.
       });
     return () => request.abort();
-  }, [volunteerOnly]);
+  }, [volunteerOnly, submitForAccount]);
 
   const busy = status === "sending";
-  const volunteerSubmitLabel = hasVolunteerSignup
-    ? "Sign up to volunteer again"
-    : "Sign up to volunteer";
+  const volunteerSubmitLabel =
+    !submitForAccount && hasVolunteerSignup
+      ? "Sign up to volunteer again"
+      : "Sign up to volunteer";
   const receiptOnly =
     status === "volunteer-sent" ||
-    (volunteerOnly && hasVolunteerSignup && !showFormAgain);
+    (!submitForAccount &&
+      volunteerOnly &&
+      hasVolunteerSignup &&
+      !showFormAgain);
 
   useEffect(() => {
     if (form.current) setDetails(readVolunteerDetails(form.current));
@@ -256,9 +262,10 @@ export default function ContactForm({
     setRsvp(rsvp);
 
     try {
-      const id =
-        getReservationId() ??
-        (pendingReservationId.current ??= crypto.randomUUID());
+      const id = submitForAccount
+        ? undefined
+        : (getReservationId() ??
+          (pendingReservationId.current ??= crypto.randomUUID()));
       const bodyData = {
         rsvp_name: JSON.stringify({
           first: rsvp.NameFirst,
@@ -267,7 +274,7 @@ export default function ContactForm({
         // The existing endpoint requires an attendee total of at least one.
         rsvp_total: volunteerOnly ? 1 : Number(rsvp.Total),
         rsvp_interests: interests,
-        rsvp_whoami: { uuid: id },
+        rsvp_whoami: id ? { uuid: id } : undefined,
         rsvp_network: {
           source: rsvp.Network,
           comment: rsvp.Network === "other" ? rsvp.NetworkOther : "",
@@ -297,21 +304,23 @@ export default function ContactForm({
       }
       setProgressInBackground(false);
       setStatus("sending");
-      const response = await fetch(rsvpEndpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body,
-        signal: AbortSignal.timeout(30000),
-      });
+      const response = submitForAccount
+        ? await submitForAccount(body)
+        : await fetch(rsvpEndpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body,
+            signal: AbortSignal.timeout(30000),
+          });
       if (!response.ok) {
         throw new Error(`Signup request failed with status ${response.status}`);
       }
-      saveReservationId(id);
+      if (id) saveReservationId(id);
       pendingReservationId.current = undefined;
       volunteerAttempt.current = undefined;
-      if (isVolunteerSubmission) markVolunteerSignup();
+      if (isVolunteerSubmission && !submitForAccount) markVolunteerSignup();
       if (volunteerOnly) {
         setFamilyNotice("unseen");
         const draft = rsvpStore.getState().rsvp;
