@@ -1085,6 +1085,129 @@ main[data-background="chess"]::before {
 }
 
 /* Keep private navigation out of the layout until access is confirmed. */
-[data-volunteer-admin][hidden] {
+[data-volunteer-admin][hidden],
+[data-admin-permission][hidden] {
   display: none;
+}
+
+:root[data-preview="arcade"][data-admin-area] {
+  color-scheme: light;
+  --page: #ffd66b;
+  --surface: #fff1c7;
+  --text: #211429;
+  --muted: #51405a;
+  --accent: #4e245f;
+  --on-accent: #fff1c7;
+  --link: #4e245f;
+  --line: #8a6350;
+  --button-alternate: #e9b74c;
+}
+
+[data-admin-area] .retro-brand b {
+  color: #4e245f;
+}
+
+[data-admin-area] .retro-header .retro-button.text-primary-foreground {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+[data-admin-area] .retro-header .retro-button.border {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+[data-admin-area]
+  .retro-profile-menu
+  .retro-profile-panel
+  a:is(:hover, :focus-visible) {
+  color: var(--link);
+}
+
+[data-preview="arcade"]
+  .retro-admin-menu
+  > summary:is(.retro-button.border, .site-menu-disclosure) {
+  padding-inline: 0.85rem;
+  border: 1px solid #ffd66b;
+  border-radius: 0.35rem;
+  background: #43234f;
+  color: #fff1c7;
+}
+
+[data-preview="arcade"]
+  .retro-admin-menu
+  > summary:is(.retro-button.border, .site-menu-disclosure):is(
+    :hover,
+    :focus-visible
+  ),
+[data-preview="arcade"]
+  .retro-admin-menu[open]
+  > summary:is(.retro-button.border, .site-menu-disclosure) {
+  background: #ffd66b;
+  border-color: #43234f;
+  color: #211429;
+}
+
+[data-admin-area] .site-menu {
+  background: var(--page);
+  color: var(--text);
+}
+
+.retro-mobile-menu .retro-admin-menu {
+  margin-block: 0.35rem;
+}
+
+.retro-admin-menu a[aria-current="page"] {
+  font-weight: 800;
+}
+
+.admin-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-section-nav a {
+  border: 1px solid var(--accent);
+  border-radius: 0.35rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.admin-section-nav a:is(:hover, :focus-visible, [aria-current="page"]) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+[data-admin-area] main :is(.admin-volunteer-row, .admin-user-row) {
+  background: var(--surface);
+}
+
+[data-admin-area] main {
+  position: relative;
+  min-height: calc(100svh - 4.5rem);
+  overflow: clip;
+  isolation: isolate;
+}
+
+.admin-maze {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: auto;
+  color: #664351;
+  opacity: 0.29;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+
+@media (max-width: 43rem) {
+  .admin-maze {
+    opacity: 0.24;
+  }
 }

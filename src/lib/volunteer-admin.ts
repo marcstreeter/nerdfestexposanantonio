@@ -9,6 +9,12 @@ import {
 
 export const volunteerAdminPath = `${siteBase}/admin/volunteers/`;
 
+export const adminUsersPath = `${siteBase}/admin/users/`;
+export const adminLinks = [
+  { label: "Volunteers", href: volunteerAdminPath, permission: "volunteers" },
+  { label: "Users", href: adminUsersPath, permission: "users" },
+];
+
 export async function adminSession() {
   if (!volunteerAccountsEnabled) return null;
   const session = createVolunteerSession();
@@ -19,7 +25,7 @@ export async function adminSession() {
 
 export async function adminRequest(
   user: User,
-  action: "access" | "list" | "save",
+  action: "access" | "list" | "save" | "users" | "user-role",
   fields: Record<string, unknown> = {},
   signal?: AbortSignal,
 ) {

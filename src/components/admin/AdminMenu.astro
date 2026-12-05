@@ -1,0 +1,39 @@
+---
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { buttonVariants } from "@/components/ui/shadcn/button";
+import { adminLinks } from "@/lib/volunteer-admin";
+
+const { mobile = false } = Astro.props;
+const current = Astro.url.pathname.replace(/\/$/, "");
+---
+
+<details
+  class="retro-profile-menu retro-admin-menu"
+  data-volunteer-admin
+  hidden
+>
+  <summary
+    class={
+      mobile
+        ? "site-menu-disclosure"
+        : buttonVariants({ variant: "outline", className: "retro-button" })
+    }
+  >
+    Admin
+    {mobile ? (
+      <ArrowRight aria-hidden="true" />
+    ) : (
+      <ChevronDown aria-hidden="true" />
+    )}
+  </summary>
+  <div class="retro-profile-panel">
+    {adminLinks.map(({ label, href, permission }) => <a
+      href={href}
+      data-admin-permission={permission}
+      hidden
+      aria-current={current === href.slice(0, -1) ? "page" : undefined}
+    >
+      {label}
+    </a>)}
+  </div>
+</details>

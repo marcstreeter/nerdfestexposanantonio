@@ -34,6 +34,23 @@ for (const { menu, trigger } of menus) {
   });
 }
 
+for (const menu of document.querySelectorAll<HTMLDetailsElement>(
+  "details.retro-admin-menu",
+)) {
+  const summary = menu.querySelector("summary");
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return;
+    event.preventDefault();
+    event.stopPropagation();
+    menu.open = false;
+    summary?.focus();
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Node && !menu.contains(event.target))
+      menu.open = false;
+  });
+}
+
 if (volunteerAccountsEnabled && menus.length) {
   const session = createVolunteerSession();
   let user: User | null = null;
@@ -58,10 +75,24 @@ if (volunteerAccountsEnabled && menus.length) {
     const check = new AbortController();
     adminCheck = check;
     void adminRequest(user, "access", {}, check.signal)
-      .then((response) => {
+      .then(async (response) => {
         if (!response.ok || check.signal.aborted) return;
-        if (Date.now() >= deadline || user.expired) return;
-        for (const link of adminLinks) link.hidden = false;
+        const permissions: { volunteers?: boolean; users?: boolean } =
+          await response.json();
+        if (check.signal.aborted || Date.now() >= deadline || user.expired)
+          return;
+        for (const menu of adminLinks) {
+          const links = menu.querySelectorAll<HTMLAnchorElement>(
+            "[data-admin-permission]",
+          );
+          for (const link of links) {
+            link.hidden =
+              link.dataset.adminPermission === "users"
+                ? !permissions.users
+                : !permissions.volunteers;
+          }
+          menu.hidden = Array.from(links).every((link) => link.hidden);
+        }
         adminExpiry = window.setTimeout(hideAdminLinks, deadline - Date.now());
       })
       .catch(() => {});
