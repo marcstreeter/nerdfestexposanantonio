@@ -1080,3 +1080,8 @@ main[data-background="chess"]::before {
     100% 100%,
     112px 112px;
 }
+
+/* Keep private navigation out of the layout until access is confirmed. */
+[data-volunteer-admin][hidden] {
+  display: none;
+}

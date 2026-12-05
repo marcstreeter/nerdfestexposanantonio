@@ -1,0 +1,13 @@
+---
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+import VolunteerAdmin from "@components/admin/VolunteerAdmin";
+---
+
+<PreviewLayout title="Volunteer Admin" noindex>
+  <section class="wrap max-w-4xl space-y-6 py-8 sm:py-12">
+    <h1 class="text-3xl! font-bold! tracking-tight! sm:text-4xl!">
+      Volunteer signups
+    </h1>
+    <VolunteerAdmin client:load />
+  </section>
+</PreviewLayout>
