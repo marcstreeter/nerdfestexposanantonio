@@ -1030,3 +1030,53 @@
   width: 100%;
   margin-block-start: 0.5rem;
 }
+
+main[data-background] {
+  position: relative;
+  isolation: isolate;
+}
+main[data-background]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(100%, 48rem);
+  pointer-events: none;
+  mask-image: linear-gradient(#000 48%, transparent);
+}
+main[data-background="tabletop"]::before {
+  --grid-line: color-mix(in srgb, var(--cyan) 12%, transparent);
+  background:
+    radial-gradient(ellipse at 84% 20%, #39509050, transparent 66%),
+    repeating-linear-gradient(
+      30deg,
+      transparent 0 42px,
+      var(--grid-line) 42px 43px
+    ),
+    repeating-linear-gradient(
+      150deg,
+      transparent 0 42px,
+      var(--grid-line) 42px 43px
+    );
+  mask-image:
+    linear-gradient(#000 36%, transparent),
+    linear-gradient(100deg, #0003, #000 77%);
+  mask-composite: intersect;
+}
+main[data-background="activities"]::before {
+  background: radial-gradient(ellipse at 82% 23%, #63285a63, transparent 66%);
+}
+main[data-background="chess"]::before {
+  --square: color-mix(in srgb, var(--pink) 5%, transparent);
+  background:
+    radial-gradient(ellipse at 86% 14%, #47327275, transparent 62%),
+    conic-gradient(
+      var(--square) 25%,
+      transparent 0 50%,
+      var(--square) 0 75%,
+      transparent 0
+    );
+  background-size:
+    100% 100%,
+    112px 112px;
+}

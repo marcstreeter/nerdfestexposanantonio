@@ -33,27 +33,26 @@ const motifs = [
       height="144"
       patternUnits="userSpaceOnUse"
     >
-      {
-        motifs.map((scene, index) => {
-          const row = Math.floor(index / 3);
-          const column = index % 3;
-          const x = 1 + column * 51 + (row % 2) * 3;
-          const y = 1 + row * 48;
-          return (
-            <path
-              d={scenePath(storyScenes[scene])}
-              transform={`translate(${x} ${y}) scale(.49)`}
-            />
-          );
-        })
-      }
+      {motifs.map((scene, index) => {
+        const row = Math.floor(index / 3);
+        const column = index % 3;
+        const x = 1 + column * 51 + (row % 2) * 3;
+        const y = 1 + row * 48;
+        return (
+          <path
+            d={scenePath(storyScenes[scene])}
+            transform={`translate(${x} ${y}) scale(.49)`}
+          />
+        );
+      })}
     </pattern>
   </defs>
   <rect
     width="100%"
     height="100%"
     fill="url(#hero-activity-pattern)"
-    stroke="none"></rect>
+    stroke="none"
+  ></rect>
 </svg>
 
 <style>
@@ -62,33 +61,13 @@ const motifs = [
     z-index: -1;
     inset: 0;
     width: 100%;
-    height: 100%;
+    height: min(100%, 43rem);
     pointer-events: none;
-    color: var(--story-line);
-    opacity: 0.28;
-    --hero-art-clearance: radial-gradient(
-      ellipse 27% 46% at 76% 52%,
-      #0003 44%,
-      #000 94%
-    );
+    color: var(--pink);
+    opacity: 0.18;
     mask-image:
-      linear-gradient(transparent, #000 12%, #000 86%, transparent),
-      var(--hero-art-clearance);
+      linear-gradient(transparent, #000 18%, #000 54%, transparent),
+      linear-gradient(115deg, #0002, #000 83%);
     mask-composite: intersect;
-  }
-
-  :global(:root[data-background="plain"]) .hero-backdrop {
-    display: none;
-  }
-
-  @media (max-width: 720px) {
-    .hero-backdrop {
-      opacity: 0.22;
-      --hero-art-clearance: radial-gradient(
-        ellipse 48% 46% at 67% 51%,
-        #0005 47%,
-        #000 93%
-      );
-    }
   }
 </style>

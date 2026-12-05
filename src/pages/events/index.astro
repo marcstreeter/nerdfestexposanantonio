@@ -12,7 +12,7 @@ import {
 } from "@components/review-b/content";
 ---
 
-<PreviewLayout title={eventScheduleTitle}>
+<PreviewLayout background="tabletop" title={eventScheduleTitle}>
   <div class="wrap retro-interior">
     <header class="retro-page-heading">
       <h1>{eventScheduleTitle}</h1>
@@ -49,11 +49,7 @@ import {
         expo.
         <span class="sr-only">Use the arrow keys to move the bot.</span>
       </p>
-      <Arcade
-        showEventAlerts={false}
-        showRoomPicker={false}
-        sampleEvents={demoEvents}
-      />
+      <Arcade showRoomPicker={false} sampleEvents={demoEvents} />
     </section>
     <section class="retro-schedule" aria-labelledby="expo-lineup">
       <h2 id="expo-lineup">Expo lineup</h2>
