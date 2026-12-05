@@ -5,8 +5,10 @@ const clientId = import.meta.env.PUBLIC_COGNITO_CLIENT_ID;
 
 export const volunteerAccountsEnabled = Boolean(authority && clientId);
 
+let volunteerSession: UserManager | undefined;
+
 export function createVolunteerSession() {
-  return new UserManager({
+  return (volunteerSession ??= new UserManager({
     authority,
     client_id: clientId,
     redirect_uri: new URL(
@@ -18,7 +20,7 @@ export function createVolunteerSession() {
     automaticSilentRenew: false,
     monitorSession: false,
     userStore: new WebStorageStateStore({ store: window.sessionStorage }),
-  });
+  }));
 }
 
 export function volunteerReturnUrl(value: unknown) {

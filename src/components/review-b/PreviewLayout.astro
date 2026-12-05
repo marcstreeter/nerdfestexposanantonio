@@ -1,7 +1,7 @@
 ---
 import "@styles/tailwind.css";
 import { buttonVariants } from "@/components/ui/shadcn/button";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, UserRound } from "lucide-react";
 import { eventScheduleTitle, previewBase, rsvpUrl } from "./content";
 import "@components/ui/forms/controls.css";
 import "@components/review/theme.css";
@@ -16,6 +16,7 @@ const { title } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, "");
 const events = `${previewBase}events/`;
 const signup = `${previewBase}signup/`;
+const account = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/volunteer/account/`;
 const about = `${previewBase}about/`;
 const links = [
   {
@@ -64,6 +65,18 @@ const links = [
           >
             {label} {external && <ArrowUpRight aria-hidden="true" />}
           </a>)}
+          <a
+            href={account}
+            class="retro-profile-link"
+            data-volunteer-profile
+            aria-label="Volunteer account"
+            hidden
+          >
+            <span class="retro-profile-avatar" aria-hidden="true">
+              <span data-profile-initials hidden></span>
+              <UserRound data-profile-icon />
+            </span>
+          </a>
         </nav>
         <button
           type="button"
@@ -111,6 +124,18 @@ const links = [
                   <ArrowRight aria-hidden="true" />
                 )}
               </a>)}
+              <a
+                href={account}
+                class="retro-profile-link"
+                data-volunteer-profile
+                hidden
+              >
+                Volunteer account
+                <span class="retro-profile-avatar" aria-hidden="true">
+                  <span data-profile-initials hidden></span>
+                  <UserRound data-profile-icon />
+                </span>
+              </a>
             </nav>
           </div>
         </div>
@@ -121,6 +146,8 @@ const links = [
 </html>
 
 <script>
+  import "./volunteer-profile-link";
+
   const glint = document.querySelector<HTMLElement>(".retro-header-glint");
 
   if (glint) {
