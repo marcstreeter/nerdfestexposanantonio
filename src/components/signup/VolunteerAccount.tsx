@@ -18,7 +18,7 @@ import {
   volunteerCachePrefix,
   volunteerAccountsEnabled,
 } from "@/lib/volunteer-auth";
-import { rsvpStore } from "@/stores/rsvp";
+import { rsvpStore, type RSVP } from "@/stores/rsvp";
 import ContactForm from "./ContactForm";
 import {
   normalizeVolunteerRoleId,
@@ -173,7 +173,9 @@ export default function VolunteerAccount({
 }: Props) {
   const sessionRef = useRef<UserManager | null>(null);
   const [user, setUser] = useState<User | null>();
-  const [details, setDetails] = useState<VolunteerDetails>();
+  const [details, setDetails] = useState<
+    VolunteerDetails & { signupDraft: RSVP }
+  >();
   const activeUser = useRef<User | null>(null);
   const [deadline, setDeadline] = useState<number>();
   const cacheGeneration = useRef<string | null>(null);
@@ -189,7 +191,7 @@ export default function VolunteerAccount({
   const applyDetails = useCallback((next: VolunteerDetails) => {
     const { profile, signup } = next;
     const { rsvp, setRsvp } = rsvpStore.getState();
-    setRsvp({
+    const signupDraft = {
       ...rsvp,
       NameFirst: profile.first_name,
       NameLast: profile.last_name,
@@ -200,10 +202,11 @@ export default function VolunteerAccount({
       Network: signup?.network?.source ?? "",
       NetworkOther: signup?.network?.comment ?? "",
       Comment: signup?.contact.comment ?? "",
-    });
+    };
+    setRsvp(signupDraft);
     hasDraft.current = false;
     setChannels(profile.event_updates);
-    setDetails(next);
+    setDetails({ ...next, signupDraft });
   }, []);
 
   const clearAccount = useCallback(() => {
@@ -527,13 +530,15 @@ export default function VolunteerAccount({
                   volunteerOnly
                   additionalVolunteerRoles={additionalVolunteerRoles}
                   submitForAccount={submit}
-                  savedSignup={Boolean(details.signup)}
-                  contactPreferences={
-                    <VolunteerContactPreferences
-                      channels={channels}
-                      onChange={setChannels}
-                    />
+                  savedSignup={
+                    details.signup
+                      ? {
+                          rsvp: details.signupDraft,
+                          channels: details.profile.event_updates,
+                        }
+                      : undefined
                   }
+                  contactPreferences={{ channels, onChange: setChannels }}
                   accountError={error}
                 />
               ) : (
