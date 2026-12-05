@@ -47,15 +47,6 @@
 }
 
 .retro-header {
-  --header-background:
-    linear-gradient(var(--page), var(--page)) padding-box,
-    linear-gradient(
-        90deg,
-        var(--header-line-cyan),
-        var(--header-line-violet) 55%,
-        var(--header-line-pink)
-      )
-      border-box;
   position: sticky;
   inset-block-start: 0;
   z-index: 10;
@@ -64,7 +55,14 @@
 .retro-header,
 .retro-mobile-menu .site-menu-header {
   border-bottom: 2px solid transparent;
-  background: var(--header-background);
+  background: var(--page)
+    linear-gradient(
+      90deg,
+      var(--header-line-cyan),
+      var(--header-line-violet) 55%,
+      var(--header-line-pink)
+    )
+    bottom / 100% 2px no-repeat border-box;
 }
 .retro-header-glint {
   --header-cycle-duration: 1.15s;
