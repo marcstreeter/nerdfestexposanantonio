@@ -297,7 +297,7 @@ export default function VolunteerAdmin() {
 
     async function poll() {
       try {
-        await load(controller.signal);
+        if (!document.hidden) await load(controller.signal);
       } catch {
         if (!controller.signal.aborted) {
           setRefreshFailed(true);

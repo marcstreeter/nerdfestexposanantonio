@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import type { User } from "oidc-client-ts";
+import { ChevronDown, UserRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/shadcn/button";
 import {
   adminRequest,
@@ -6,6 +8,8 @@ import {
   adminUsersPath,
 } from "@/lib/volunteer-admin";
 import {
+  adminUsersCacheKey,
+  clearAdminUsersCache,
   createVolunteerSession,
   volunteerAccountsEnabled,
   volunteerSessionDeadline,
@@ -27,136 +31,324 @@ type Account = {
   enabled: boolean;
   email_verified: boolean;
   current_user: boolean;
+  pseudonym?: string;
+  notes?: string;
+};
+
+type UserPage = {
+  users: Account[];
+  next: string | null;
+  can_edit: boolean;
+  can_edit_notes: boolean;
+};
+type InternalDetails = { pseudonym: string; notes: string };
+type CachedUserPage = { session: string; until: number; page: UserPage };
+const cacheLifetimeMs = 60_000;
+
+async function sessionFingerprint(user: User) {
+  try {
+    const hash = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(user.access_token),
+    );
+    return Array.from(new Uint8Array(hash), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+  } catch {
+    return null;
+  }
+}
+
+function cachedUserPage(session: string): UserPage | undefined {
+  try {
+    const raw = sessionStorage.getItem(adminUsersCacheKey);
+    if (!raw) return;
+    const cached: CachedUserPage = JSON.parse(raw);
+    if (cached.session === session && Date.now() < cached.until)
+      return cached.page;
+  } catch {
+    // Fetch normally when the browser cache is unavailable.
+  }
+  clearAdminUsersCache();
+}
+
+function cacheUserPage(session: string, user: User, page: UserPage) {
+  const until = Math.min(
+    Date.now() + cacheLifetimeMs,
+    volunteerSessionDeadline(user),
+    (user.expires_at ?? 0) * 1000,
+  );
+  try {
+    sessionStorage.setItem(
+      adminUsersCacheKey,
+      JSON.stringify({ session, until, page }),
+    );
+  } catch {
+    // A successful directory response can still be displayed without caching.
+  }
+}
+
+const roleColors: Record<Role, string> = {
+  attendee: "text-(--muted)",
+  volunteer: "fill-[#55d6ce] text-[#146363]",
+  admin: "fill-[#4e245f] text-[#4e245f]",
 };
 
 function UserRow({
   account,
   canEdit,
-  save,
+  canEditNotes,
+  saveRole,
+  saveNotes,
 }: {
   account: Account;
   canEdit: boolean;
-  save: (username: string, role: Role) => Promise<void>;
+  canEditNotes: boolean;
+  saveRole: (username: string, role: Role) => Promise<void>;
+  saveNotes: (
+    username: string,
+    changes: Partial<InternalDetails>,
+  ) => Promise<void>;
 }) {
-  const [role, setRole] = useState(account.role);
-  const [saved, setSaved] = useState(account.role);
+  const [pendingRole, setPendingRole] = useState<Role | null>(null);
+  const [roleMessage, setRoleMessage] = useState("");
+  const [edits, setEdits] = useState<Partial<InternalDetails>>({});
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
+  const [notesMessage, setNotesMessage] = useState("");
+  const name =
+    account.pseudonym || account.name || account.email || account.username;
+  const saved = {
+    pseudonym: account.pseudonym ?? "",
+    notes: account.notes ?? "",
+  };
+  const draft = { ...saved, ...edits };
+  const fields = ["pseudonym", "notes"] as const;
+  const changed = fields.filter((key) => draft[key] !== saved[key]);
   const eligible = account.enabled && account.email_verified;
 
+  function edit(key: keyof InternalDetails, value: string) {
+    setEdits((previous) => {
+      const next = { ...previous, [key]: value };
+      if (value === saved[key]) delete next[key];
+      return next;
+    });
+    setNotesMessage("");
+  }
+
+  async function changeRole(role: Role) {
+    setPendingRole(role);
+    setRoleMessage("");
+    try {
+      await saveRole(account.username, role);
+      setRoleMessage("Role saved.");
+    } catch (error) {
+      setRoleMessage(
+        error instanceof Error ? error.message : "The role could not be saved.",
+      );
+    } finally {
+      setPendingRole(null);
+    }
+  }
+
   return (
-    <li className="admin-user-row grid gap-3 rounded-lg border border-current/30 p-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="min-w-0">
-        <strong className="block wrap-anywhere">
-          {account.name || account.email || account.username}
-        </strong>
-        {account.email && account.email !== account.name && account.name && (
-          <span className="block wrap-anywhere">{account.email}</span>
-        )}
-        <span className="block text-sm wrap-anywhere">{account.username}</span>
-        <p className="mt-2 text-sm">
-          {account.volunteered
-            ? "Volunteer signup submitted"
-            : "No volunteer signup"}
-          {!account.enabled && " · Disabled account"}
-          {account.enabled && !account.email_verified && " · Email unverified"}
-        </p>
-      </div>
-      {canEdit && !account.current_user ? (
-        <form
-          className="space-y-2"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            if (saving || role === saved) return;
-            setSaving(true);
-            setMessage("");
-            try {
-              await save(account.username, role);
-              setSaved(role);
-              setMessage("Role saved.");
-            } catch (error) {
-              setMessage(
-                error instanceof Error
-                  ? error.message
-                  : "The role could not be saved.",
-              );
-            } finally {
-              setSaving(false);
-            }
-          }}
-        >
-          <label className="flex items-center gap-2 font-semibold">
-            <span>Role</span>
-            <select
-              className="rounded-md border border-current/40 bg-transparent py-2 pr-8 pl-3"
-              value={role}
-              disabled={saving}
-              onChange={(event) => {
-                setRole(event.target.value as Role);
-                setMessage("");
+    <li>
+      <details className="admin-user-row group rounded-lg border border-current/25">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:px-5 [&::-webkit-details-marker]:hidden">
+          <span className="font-bold wrap-anywhere">{name}</span>
+          <span className="flex shrink-0 items-center gap-3">
+            <span
+              className="group-open:hidden"
+              role="img"
+              aria-label={roles[account.role]}
+              title={roles[account.role]}
+            >
+              <UserRound
+                className={`size-5 ${roleColors[account.role]}`}
+                aria-hidden="true"
+              />
+            </span>
+            <ChevronDown
+              className="size-5 text-(--accent) group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </span>
+        </summary>
+        <div className="grid gap-4 border-t border-current/20 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:px-5">
+          <div className="min-w-0 space-y-1 text-sm wrap-anywhere">
+            {account.name && account.name !== name && (
+              <p>
+                <strong>Provided name</strong> {account.name}
+              </p>
+            )}
+            {account.email && (
+              <p>
+                <strong>Email</strong> {account.email}
+              </p>
+            )}
+            <p>
+              <strong>Username</strong> {account.username}
+            </p>
+            <p>
+              {account.volunteered
+                ? "Volunteer signup submitted"
+                : "No volunteer signup"}
+            </p>
+            {!account.enabled && <p>Disabled account</p>}
+            {account.enabled && !account.email_verified && (
+              <p>Email unverified</p>
+            )}
+            {canEdit && !account.current_user ? (
+              <label className="mt-2 flex flex-wrap items-center gap-2 font-semibold">
+                Role
+                <select
+                  className="rounded-md border border-current/40 bg-transparent py-1.5 pr-8 pl-2"
+                  value={pendingRole ?? account.role}
+                  disabled={pendingRole !== null}
+                  onChange={(event) =>
+                    void changeRole(event.target.value as Role)
+                  }
+                >
+                  {Object.entries(roles).map(([value, label]) => (
+                    <option
+                      key={value}
+                      value={value}
+                      disabled={!eligible && value !== "attendee"}
+                    >
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <p>
+                <strong>Role</strong> {roles[account.role]}
+                {account.current_user && " (you)"}
+              </p>
+            )}
+            {(pendingRole || roleMessage) && (
+              <p role="status">{pendingRole ? "Saving role…" : roleMessage}</p>
+            )}
+          </div>
+          {canEditNotes ? (
+            <form
+              onSubmit={async (event) => {
+                event.preventDefault();
+                if (!changed.length || saving) return;
+                setSaving(true);
+                setNotesMessage("");
+                try {
+                  await saveNotes(
+                    account.username,
+                    Object.fromEntries(changed.map((key) => [key, draft[key]])),
+                  );
+                  setEdits({});
+                  setNotesMessage("Saved.");
+                } catch (error) {
+                  setNotesMessage(
+                    error instanceof Error
+                      ? error.message
+                      : "The notes could not be saved.",
+                  );
+                } finally {
+                  setSaving(false);
+                }
               }}
             >
-              {Object.entries(roles).map(([value, label]) => (
-                <option
-                  key={value}
-                  value={value}
-                  disabled={!eligible && value !== "attendee"}
-                >
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button type="submit" disabled={saving || role === saved}>
-            {saving ? "Saving…" : "Save role"}
-          </Button>
-          <p role="status" className="text-sm">
-            {message}
-          </p>
-        </form>
-      ) : (
-        <p className="font-semibold">
-          {roles[account.role]}
-          {account.current_user && " (you)"}
-        </p>
-      )}
+              <fieldset className="grid gap-2" disabled={saving}>
+                <label className="grid gap-1 text-sm font-semibold">
+                  Internal pseudonym
+                  <input
+                    className="min-w-0 rounded-md border border-current/35 bg-transparent px-2 py-1.5 font-normal"
+                    value={draft.pseudonym}
+                    maxLength={100}
+                    onChange={(event) => edit("pseudonym", event.target.value)}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-semibold">
+                  Internal notes
+                  <textarea
+                    className="min-w-0 rounded-md border border-current/35 bg-transparent px-2 py-1.5 font-normal"
+                    rows={2}
+                    maxLength={4000}
+                    value={draft.notes}
+                    onChange={(event) => edit("notes", event.target.value)}
+                  />
+                </label>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={!changed.length || saving}
+                  >
+                    {saving ? "Saving…" : "Save"}
+                  </Button>
+                  {notesMessage && (
+                    <span role="status" className="text-sm">
+                      {notesMessage}
+                    </span>
+                  )}
+                </div>
+              </fieldset>
+            </form>
+          ) : (
+            <div className="space-y-1 text-sm wrap-anywhere">
+              {saved.pseudonym && (
+                <p>
+                  <strong>Internal pseudonym</strong> {saved.pseudonym}
+                </p>
+              )}
+              {saved.notes && (
+                <p className="whitespace-pre-wrap">
+                  <strong>Internal notes</strong> {saved.notes}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </details>
     </li>
   );
 }
 
 export default function AdminUsers() {
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [next, setNext] = useState<string | null>(null);
+  const [canEditNotes, setCanEditNotes] = useState(false);
   const [canEdit, setCanEdit] = useState(false);
   const [access, setAccess] = useState<
     "loading" | "signin" | "forbidden" | "ready" | "error"
   >("loading");
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const writes = useRef({ revision: 0, pending: 0 });
   const [expiresAt, setExpiresAt] = useState(0);
   const [message, setMessage] = useState("");
 
   function clearAccounts(state: "signin" | "forbidden") {
+    clearAdminUsersCache();
     setAccounts([]);
-    setNext(null);
     setAccess(state);
   }
 
-  async function request(
-    action: "users" | "user-role",
-    fields: Record<string, unknown>,
-    signal?: AbortSignal,
-  ) {
+  async function currentUser(signal?: AbortSignal) {
     const user = await adminSession().catch(() => null);
     signal?.throwIfAborted();
     if (!user) {
       clearAccounts("signin");
       throw new Error("Sign in to continue.");
     }
-    const deadline = volunteerSessionDeadline(user);
-    setExpiresAt(deadline);
+    setExpiresAt(volunteerSessionDeadline(user));
+    return user;
+  }
+
+  async function request(
+    user: User,
+    action: "users" | "user-role" | "user-notes",
+    fields: Record<string, unknown>,
+    signal?: AbortSignal,
+  ) {
     const response = await adminRequest(user, action, fields, signal);
+    signal?.throwIfAborted();
     if (
-      Date.now() >= deadline ||
+      Date.now() >= volunteerSessionDeadline(user) ||
       response.status === 401 ||
       response.status === 403
     ) {
@@ -166,32 +358,64 @@ export default function AdminUsers() {
     return response;
   }
 
-  async function load(before: string | null, signal?: AbortSignal) {
-    const response = await request("users", { before }, signal);
-    if (!response.ok) throw new Error("Users could not be loaded.");
-    const page: { users: Account[]; next: string | null; can_edit: boolean } =
-      await response.json();
-    signal?.throwIfAborted();
-    setAccounts((previous) =>
-      before ? [...previous, ...page.users] : page.users,
-    );
-    setNext(page.next);
-    setCanEdit(page.can_edit);
+  async function load(signal: AbortSignal, useCache: boolean) {
+    const revision = writes.current.revision;
+    const user = await currentUser(signal);
+    const session = await sessionFingerprint(user);
+    signal.throwIfAborted();
+
+    const cached = session && useCache ? cachedUserPage(session) : undefined;
+    let page = cached;
+    if (!page) {
+      const users: Account[] = [];
+      let before: string | null = null;
+      let fresh: UserPage;
+      do {
+        const response = await request(user, "users", { before }, signal);
+        if (!response.ok) throw new Error("Users could not be loaded.");
+        fresh = await response.json();
+        signal.throwIfAborted();
+        users.push(...fresh.users);
+        before = fresh.next;
+      } while (before);
+      page = { ...fresh, users };
+    }
+
+    if (writes.current.revision === revision && writes.current.pending === 0) {
+      setAccounts(page.users);
+      setCanEdit(page.can_edit);
+      setCanEditNotes(page.can_edit_notes);
+      if (session && !cached) cacheUserPage(session, user, page);
+    }
+    setRefreshFailed(false);
     setAccess("ready");
   }
 
   useEffect(() => {
     const controller = new AbortController();
-    void load(null, controller.signal).catch(() => {
-      if (!controller.signal.aborted)
-        setAccess((state) => (state === "loading" ? "error" : state));
-    });
+    let timer: number | undefined;
+
+    async function poll(useCache = false) {
+      try {
+        if (!document.hidden) await load(controller.signal, useCache);
+      } catch {
+        if (!controller.signal.aborted) {
+          setRefreshFailed(true);
+          setAccess((state) => (state === "loading" ? "error" : state));
+        }
+      } finally {
+        if (!controller.signal.aborted) timer = window.setTimeout(poll, 15_000);
+      }
+    }
+
+    void poll(true);
     const restore = (event: PageTransitionEvent) => {
       if (event.persisted) location.reload();
     };
     window.addEventListener("pageshow", restore);
     return () => {
       controller.abort();
+      window.clearTimeout(timer);
       window.removeEventListener("pageshow", restore);
     };
   }, []);
@@ -205,23 +429,31 @@ export default function AdminUsers() {
     return () => window.clearTimeout(timer);
   }, [expiresAt]);
 
-  async function save(username: string, role: Role) {
-    const response = await request("user-role", { username, role });
-    if (response.status === 409)
-      throw new Error("This account is no longer eligible for that role.");
-    if (!response.ok)
-      throw new Error("The role could not be saved. Try again.");
-  }
-
-  async function loadMore() {
-    setLoadingMore(true);
-    setMessage("");
+  async function updateAccount(
+    username: string,
+    action: "user-role" | "user-notes",
+    fields: Record<string, unknown>,
+  ) {
+    writes.current.revision += 1;
+    writes.current.pending += 1;
     try {
-      await load(next);
-    } catch {
-      setMessage("More users could not be loaded. Try again.");
+      const user = await currentUser();
+      const response = await request(user, action, { username, ...fields });
+      if (response.status === 409)
+        throw new Error("This account is no longer eligible for that role.");
+      if (!response.ok)
+        throw new Error("The change could not be saved. Try again.");
+      const result = await response.json();
+      const patch =
+        action === "user-role" ? { role: result.role } : result.changes;
+      clearAdminUsersCache();
+      setAccounts((previous) =>
+        previous.map((account) =>
+          account.username === username ? { ...account, ...patch } : account,
+        ),
+      );
     } finally {
-      setLoadingMore(false);
+      writes.current.pending -= 1;
     }
   }
 
@@ -250,27 +482,33 @@ export default function AdminUsers() {
       )}
       {access === "error" && (
         <>
-          <p>Users could not be loaded.</p>
+          <p>Users could not be loaded. Retrying automatically.</p>
           <Button onClick={() => location.reload()}>Try again</Button>
         </>
       )}
       {access === "ready" && (
         <>
-          {!accounts.length && !next && <p>No users found.</p>}
-          <ul className="space-y-3">
+          {!accounts.length && <p>No users found.</p>}
+          <ul className="space-y-2">
             {accounts.map((account) => (
               <UserRow
                 key={account.username}
                 account={account}
                 canEdit={canEdit}
-                save={save}
+                canEditNotes={canEditNotes}
+                saveRole={(username, role) =>
+                  updateAccount(username, "user-role", { role })
+                }
+                saveNotes={(username, changes) =>
+                  updateAccount(username, "user-notes", { changes })
+                }
               />
             ))}
           </ul>
-          {next && (
-            <Button onClick={loadMore} disabled={loadingMore}>
-              {loadingMore ? "Loading…" : "Load more users"}
-            </Button>
+          {refreshFailed && (
+            <p role="status">
+              Couldn’t refresh the list. Retrying automatically.
+            </p>
           )}
         </>
       )}

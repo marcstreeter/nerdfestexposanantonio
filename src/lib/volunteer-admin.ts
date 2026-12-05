@@ -25,7 +25,7 @@ export async function adminSession() {
 
 export async function adminRequest(
   user: User,
-  action: "access" | "list" | "save" | "users" | "user-role",
+  action: "access" | "list" | "save" | "users" | "user-role" | "user-notes",
   fields: Record<string, unknown> = {},
   signal?: AbortSignal,
 ) {
