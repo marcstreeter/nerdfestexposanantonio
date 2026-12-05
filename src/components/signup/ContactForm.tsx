@@ -26,6 +26,7 @@ import TextAreaInput from "@components/ui/forms/TextAreaInput.tsx";
 
 interface Props {
   volunteerOnly?: boolean;
+  locked?: boolean;
   additionalVolunteerRoles?: VolunteerRole[];
   submitForAccount?: (body: string) => Promise<Response>;
 }
@@ -87,6 +88,7 @@ function readVolunteerDetails(form: HTMLFormElement) {
 
 export default function ContactForm({
   volunteerOnly = false,
+  locked = false,
   additionalVolunteerRoles = [],
   submitForAccount,
 }: Props) {
@@ -195,6 +197,7 @@ export default function ContactForm({
   }, [showFormAgain]);
 
   useEffect(() => {
+    if (locked) return;
     const url = new URL(location.href);
     const requestedRole = url.searchParams.get("volunteer");
     if (!requestedRole) return;
@@ -214,11 +217,11 @@ export default function ContactForm({
     if (url.hash === "#signup-volunteering") {
       document.getElementById("signup-volunteering")?.scrollIntoView();
     }
-  }, [additionalVolunteerRoles]);
+  }, [additionalVolunteerRoles, locked]);
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (busy) return;
+    if (locked || busy) return;
     if (volunteerOnly) {
       const { namesReady, contactReady } = readVolunteerDetails(
         event.currentTarget,
@@ -434,7 +437,7 @@ export default function ContactForm({
           </>
         )}
       </div>
-      <fieldset className="signup-fields" disabled={busy}>
+      <fieldset className="signup-fields" disabled={locked || busy}>
         <Card
           role="region"
           className="signup-card"
