@@ -1,6 +1,6 @@
 ---
 import PreviewLayout from "@components/review-b/PreviewLayout.astro";
-import { activities, previewBase } from "@components/review-b/content";
+import { activities } from "@components/review-b/content";
 import VolunteerAccount from "@components/signup/VolunteerAccount.tsx";
 import { volunteerRoles } from "@components/signup/volunteer-roles";
 import "@components/signup/signup.css";
@@ -10,19 +10,13 @@ const additionalVolunteerRoles = activities
   .filter(({ id }) => !volunteerRoles.some((role) => role.id === id));
 ---
 
-<PreviewLayout title="Volunteer account">
+<PreviewLayout title="Account">
   <section class="world circuitry account-background">
     <div class="wrap retro-interior">
       <header class="retro-page-heading world expo-hero signup-world">
-        <h1>Volunteer <em>account</em></h1>
-        <a href={`${previewBase}signup/`}>Go to volunteer sign up</a>
+        <h1>Account</h1>
       </header>
-      <VolunteerAccount
-        client:load
-        accountPage
-        signOutInMenu
-        {additionalVolunteerRoles}
-      />
+      <VolunteerAccount client:load signOutInMenu {additionalVolunteerRoles} />
     </div>
   </section>
 </PreviewLayout>

@@ -540,3 +540,30 @@ fieldset.signup-extra {
     min-width: 12rem;
   }
 }
+
+.signup-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.signup-update-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.signup-update-choice input {
+  accent-color: var(--accent);
+}
+
+.signup-fields[data-read-only] :is(.signup-field, .signup-option) {
+  cursor: pointer;
+}
+
+.signup-fields[data-read-only] :is(input, textarea, select, [role="checkbox"]) {
+  pointer-events: none;
+  opacity: 1;
+}

@@ -6,7 +6,7 @@ const accountPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/volunteer/ac
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Volunteer account</title>
+    <title>Account</title>
   </head>
   <body>
     <main>
@@ -17,6 +17,7 @@ const accountPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/volunteer/ac
     </main>
     <script>
       import {
+        startVolunteerSession,
         createVolunteerSession,
         volunteerAccountsEnabled,
         volunteerReturnUrl,
@@ -30,6 +31,7 @@ const accountPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/volunteer/ac
               throw new Error("Sign-in is unavailable");
             const user =
               await createVolunteerSession().signinRedirectCallback();
+            startVolunteerSession();
             window.location.replace(volunteerReturnUrl(user.state));
           } else {
             const returnTo = window.sessionStorage.getItem(

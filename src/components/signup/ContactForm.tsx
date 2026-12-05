@@ -28,6 +28,9 @@ interface Props {
   volunteerOnly?: boolean;
   additionalVolunteerRoles?: VolunteerRole[];
   submitForAccount?: (body: string) => Promise<Response>;
+  savedSignup?: boolean;
+  contactPreferences?: React.ReactNode;
+  accountError?: string;
 }
 
 const contactPrompt = "Enter at least one email address or phone number.";
@@ -89,10 +92,14 @@ export default function ContactForm({
   volunteerOnly = false,
   additionalVolunteerRoles = [],
   submitForAccount,
+  savedSignup = false,
+  contactPreferences,
+  accountError,
 }: Props) {
   const [status, setStatus] = useState<
     "idle" | "sending" | "sent" | "volunteer-sent" | "error"
   >("idle");
+  const [editingSignup, setEditingSignup] = useState(false);
   const [showFormAgain, setShowFormAgain] = useState(false);
   const [progressInBackground, setProgressInBackground] = useState(false);
   const volunteerAttempt = useRef<{ body: string; id: string } | undefined>(
@@ -115,9 +122,13 @@ export default function ContactForm({
   } | null>(null);
   const warningCloseButton = useRef<HTMLButtonElement>(null);
   const volunteerLocked = !details.namesReady || !details.contactReady;
-  const needsAcknowledgment = volunteerOnly && familyNotice !== "acknowledged";
+  const readOnly = savedSignup && !editingSignup;
+  const accountSignup = Boolean(submitForAccount);
+  const needsAcknowledgment =
+    volunteerOnly && !savedSignup && familyNotice !== "acknowledged";
   const familyNoticeOpen =
-    familyNotice === "open" || (needsAcknowledgment && details.namesReady);
+    !savedSignup &&
+    (familyNotice === "open" || (needsAcknowledgment && details.namesReady));
   const familySignupHint = useId();
   const acknowledgeButtonId = useId();
   const contactWarning = useId();
@@ -146,16 +157,15 @@ export default function ContactForm({
   }, [volunteerOnly, submitForAccount]);
 
   const busy = status === "sending";
-  const volunteerSubmitLabel =
-    !submitForAccount && hasVolunteerSignup
+  const volunteerSubmitLabel = savedSignup
+    ? "Update Sign Up Details"
+    : !accountSignup && hasVolunteerSignup
       ? "Sign up to volunteer again"
       : "Sign up to volunteer";
   const receiptOnly =
-    status === "volunteer-sent" ||
-    (!submitForAccount &&
-      volunteerOnly &&
-      hasVolunteerSignup &&
-      !showFormAgain);
+    !accountSignup &&
+    (status === "volunteer-sent" ||
+      (volunteerOnly && hasVolunteerSignup && !showFormAgain));
 
   useEffect(() => {
     if (form.current) setDetails(readVolunteerDetails(form.current));
@@ -184,11 +194,11 @@ export default function ContactForm({
   };
 
   useEffect(() => {
-    if (progressInBackground) return;
+    if (progressInBackground && !accountSignup) return;
     if (status === "sent" || status === "volunteer-sent")
       receipt.current?.focus();
     if (status === "error") errorNotice.current?.focus();
-  }, [progressInBackground, status]);
+  }, [accountSignup, progressInBackground, status]);
 
   useEffect(() => {
     if (showFormAgain) receipt.current?.focus();
@@ -203,7 +213,7 @@ export default function ContactForm({
     const knownRole = [...volunteerRoles, ...additionalVolunteerRoles].some(
       ({ id }) => id === role,
     );
-    if (!knownRole) return;
+    if (!knownRole || savedSignup) return;
 
     const { rsvp, setRsvp } = rsvpStore.getState();
     if (!rsvp.Interests.includes(role)) {
@@ -214,11 +224,11 @@ export default function ContactForm({
     if (url.hash === "#signup-volunteering") {
       document.getElementById("signup-volunteering")?.scrollIntoView();
     }
-  }, [additionalVolunteerRoles]);
+  }, [additionalVolunteerRoles, savedSignup]);
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || readOnly) return;
     if (volunteerOnly) {
       const { namesReady, contactReady } = readVolunteerDetails(
         event.currentTarget,
@@ -321,7 +331,9 @@ export default function ContactForm({
       pendingReservationId.current = undefined;
       volunteerAttempt.current = undefined;
       if (isVolunteerSubmission && !submitForAccount) markVolunteerSignup();
-      if (volunteerOnly) {
+      if (accountSignup) {
+        setEditingSignup(false);
+      } else if (volunteerOnly) {
         setFamilyNotice("unseen");
         const draft = rsvpStore.getState().rsvp;
         setRsvp({
@@ -344,6 +356,16 @@ export default function ContactForm({
     } catch {
       setStatus("error");
     }
+  };
+
+  const startEditing = (target?: HTMLElement | null) => {
+    setEditingSignup(true);
+    setStatus("idle");
+    requestAnimationFrame(() => {
+      (
+        target ?? form.current?.querySelector<HTMLElement>("#NameFirst")
+      )?.focus();
+    });
   };
 
   const clearStatus = () => {
@@ -404,37 +426,91 @@ export default function ContactForm({
         }
       }}
     >
-      <div
-        className={
-          status === "sent" ? "signup-receipt" : "signup-receipt signup-repeat"
-        }
-        role="status"
-        tabIndex={-1}
-        ref={receipt}
+      {accountSignup && status === "volunteer-sent" ? (
+        <div
+          className="signup-receipt signup-receipt-dismissible"
+          tabIndex={-1}
+          ref={receipt}
+        >
+          <button
+            className="signup-dismiss"
+            type="button"
+            aria-label="Dismiss signup receipt"
+            onClick={() => {
+              setStatus("idle");
+              form.current
+                ?.querySelector<HTMLElement>("[data-edit-signup]")
+                ?.focus();
+            }}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+          <strong role="status">Signup saved</strong>
+        </div>
+      ) : (
+        <div
+          className={
+            status === "sent"
+              ? "signup-receipt"
+              : "signup-receipt signup-repeat"
+          }
+          role="status"
+          tabIndex={-1}
+          ref={receipt}
+        >
+          {(status === "sent" || (!accountSignup && hasVolunteerSignup)) && (
+            <>
+              {status === "sent" ? (
+                <Check aria-hidden="true" />
+              ) : (
+                <Info aria-hidden="true" />
+              )}
+              <div>
+                <strong>
+                  {status === "sent"
+                    ? "Signup received!"
+                    : "Volunteer signup already received"}
+                </strong>
+                <p>
+                  {status === "sent"
+                    ? "Thanks for signing up for Nerd Fest + Expo."
+                    : "A volunteer signup was already sent from this browser. You can still send another."}
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      {readOnly && (
+        <div className="signup-account-actions">
+          <Button
+            type="button"
+            variant="outline"
+            data-edit-signup
+            onClick={() => startEditing()}
+          >
+            Edit sign up details
+          </Button>
+        </div>
+      )}
+      <fieldset
+        className="signup-fields"
+        disabled={busy || readOnly}
+        data-read-only={readOnly || undefined}
+        onClick={(event) => {
+          if (!readOnly || !(event.target instanceof Element)) return;
+          const field = event.target.closest(
+            ".signup-option, .signup-update-choice, .signup-field",
+          );
+          if (!field) return;
+          event.preventDefault();
+          startEditing(
+            field.querySelector<HTMLElement>(
+              'input:not([type="hidden"]), select, textarea, [role="checkbox"]',
+            ),
+          );
+        }}
       >
-        {(status === "sent" || hasVolunteerSignup) && (
-          <>
-            {status === "sent" ? (
-              <Check aria-hidden="true" />
-            ) : (
-              <Info aria-hidden="true" />
-            )}
-            <div>
-              <strong>
-                {status === "sent"
-                  ? "Signup received!"
-                  : "Volunteer signup already received"}
-              </strong>
-              <p>
-                {status === "sent"
-                  ? "Thanks for signing up for Nerd Fest + Expo."
-                  : "A volunteer signup was already sent from this browser. You can still send another."}
-              </p>
-            </div>
-          </>
-        )}
-      </div>
-      <fieldset className="signup-fields" disabled={busy}>
         <Card
           role="region"
           className="signup-card"
@@ -512,6 +588,7 @@ export default function ContactForm({
                 {contactPrompt}
               </p>
             )}
+            {contactPreferences}
             {!volunteerOnly && (
               <SelectInput
                 stateKey="Total"
@@ -662,6 +739,7 @@ export default function ContactForm({
             type="submit"
             disabled={
               busy ||
+              readOnly ||
               (volunteerOnly && (volunteerLocked || needsAcknowledgment))
             }
           >
@@ -689,7 +767,8 @@ export default function ContactForm({
       >
         {busy && progressInBackground && "Your signup is still sending."}
         {status === "error" &&
-          "We couldn’t send your signup. Your answers are still here. Please try again."}
+          (accountError ||
+            "We couldn’t save your signup. Your answers are still here. Please try again.")}
       </p>
       {busy && !progressInBackground && (
         <SignupProgress onBackground={() => setProgressInBackground(true)} />
