@@ -140,15 +140,16 @@
   letter-spacing: -0.04em;
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
 }
 .retro-brand b {
   color: var(--accent);
 }
 .retro-nav nav {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
-  gap: 0.25rem 1.25rem;
+  gap: 1.25rem;
 }
 .retro-menu-toggle {
   display: grid;
@@ -866,7 +867,7 @@
     min-height: 29rem;
   }
 }
-@media (max-width: 43rem) {
+@media (max-width: 64rem) {
   .retro-nav {
     gap: 0.5rem;
   }
@@ -876,6 +877,8 @@
   .retro-menu-trigger {
     display: grid;
   }
+}
+@media (max-width: 43rem) {
   .retro-hero {
     --hero-art-width: min(120cqw, 40rem);
   }

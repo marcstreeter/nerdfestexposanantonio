@@ -205,7 +205,7 @@ const links = [
       trigger.setAttribute("aria-expanded", "false"),
     );
 
-    const narrow = matchMedia("(max-width: 43rem)");
+    const narrow = matchMedia("(max-width: 64rem)");
     narrow.addEventListener("change", () => {
       if (!narrow.matches) menu.close();
     });
