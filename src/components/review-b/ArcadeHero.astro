@@ -122,6 +122,20 @@ const imageOptions = {
           filter="url(#hero-delorean-spill)"
         ></use>
       </g>
+      <linearGradient id="hero-marquee-blue" x1="0" x2="0" y1="0" y2="1">
+        <stop stop-color="#10239c" />
+        <stop offset=".48" stop-color="#06116d" />
+        <stop offset="1" stop-color="#040b52" />
+      </linearGradient>
+      <filter
+        id="hero-marquee-blend"
+        x="-10%"
+        y="-30%"
+        width="120%"
+        height="160%"
+      >
+        <feGaussianBlur stdDeviation="3" />
+      </filter>
       <clipPath id="hero-cabinet-glass">
         <path
           d="M174 289 386 294Q400 295 403 314L419 450Q422 470 407 472H252Q236 456 221 473H192Q172 473 170 457L160 313Q158 290 174 289Z"
@@ -189,6 +203,23 @@ const imageOptions = {
       fetchpriority="high"
     />
     <svg {viewBox} focusable="false">
+      <path
+        d="M220 200l181 10v42l-181-11Z"
+        fill="url(#hero-marquee-blue)"
+        filter="url(#hero-marquee-blend)"
+      ></path>
+      <text
+        x="311"
+        y="220"
+        transform="skewY(3.3)"
+        text-anchor="middle"
+        fill="#d8d9ff"
+        font-family="Arial Black, Arial, sans-serif"
+        font-size="41"
+        font-style="italic"
+        font-weight="900"
+        >EXPO</text
+      >
       <g clip-path="url(#hero-cabinet-glass)">
         <rect
           x="158"
