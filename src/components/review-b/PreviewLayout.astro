@@ -2,6 +2,7 @@
 import "@styles/tailwind.css";
 import { getImage } from "astro:assets";
 import publicIcon from "@images/icon.png";
+import publicIconSvg from "@images/icon.svg";
 import adminFavicon from "@images/icon-inverted.svg";
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -70,6 +71,12 @@ const links = [
           type="image/png"
           sizes="32x32"
           href={publicFavicon?.src}
+        />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          sizes="any"
+          href={publicIconSvg.src}
         />
         <link
           rel="apple-touch-icon"
