@@ -1,5 +1,6 @@
 ---
 import "@styles/tailwind.css";
+import adminFavicon from "@images/icon-inverted.svg";
 import { buttonVariants } from "@/components/ui/shadcn/button";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import HeroBackdrop from "@components/review/HeroBackdrop.astro";
@@ -52,7 +53,11 @@ const links = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="icon" href={`${homeUrl}favicon.ico`} />
+    {adminArea ? (
+      <link rel="icon" type="image/svg+xml" href={adminFavicon.src} />
+    ) : (
+      <link rel="icon" href={`${homeUrl}favicon.ico`} />
+    )}
     <meta name="theme-color" content={adminArea ? "#ffd66b" : "#0b0920"} />
     <title>{title} | Nerd Fest + Expo</title>
   </head>
