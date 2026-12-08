@@ -1,49 +1,34 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>Volunteer Privacy Notice | NerdFest Expo</title>
-  </head>
-  <body>
-    <main>
-      <h1>NerdFest Expo Volunteer Privacy Notice</h1>
+---
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+---
+
+<PreviewLayout title="Volunteer Privacy Notice" noindex>
+  <article class="wrap retro-interior">
+    <header class="retro-page-heading">
+      <h1>Volunteer Privacy Notice</h1>
       <p>
         When you sign in with Google or Amazon, we use the name and email
         address shared with us to manage your volunteer account. We use or may
         use your email address to:
       </p>
-      <ul>
-        <li>Notify you about the status of your volunteer application.</li>
-        <li>Announce upcoming NerdFest Expo events and volunteer meetings.</li>
-        <li>Confirm changes to your volunteer signup or account.</li>
-      </ul>
-    </main>
-  </body>
-</html>
+    </header>
+    <ul>
+      <li>Notify you about the status of your volunteer application.</li>
+      <li>Announce upcoming NerdFest Expo events and volunteer meetings.</li>
+      <li>Confirm changes to your volunteer signup or account.</li>
+    </ul>
+  </article>
+</PreviewLayout>
 
 <style>
-  body {
-    margin: 0;
-    background: #fafafa;
-    color: #202020;
-    font:
-      1rem / 1.65 system-ui,
-      sans-serif;
-  }
-
-  main {
-    max-width: 42rem;
-    margin-inline: auto;
-    padding: clamp(1.5rem, 6vw, 4rem) 1.25rem;
-  }
-
-  h1 {
-    line-height: 1.2;
-  }
-
   ul {
+    max-width: 44rem;
+    list-style: disc;
     padding-inline-start: 1.5rem;
+    color: var(--muted);
+  }
+
+  li + li {
+    margin-block-start: 0.5rem;
   }
 </style>
