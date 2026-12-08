@@ -17,6 +17,10 @@ Allow: /
 Crawl-delay: 2
 
 User-agent: *
+Allow: /account/deletion$
+Allow: /account/deletion/
+Allow: /privacy$
+Allow: /privacy/
 Disallow: /
 `.trim();
 
