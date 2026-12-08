@@ -1,6 +1,6 @@
 import type { User } from "oidc-client-ts";
 import { ChevronDown, UserRound } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/shadcn/button";
 import {
   adminRequest,
@@ -117,6 +117,13 @@ function UserRow({
   const [pendingRole, setPendingRole] = useState<Role | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+  const deleteTitle = useId();
+  const confirmationTarget = account.email || account.username;
+  const confirmationField = account.email ? "account email" : "username";
+  const matchesConfirmation =
+    confirmation.trim().toLowerCase() === confirmationTarget.toLowerCase();
   const [roleMessage, setRoleMessage] = useState("");
   const [edits, setEdits] = useState<Partial<InternalDetails>>({});
   const [saving, setSaving] = useState(false);
@@ -131,6 +138,23 @@ function UserRow({
   const fields = ["pseudonym", "notes"] as const;
   const changed = fields.filter((key) => draft[key] !== saved[key]);
   const eligible = account.enabled && account.email_verified;
+
+  const deleteButton = deleteAccount && (
+    <Button
+      type="button"
+      size="sm"
+      variant="destructive"
+      className="ml-auto"
+      disabled={deleting || saving || pendingRole !== null}
+      onClick={() => {
+        setConfirmation("");
+        setDeleteError("");
+        deleteDialog.current?.showModal();
+      }}
+    >
+      Delete account
+    </Button>
+  );
 
   function edit(key: keyof InternalDetails, value: string) {
     setEdits((previous) => {
@@ -293,6 +317,7 @@ function UserRow({
                       {notesMessage}
                     </span>
                   )}
+                  {deleteButton}
                 </div>
               </fieldset>
             </form>
@@ -308,43 +333,82 @@ function UserRow({
                   <strong>Internal notes</strong> {saved.notes}
                 </p>
               )}
-            </div>
-          )}
-          {deleteAccount && (
-            <div>
-              <Button
-                type="button"
-                variant="destructive"
-                disabled={deleting || saving || pendingRole !== null}
-                onClick={async () => {
-                  if (
-                    !window.confirm(
-                      `Have you verified the deletion request for ${account.username}? Confirm to permanently delete the account and its linked volunteer submissions, profile data, and admin notes.`,
-                    )
-                  )
-                    return;
-                  setDeleting(true);
-                  setDeleteError("");
-                  try {
-                    await deleteAccount();
-                  } catch (error) {
-                    setDeleteError(
-                      error instanceof Error
-                        ? error.message
-                        : "Deletion failed. Try again.",
-                    );
-                  } finally {
-                    setDeleting(false);
-                  }
-                }}
-              >
-                {deleting ? "Deleting account…" : "Delete account"}
-              </Button>
-              {deleteError && <p role="alert">{deleteError}</p>}
+              {deleteButton && <div className="flex">{deleteButton}</div>}
             </div>
           )}
         </div>
       </details>
+      {deleteAccount && (
+        <dialog
+          ref={deleteDialog}
+          aria-labelledby={deleteTitle}
+          className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-current/25 bg-[#fff0c4] p-5 text-[#25132d] shadow-xl backdrop:bg-black/60"
+          onCancel={(event) => {
+            if (deleting) event.preventDefault();
+          }}
+        >
+          <form
+            className="grid gap-3"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (!matchesConfirmation || deleting) return;
+              setDeleting(true);
+              setDeleteError("");
+              try {
+                await deleteAccount();
+              } catch (error) {
+                setDeleteError(
+                  error instanceof Error
+                    ? error.message
+                    : "Deletion failed. Try again.",
+                );
+              } finally {
+                setDeleting(false);
+              }
+            }}
+          >
+            <h2 id={deleteTitle} className="text-xl! font-bold!">
+              Delete account
+            </h2>
+            <p>This permanently deletes the account and its linked data.</p>
+            <p className="wrap-anywhere">
+              Type <strong>{confirmationTarget}</strong> to confirm.
+            </p>
+            <label className="grid gap-1">
+              Confirm {confirmationField}
+              <input
+                className="rounded-md border border-current/35 bg-transparent px-3 py-2"
+                type={account.email ? "email" : "text"}
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                disabled={deleting}
+                required
+              />
+            </label>
+            {deleteError && <p role="alert">{deleteError}</p>}
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={deleting}
+                onClick={() => deleteDialog.current?.close()}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="destructive"
+                disabled={!matchesConfirmation || deleting}
+              >
+                {deleting ? "Deleting…" : "Delete account"}
+              </Button>
+            </div>
+          </form>
+        </dialog>
+      )}
     </li>
   );
 }
