@@ -24,6 +24,7 @@ type Role = keyof typeof roles;
 
 type Account = {
   username: string;
+  subject?: string;
   name: string | null;
   email: string | null;
   role: Role;
@@ -40,6 +41,7 @@ type UserPage = {
   next: string | null;
   can_edit: boolean;
   can_edit_notes: boolean;
+  can_delete?: boolean;
 };
 type InternalDetails = { pseudonym: string; notes: string };
 type CachedUserPage = { session: string; until: number; page: UserPage };
@@ -100,10 +102,12 @@ function UserRow({
   canEditNotes,
   saveRole,
   saveNotes,
+  deleteAccount,
 }: {
   account: Account;
   canEdit: boolean;
   canEditNotes: boolean;
+  deleteAccount?: () => Promise<void>;
   saveRole: (username: string, role: Role) => Promise<void>;
   saveNotes: (
     username: string,
@@ -111,6 +115,8 @@ function UserRow({
   ) => Promise<void>;
 }) {
   const [pendingRole, setPendingRole] = useState<Role | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [roleMessage, setRoleMessage] = useState("");
   const [edits, setEdits] = useState<Partial<InternalDetails>>({});
   const [saving, setSaving] = useState(false);
@@ -304,6 +310,39 @@ function UserRow({
               )}
             </div>
           )}
+          {deleteAccount && (
+            <div>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={deleting || saving || pendingRole !== null}
+                onClick={async () => {
+                  if (
+                    !window.confirm(
+                      `Have you verified the deletion request for ${account.username}? Confirm to permanently delete the account and its linked volunteer submissions, profile data, and admin notes.`,
+                    )
+                  )
+                    return;
+                  setDeleting(true);
+                  setDeleteError("");
+                  try {
+                    await deleteAccount();
+                  } catch (error) {
+                    setDeleteError(
+                      error instanceof Error
+                        ? error.message
+                        : "Deletion failed. Try again.",
+                    );
+                  } finally {
+                    setDeleting(false);
+                  }
+                }}
+              >
+                {deleting ? "Deleting account…" : "Delete account"}
+              </Button>
+              {deleteError && <p role="alert">{deleteError}</p>}
+            </div>
+          )}
         </div>
       </details>
     </li>
@@ -314,6 +353,7 @@ export default function AdminUsers() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [canEditNotes, setCanEditNotes] = useState(false);
   const [canEdit, setCanEdit] = useState(false);
+  const [canDelete, setCanDelete] = useState(false);
   const [access, setAccess] = useState<
     "loading" | "signin" | "forbidden" | "ready" | "error"
   >("loading");
@@ -341,7 +381,7 @@ export default function AdminUsers() {
 
   async function request(
     user: User,
-    action: "users" | "user-role" | "user-notes",
+    action: "users" | "user-role" | "user-notes" | "user-delete",
     fields: Record<string, unknown>,
     signal?: AbortSignal,
   ) {
@@ -385,6 +425,7 @@ export default function AdminUsers() {
       setAccounts(page.users);
       setCanEdit(page.can_edit);
       setCanEditNotes(page.can_edit_notes);
+      setCanDelete(page.can_delete === true);
       if (session && !cached) cacheUserPage(session, user, page);
     }
     setRefreshFailed(false);
@@ -431,7 +472,7 @@ export default function AdminUsers() {
 
   async function updateAccount(
     username: string,
-    action: "user-role" | "user-notes",
+    action: "user-role" | "user-notes" | "user-delete",
     fields: Record<string, unknown>,
   ) {
     writes.current.revision += 1;
@@ -439,6 +480,18 @@ export default function AdminUsers() {
     try {
       const user = await currentUser();
       const response = await request(user, action, { username, ...fields });
+      if (action === "user-delete") {
+        if (!response.ok)
+          throw new Error(
+            "Deletion could not be confirmed. Refresh the directory and retry if the account is still listed.",
+          );
+        clearAdminUsersCache();
+        setAccounts((previous) =>
+          previous.filter((account) => account.username !== username),
+        );
+        setMessage("Account and linked volunteer data deleted.");
+        return;
+      }
       if (response.status === 409)
         throw new Error("This account is no longer eligible for that role.");
       if (!response.ok)
@@ -496,6 +549,14 @@ export default function AdminUsers() {
                 account={account}
                 canEdit={canEdit}
                 canEditNotes={canEditNotes}
+                deleteAccount={
+                  canDelete && !account.current_user && account.subject
+                    ? () =>
+                        updateAccount(account.username, "user-delete", {
+                          subject: account.subject,
+                        })
+                    : undefined
+                }
                 saveRole={(username, role) =>
                   updateAccount(username, "user-role", { role })
                 }
