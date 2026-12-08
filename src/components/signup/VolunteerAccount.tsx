@@ -185,7 +185,7 @@ export default function VolunteerAccount({
       contactDraft.ContactEmail.trim() !== savedProfile.email.trim() ||
       contactDraft.ContactPhone.trim() !== savedProfile.phone.trim());
 
-  const applyDetails = useCallback((next: VolunteerDetails) => {
+  const applyDetails = useCallback((next: VolunteerDetails, user?: User) => {
     const { profile, signup } = next;
     const { rsvp, setRsvp } = rsvpStore.getState();
     const signupDraft: RSVP = {
@@ -202,6 +202,12 @@ export default function VolunteerAccount({
       NetworkOther: signup?.network?.comment ?? "",
       Comment: signup?.contact.comment ?? "",
     };
+    if (user && !signup && !profile.first_name && !profile.last_name) {
+      const { name, given_name, family_name } = user.profile;
+      const [first = "", ...last] = (name ?? "").trim().split(/\s+/);
+      signupDraft.NameFirst = given_name?.trim() || first;
+      signupDraft.NameLast = family_name?.trim() || last.join(" ");
+    }
     setRsvp(signupDraft);
     hasDraft.current = false;
     setDetails({ ...next, signupDraft });
@@ -281,7 +287,7 @@ export default function VolunteerAccount({
         if (!isCurrent()) return;
         storeCachedDetails(session, currentUser, next, cacheGeneration.current);
         if (!hasDraft.current && currentDraft === rsvpStore.getState().rsvp) {
-          applyDetails(next);
+          applyDetails(next, currentUser);
         }
       } catch {
         if (isCurrent())
@@ -379,7 +385,7 @@ export default function VolunteerAccount({
         if (currentUser) {
           cacheGeneration.current = volunteerCacheGeneration();
           const cached = readCachedDetails(session, currentUser);
-          if (cached) applyDetails(cached);
+          if (cached) applyDetails(cached, currentUser);
           void loadDetails(session, currentUser);
         }
         setUser(currentUser);
