@@ -1129,28 +1129,28 @@ main[data-background="chess"]::before {
   color: var(--link);
 }
 
-[data-preview="arcade"]
-  .retro-admin-menu
-  > summary:is(.retro-button.border, .site-menu-disclosure) {
-  padding-inline: 0.85rem;
-  border: 1px solid #ffd66b;
-  border-radius: 0.35rem;
-  background: #43234f;
-  color: #fff1c7;
+[data-preview="arcade"] .retro-admin-menu > summary.retro-button.border {
+  background: var(--header-line-pink);
+  border-color: var(--header-line-pink);
+  color: #211429;
 }
 
 [data-preview="arcade"]
   .retro-admin-menu
-  > summary:is(.retro-button.border, .site-menu-disclosure):is(
-    :hover,
-    :focus-visible
-  ),
-[data-preview="arcade"]
-  .retro-admin-menu[open]
-  > summary:is(.retro-button.border, .site-menu-disclosure) {
-  background: #ffd66b;
-  border-color: #43234f;
-  color: #211429;
+  > summary.retro-button:is(:hover, :focus-visible) {
+  filter: brightness(0.95);
+}
+
+.retro-mobile-menu
+  .retro-admin-menu
+  > summary.site-menu-disclosure:not(:hover, :focus-visible) {
+  color: var(--header-line-pink);
+}
+
+.retro-mobile-menu
+  .site-menu-links
+  a.retro-menu-accent:not(:hover, :focus-visible) {
+  color: var(--accent);
 }
 
 [data-admin-area] .site-menu {
@@ -1166,10 +1166,6 @@ main[data-background="chess"]::before {
   ):is(:hover, :focus-visible) {
   background: var(--button-alternate);
   color: var(--text);
-}
-
-.retro-mobile-menu .retro-admin-menu {
-  margin-block: 0.35rem;
 }
 
 .retro-admin-menu a[aria-current="page"] {
