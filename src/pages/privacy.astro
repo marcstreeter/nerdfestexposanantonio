@@ -1,5 +1,6 @@
 ---
 import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+import { siteBase } from "@/lib/site-routes";
 ---
 
 <PreviewLayout title="Volunteer Privacy Notice" noindex>
@@ -17,6 +18,20 @@ import PreviewLayout from "@components/review-b/PreviewLayout.astro";
       <li>Announce upcoming NerdFest Expo events and volunteer meetings.</li>
       <li>Confirm changes to your volunteer signup or account.</li>
     </ul>
+    <section aria-labelledby="data-deletion">
+      <h2 id="data-deletion">Delete your account data</h2>
+      <p>
+        You can request deletion of your NerdFest Expo volunteer account and the
+        personal data linked to it, including your profile, contact preferences,
+        and volunteer submissions. You can make the request even if you can’t
+        sign in.
+      </p>
+      <p>
+        <a class="underline" href={`${siteBase}/account/deletion/`}>
+          Request account and data deletion
+        </a>
+      </p>
+    </section>
   </article>
 </PreviewLayout>
 
