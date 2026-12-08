@@ -1,6 +1,7 @@
 ---
 import PreviewLayout from "@components/review-b/PreviewLayout.astro";
 import { buttonVariants } from "@/components/ui/shadcn/button";
+import "@/components/signup/signup.css";
 ---
 
 <PreviewLayout title="Request Account Deletion" noindex>
@@ -16,7 +17,7 @@ import { buttonVariants } from "@/components/ui/shadcn/button";
         <label class="grid gap-1">
           Account email
           <input
-            class="rounded-md border border-current/35 bg-transparent px-3 py-2"
+            class="rounded-md border border-current/35 bg-transparent px-3 py-2 disabled:opacity-50"
             type="email"
             name="email"
             autocomplete="email"
@@ -29,7 +30,12 @@ import { buttonVariants } from "@/components/ui/shadcn/button";
           disabled
           class={buttonVariants({ className: "justify-self-start" })}
         >
-          Submit request
+          <span data-submit-label>Submit request</span>
+          <span data-submit-progress hidden>
+            Submitting<span class="signup-saving-dots" aria-hidden="true"
+              >...</span
+            >
+          </span>
         </button>
         <p role="status" id="deletion-request-status"></p>
       </form>
@@ -44,13 +50,27 @@ import { buttonVariants } from "@/components/ui/shadcn/button";
   const form = document.querySelector<HTMLFormElement>("#deletion-request");
   const status = document.querySelector("#deletion-request-status");
   const button = form?.querySelector("button");
-  if (form && status && button) {
+  const input = form?.querySelector("input");
+  const label = button?.querySelector<HTMLElement>("[data-submit-label]");
+  const progress = button?.querySelector<HTMLElement>("[data-submit-progress]");
+  if (form && status && button && input && label && progress) {
     button.disabled = false;
+    input.addEventListener("input", () => {
+      label.textContent = "Submit request";
+      status.textContent = "";
+      button.disabled = false;
+    });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const email = new FormData(form).get("email");
+      if (button.disabled) return;
+      const email = input.value;
+      let received = false;
+      input.disabled = true;
       button.disabled = true;
-      status.textContent = "Submitting…";
+      label.hidden = true;
+      progress.hidden = false;
+      status.classList.add("sr-only");
+      status.textContent = "Submitting.";
       try {
         const response = await fetch(rsvpEndpoint, {
           method: "POST",
@@ -59,6 +79,7 @@ import { buttonVariants } from "@/components/ui/shadcn/button";
           signal: AbortSignal.timeout(15000),
         });
         if (!response.ok) {
+          status.classList.remove("sr-only");
           status.textContent =
             response.status === 400
               ? "Enter a valid account email address."
@@ -66,11 +87,17 @@ import { buttonVariants } from "@/components/ui/shadcn/button";
           return;
         }
         form.reset();
+        received = true;
         status.textContent = "Request received.";
       } catch {
+        status.classList.remove("sr-only");
         status.textContent = "We couldn’t submit your request. Try again.";
       } finally {
-        button.disabled = false;
+        input.disabled = false;
+        button.disabled = received;
+        progress.hidden = true;
+        label.hidden = false;
+        label.textContent = received ? "Request received" : "Submit request";
       }
     });
   }
