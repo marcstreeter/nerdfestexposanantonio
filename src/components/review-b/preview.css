@@ -749,7 +749,7 @@
   z-index: 1;
   display: grid;
   align-content: center;
-  grid-template-columns: minmax(0, 42rem) max-content;
+  grid-template-columns: minmax(12rem, 42rem) minmax(0, max-content);
   gap: clamp(1rem, 4vw, 3rem);
   padding-block: clamp(1.25rem, 3vw, 2.5rem);
 }
