@@ -1,54 +1,61 @@
 ---
+import { ArrowRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/shadcn/button";
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+
 const accountPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/volunteer/account/`;
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Settings</title>
-  </head>
-  <body>
-    <main>
+<PreviewLayout title="Returning to your volunteer account" noindex>
+  <div class="wrap retro-interior">
+    <header class="retro-page-heading">
+      <h1>Volunteer account</h1>
       <p id="callback-status" role="status">
         Returning to your volunteer account…
       </p>
-      <a href={accountPath}>Go to your volunteer account</a>
-    </main>
-    <script>
-      import {
-        startVolunteerSession,
-        createVolunteerSession,
-        volunteerAccountsEnabled,
-        volunteerReturnUrl,
-      } from "../lib/volunteer-auth";
+      <div class="retro-actions">
+        <a
+          href={accountPath}
+          class={buttonVariants({ className: "retro-button" })}
+        >
+          Go to your volunteer account <ArrowRight aria-hidden="true" />
+        </a>
+      </div>
+    </header>
+  </div>
+</PreviewLayout>
 
-      async function finishCallback() {
-        const params = new URLSearchParams(window.location.search);
-        try {
-          if (params.has("code") || params.has("error")) {
-            if (!volunteerAccountsEnabled)
-              throw new Error("Sign-in is unavailable");
-            const user =
-              await createVolunteerSession().signinRedirectCallback();
-            startVolunteerSession();
-            window.location.replace(volunteerReturnUrl(user.state));
-          } else {
-            const returnTo = window.sessionStorage.getItem(
-              "volunteer-logout-return",
-            );
-            window.sessionStorage.removeItem("volunteer-logout-return");
-            window.location.replace(volunteerReturnUrl(returnTo));
-          }
-        } catch {
-          const status = document.getElementById("callback-status");
-          if (status)
-            status.textContent =
-              "We couldn’t complete sign-in. Return to your volunteer account to try again.";
-        }
+<script>
+  import {
+    startVolunteerSession,
+    createVolunteerSession,
+    volunteerAccountsEnabled,
+    volunteerReturnUrl,
+  } from "../lib/volunteer-auth";
+
+  async function finishCallback() {
+    const params = new URLSearchParams(window.location.search);
+    try {
+      if (params.has("code") || params.has("error")) {
+        if (!volunteerAccountsEnabled)
+          throw new Error("Sign-in is unavailable");
+        const user = await createVolunteerSession().signinRedirectCallback();
+        startVolunteerSession();
+        window.location.replace(volunteerReturnUrl(user.state));
+      } else {
+        const returnTo = window.sessionStorage.getItem(
+          "volunteer-logout-return",
+        );
+        window.sessionStorage.removeItem("volunteer-logout-return");
+        window.location.replace(volunteerReturnUrl(returnTo));
       }
+    } catch {
+      const status = document.getElementById("callback-status");
+      if (status)
+        status.textContent =
+          "We couldn’t complete sign-in. Return to your volunteer account to try again.";
+    }
+  }
 
-      void finishCallback();
-    </script>
-  </body>
-</html>
+  void finishCallback();
+</script>
