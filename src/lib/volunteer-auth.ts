@@ -27,18 +27,17 @@ export function createVolunteerSession() {
 
 export async function signOutVolunteer(session = createVolunteerSession()) {
   endVolunteerSession();
-  await session.removeUser();
   rsvpStore.getState().resetRsvp();
-
-  const metadata = await session.metadataService.getMetadata();
-  const logout = new URL("/logout", metadata.authorization_endpoint);
-  logout.searchParams.set("client_id", session.settings.client_id);
-  logout.searchParams.set("logout_uri", session.settings.redirect_uri);
-  window.sessionStorage.setItem(
-    "volunteer-logout-return",
-    window.location.pathname + window.location.search + window.location.hash,
-  );
-  window.location.assign(logout);
+  try {
+    await session.removeUser();
+    const metadata = await session.metadataService.getMetadata();
+    const logout = new URL("/logout", metadata.authorization_endpoint);
+    logout.searchParams.set("client_id", session.settings.client_id);
+    logout.searchParams.set("logout_uri", session.settings.redirect_uri);
+    window.location.replace(logout);
+  } catch {
+    window.location.replace(`${siteBase}/`);
+  }
 }
 
 export function volunteerReturnUrl(value: unknown) {
