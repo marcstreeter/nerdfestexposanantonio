@@ -18,7 +18,7 @@ export function createVolunteerSession() {
       window.location.origin,
     ).href,
     response_type: "code",
-    scope: "openid email",
+    scope: "openid email profile",
     automaticSilentRenew: false,
     monitorSession: false,
     userStore: new WebStorageStateStore({ store: window.sessionStorage }),
