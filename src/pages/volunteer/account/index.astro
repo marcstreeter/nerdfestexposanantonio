@@ -4,6 +4,7 @@ import { activities } from "@components/review-b/content";
 import VolunteerAccount from "@components/signup/VolunteerAccount.tsx";
 import { volunteerRoles } from "@components/signup/volunteer-roles";
 import "@components/signup/signup.css";
+import { siteBase } from "@/lib/site-routes";
 
 const additionalVolunteerRoles = activities
   .map(({ role }) => role)
@@ -17,6 +18,11 @@ const additionalVolunteerRoles = activities
         <h1>Settings</h1>
       </header>
       <VolunteerAccount client:load signOutInMenu {additionalVolunteerRoles} />
+      <p class="mt-4">
+        <a class="underline" href={`${siteBase}/account/deletion/`}
+          >Request account deletion</a
+        >
+      </p>
     </div>
   </section>
 </PreviewLayout>

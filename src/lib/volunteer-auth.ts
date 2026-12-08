@@ -61,6 +61,7 @@ export function volunteerReturnUrl(value: unknown) {
       "/volunteer/account/",
       "/admin/volunteers/",
       "/admin/users/",
+      "/admin/deletion-requests/",
     ];
     const destination = destinations.find(
       (candidate) => path === `${siteBase}${candidate.slice(0, -1)}`,
