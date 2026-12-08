@@ -1,5 +1,5 @@
 ---
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, Shield } from "lucide-react";
 import CitySkyline from "./CitySkyline.astro";
 import { directions, event, homeUrl } from "./content";
 
@@ -71,6 +71,10 @@ const calendarShortDate = new Intl.DateTimeFormat("en-US", {
             stroke="none"
           ></circle>
         </svg>
+      </a>
+      <a class="text-link" href={`${homeUrl}privacy/`}>
+        <Shield size={24} aria-hidden="true" />
+        Volunteer Privacy Notice
       </a>
     </div>
   </div>
