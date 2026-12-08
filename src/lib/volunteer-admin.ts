@@ -29,6 +29,14 @@ export async function adminSession() {
   return user.expired ? session.signinSilent() : user;
 }
 
+export function showAdminNotFound() {
+  const content = document.querySelector<HTMLElement>("[data-admin-content]");
+  if (content) {
+    content.hidden = true;
+    window.location.replace(`${siteBase}/404/`);
+  }
+}
+
 export async function adminRequest(
   user: User,
   action:
@@ -44,7 +52,7 @@ export async function adminRequest(
   fields: Record<string, unknown> = {},
   signal?: AbortSignal,
 ) {
-  return fetch(rsvpEndpoint, {
+  const response = await fetch(rsvpEndpoint, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${user.access_token}`,
@@ -54,4 +62,11 @@ export async function adminRequest(
     cache: "no-store",
     signal,
   });
+  if (
+    !signal?.aborted &&
+    (response.status === 401 || response.status === 403)
+  ) {
+    showAdminNotFound();
+  }
+  return response;
 }

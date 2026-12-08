@@ -26,6 +26,7 @@ const accountPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/volunteer/ac
 </PreviewLayout>
 
 <script>
+  import { siteBase } from "@/lib/site-routes";
   import {
     startVolunteerSession,
     createVolunteerSession,
@@ -43,11 +44,7 @@ const accountPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/volunteer/ac
         startVolunteerSession();
         window.location.replace(volunteerReturnUrl(user.state));
       } else {
-        const returnTo = window.sessionStorage.getItem(
-          "volunteer-logout-return",
-        );
-        window.sessionStorage.removeItem("volunteer-logout-return");
-        window.location.replace(volunteerReturnUrl(returnTo));
+        window.location.replace(`${siteBase}/`);
       }
     } catch {
       const status = document.getElementById("callback-status");

@@ -7,25 +7,96 @@ const { title } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, "");
 ---
 
-<PreviewLayout title={`Admin · ${title}`} noindex adminArea>
-  <AdminMaze />
-  <section class="wrap relative grid max-w-4xl gap-5 py-8 sm:py-12">
-    <nav
-      class="admin-section-nav"
-      aria-label="Admin navigation"
-      data-volunteer-admin
-      hidden
-    >
-      {adminLinks.map(({ label, href, permission }) => <a
-        href={href}
-        data-admin-permission={permission}
+<PreviewLayout title="Nerd Fest Expo" noindex adminArea>
+  <div
+    hidden
+    data-admin-content
+    data-admin-title={`Admin · ${title}`}
+    data-admin-required={
+      adminLinks.find(({ href }) => current === href.slice(0, -1))?.permission
+    }
+  >
+    <AdminMaze />
+    <section class="wrap relative grid max-w-4xl gap-5 py-8 sm:py-12">
+      <nav
+        class="admin-section-nav"
+        aria-label="Admin navigation"
+        data-volunteer-admin
         hidden
-        aria-current={current === href.slice(0, -1) ? "page" : undefined}
       >
-        {label}
-      </a>)}
-    </nav>
-    <h1 class="text-3xl! font-bold! tracking-tight! sm:text-4xl!">{title}</h1>
-    <slot />
-  </section>
+        {adminLinks.map(({ label, href, permission }) => <a
+          href={href}
+          data-admin-permission={permission}
+          hidden
+          aria-current={current === href.slice(0, -1) ? "page" : undefined}
+        >
+          {label}
+        </a>)}
+      </nav>
+      <h1 class="text-3xl! font-bold! tracking-tight! sm:text-4xl!">{title}</h1>
+      <slot />
+    </section>
+  </div>
+  <noscript
+    ><a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/404/`}
+      >Page not found</a
+    ></noscript
+  >
 </PreviewLayout>
+
+<script>
+  import {
+    adminRequest,
+    adminSession,
+    showAdminNotFound,
+  } from "@/lib/volunteer-admin";
+  import {
+    createVolunteerSession,
+    volunteerAccountsEnabled,
+    volunteerSessionDeadline,
+  } from "@/lib/volunteer-auth";
+
+  const content = document.querySelector<HTMLElement>("[data-admin-content]");
+  if (content) {
+    let accessCheck: AbortController | undefined;
+    let expiry: number | undefined;
+    const hide = () => {
+      accessCheck?.abort();
+      window.clearTimeout(expiry);
+      content.hidden = true;
+    };
+    const verify = async () => {
+      hide();
+      const check = new AbortController();
+      accessCheck = check;
+      try {
+        const user = await adminSession();
+        if (check.signal.aborted) return;
+        if (!user) return showAdminNotFound();
+        const response = await adminRequest(user, "access", {}, check.signal);
+        if (!response.ok) return showAdminNotFound();
+        const permissions = await response.json();
+        if (check.signal.aborted) return;
+        if (permissions[content.dataset.adminRequired ?? ""] !== true)
+          return showAdminNotFound();
+        const remaining = volunteerSessionDeadline(user) - Date.now();
+        if (remaining <= 0 || user.expired) return showAdminNotFound();
+        content.hidden = false;
+        document.title = content.dataset.adminTitle ?? document.title;
+        expiry = window.setTimeout(showAdminNotFound, remaining);
+      } catch {
+        if (!check.signal.aborted) showAdminNotFound();
+      }
+    };
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) void verify();
+    });
+    if (volunteerAccountsEnabled) {
+      const { events } = createVolunteerSession();
+      events.addUserUnloaded(hide);
+      events.addAccessTokenExpired(showAdminNotFound);
+    }
+    void verify();
+  }
+</script>
