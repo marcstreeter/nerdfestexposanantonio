@@ -12,6 +12,11 @@ export const volunteerAdminPath = `${siteBase}/admin/volunteers/`;
 export const adminUsersPath = `${siteBase}/admin/users/`;
 export const adminDeletionRequestsPath = `${siteBase}/admin/deletion-requests/`;
 export const adminLinks = [
+  {
+    label: "Page activity",
+    href: `${siteBase}/admin/activity/`,
+    permission: "activity",
+  },
   { label: "Volunteers", href: volunteerAdminPath, permission: "volunteers" },
   { label: "Users", href: adminUsersPath, permission: "users" },
   {
@@ -40,6 +45,7 @@ export function showAdminNotFound() {
 export async function adminRequest(
   user: User,
   action:
+    | "page-activity"
     | "access"
     | "list"
     | "save"

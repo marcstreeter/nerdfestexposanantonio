@@ -1,0 +1,24 @@
+<script>
+  import { rsvpEndpoint } from "@/lib/rsvp-api";
+  import { siteBase } from "@/lib/site-routes";
+
+  const publicPages = new Map([
+    [`${siteBase}/`, "home"],
+    [`${siteBase}/events/`, "events"],
+    [`${siteBase}/about/`, "about"],
+    [`${siteBase}/volunteer/`, "volunteer"],
+  ]);
+  const page = publicPages.get(`${location.pathname.replace(/\/+$/, "")}/`);
+  if (
+    page &&
+    ["nerdfestexpo.com", "www.nerdfestexpo.com"].includes(location.hostname)
+  ) {
+    void fetch(rsvpEndpoint, {
+      method: "POST",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      keepalive: true,
+      body: JSON.stringify({ action: "record-page-view", page }),
+    }).catch(() => {});
+  }
+</script>
