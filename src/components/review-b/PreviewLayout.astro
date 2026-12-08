@@ -141,9 +141,10 @@ const links = [
         <div class="site-menu-scroll">
           <div class="wrap site-menu-body">
             <nav class="site-menu-links" aria-label="Main navigation">
-              {links.map(({ label, href, current, external }) => <a
+              {links.map(({ label, href, current, variant, external }) => <a
                 href={href}
                 aria-current={current ? "page" : undefined}
+                class:list={{ "retro-menu-accent": variant === "default" }}
               >
                 {label}{" "}
                 {external ? (
