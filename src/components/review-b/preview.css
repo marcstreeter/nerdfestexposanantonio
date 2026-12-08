@@ -1131,26 +1131,11 @@ main[data-background="chess"]::before {
 
 [data-preview="arcade"]
   .retro-admin-menu
-  > summary:is(.retro-button.border, .site-menu-disclosure) {
-  padding-inline: 0.85rem;
-  border: 1px solid #ffd66b;
-  border-radius: 0.35rem;
-  background: #43234f;
-  color: #fff1c7;
-}
-
-[data-preview="arcade"]
-  .retro-admin-menu
-  > summary:is(.retro-button.border, .site-menu-disclosure):is(
+  > summary:is(.retro-button.border, .site-menu-disclosure):not(
     :hover,
     :focus-visible
-  ),
-[data-preview="arcade"]
-  .retro-admin-menu[open]
-  > summary:is(.retro-button.border, .site-menu-disclosure) {
-  background: #ffd66b;
-  border-color: #43234f;
-  color: #211429;
+  ) {
+  color: var(--header-line-pink);
 }
 
 [data-admin-area] .site-menu {
@@ -1166,10 +1151,6 @@ main[data-background="chess"]::before {
   ):is(:hover, :focus-visible) {
   background: var(--button-alternate);
   color: var(--text);
-}
-
-.retro-mobile-menu .retro-admin-menu {
-  margin-block: 0.35rem;
 }
 
 .retro-admin-menu a[aria-current="page"] {
