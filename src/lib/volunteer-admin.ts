@@ -10,9 +10,15 @@ import {
 export const volunteerAdminPath = `${siteBase}/admin/volunteers/`;
 
 export const adminUsersPath = `${siteBase}/admin/users/`;
+export const adminDeletionRequestsPath = `${siteBase}/admin/deletion-requests/`;
 export const adminLinks = [
   { label: "Volunteers", href: volunteerAdminPath, permission: "volunteers" },
   { label: "Users", href: adminUsersPath, permission: "users" },
+  {
+    label: "Deletion requests",
+    href: adminDeletionRequestsPath,
+    permission: "users",
+  },
 ];
 
 export async function adminSession() {
@@ -32,7 +38,9 @@ export async function adminRequest(
     | "users"
     | "user-role"
     | "user-notes"
-    | "user-delete",
+    | "user-delete"
+    | "deletion-requests"
+    | "resolve-deletion-request",
   fields: Record<string, unknown> = {},
   signal?: AbortSignal,
 ) {
