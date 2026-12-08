@@ -86,14 +86,16 @@ export default function AdminPageActivity() {
   }, "");
 
   return (
-    <div className="grid gap-4 rounded-lg border border-current/25 p-4">
+    <div className="grid gap-4 rounded-lg border border-current/25 bg-[var(--surface)] p-4">
       <p>
         Daily page views for the last 30 days in Central time. Today is partial.
+        Counts start when tracking went live.
       </p>
-      <label className="flex flex-wrap items-center gap-2">
-        Page
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor="activity-page">Page</label>
         <select
-          className="bg-slate-950 rounded border px-2 py-1 text-white"
+          id="activity-page"
+          className="rounded border px-2 py-1"
           value={page}
           onChange={(event) => setPage(event.target.value)}
         >
@@ -103,7 +105,7 @@ export default function AdminPageActivity() {
             </option>
           ))}
         </select>
-      </label>
+      </div>
       <svg
         viewBox="0 0 700 260"
         className="w-full"
