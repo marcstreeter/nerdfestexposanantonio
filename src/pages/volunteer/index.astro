@@ -1,6 +1,6 @@
 ---
 import PreviewLayout from "@components/review-b/PreviewLayout.astro";
-import { activities } from "@components/review-b/content";
+import { activities, homeUrl } from "@components/review-b/content";
 import { volunteerRoles } from "@components/signup/volunteer-roles";
 import ExpoLineArt from "@components/review/ExpoLineArt.astro";
 import VolunteerAccount from "@components/signup/VolunteerAccount.tsx";
@@ -17,6 +17,9 @@ const additionalVolunteerRoles = activities
       <ExpoLineArt />
       <h1>Volunteer <em>sign up</em></h1>
       <p>Tell us how you’d like to help at Nerd Fest + Expo.</p>
+      <a class="text-link text-sm" href={`${homeUrl}privacy/`}
+        >Volunteer Privacy Notice</a
+      >
     </header>
     <VolunteerAccount
       client:load
