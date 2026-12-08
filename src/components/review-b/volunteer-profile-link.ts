@@ -77,8 +77,7 @@ if (volunteerAccountsEnabled && menus.length) {
     void adminRequest(user, "access", {}, check.signal)
       .then(async (response) => {
         if (!response.ok || check.signal.aborted) return;
-        const permissions: { volunteers?: boolean; users?: boolean } =
-          await response.json();
+        const permissions: Record<string, boolean> = await response.json();
         if (check.signal.aborted || Date.now() >= deadline || user.expired)
           return;
         for (const menu of adminLinks) {
@@ -87,9 +86,7 @@ if (volunteerAccountsEnabled && menus.length) {
           );
           for (const link of links) {
             link.hidden =
-              link.dataset.adminPermission === "users"
-                ? !permissions.users
-                : !permissions.volunteers;
+              permissions[link.dataset.adminPermission ?? ""] !== true;
           }
           menu.hidden = Array.from(links).every((link) => link.hidden);
         }
