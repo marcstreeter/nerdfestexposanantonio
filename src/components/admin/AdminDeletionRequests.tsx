@@ -14,7 +14,8 @@ import {
 type Resolution = "completed" | "not_completed";
 type DeletionRequest = {
   id: number;
-  email: string;
+  email: string | null;
+  facebook_user_id?: string | null;
   requested_at: string;
   status: "pending" | Resolution;
   resolved_at: string | null;
@@ -40,7 +41,11 @@ function RequestRow({
   const [error, setError] = useState("");
   return (
     <li className="grid gap-2 rounded-lg border border-current/25 p-4">
-      <strong className="wrap-anywhere">{request.email}</strong>
+      <strong className="wrap-anywhere">
+        {request.facebook_user_id
+          ? `Facebook_${request.facebook_user_id}`
+          : request.email}
+      </strong>
       <p>Received {new Date(request.requested_at).toLocaleString()}</p>
       <p>
         {statusLabels[request.status]}
@@ -90,6 +95,11 @@ function RequestRow({
             </label>
             <label className="grid gap-1">
               {status === "not_completed" ? "Reason" : "Message (optional)"}
+              {status === "not_completed" && request.facebook_user_id && (
+                <span className="text-sm">
+                  Visible to the requester on their status page.
+                </span>
+              )}
               <textarea
                 className="rounded-md border border-current/35 bg-transparent px-2 py-1"
                 rows={2}

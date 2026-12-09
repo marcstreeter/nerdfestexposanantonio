@@ -1,0 +1,56 @@
+---
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+---
+
+<PreviewLayout title="Deletion Request Status" noindex>
+  <article class="wrap retro-interior">
+    <h1 class="text-2xl! font-bold! tracking-tight!">
+      Deletion request status
+    </h1>
+    <p id="facebook-deletion-status" role="status">Checking your request…</p>
+  </article>
+</PreviewLayout>
+
+<script>
+  import { rsvpEndpoint } from "@/lib/rsvp-api";
+
+  const status = document.querySelector("#facebook-deletion-status");
+  async function showStatus(element: Element) {
+    const code = new URLSearchParams(location.hash.slice(1)).get("code");
+    if (!code || !/^[0-9a-f]{32}$/.test(code)) {
+      element.textContent = "Request not found.";
+      return;
+    }
+    try {
+      const response = await fetch(rsvpEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "facebook-deletion-status", code }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (response.status === 404) {
+        element.textContent = "Request not found.";
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const request = await response.json();
+      const messages = new Map([
+        ["pending", "Your request is pending."],
+        ["completed", "Your request is complete."],
+        ["not_completed", "Your request could not be completed."],
+      ]);
+      element.textContent =
+        messages.get(request.status) ?? "Status is unavailable.";
+      if (
+        request.status === "not_completed" &&
+        typeof request.reason === "string" &&
+        request.reason
+      ) {
+        element.textContent += ` ${request.reason}`;
+      }
+    } catch {
+      element.textContent = "Status is unavailable. Try again later.";
+    }
+  }
+  if (status) void showStatus(status);
+</script>
