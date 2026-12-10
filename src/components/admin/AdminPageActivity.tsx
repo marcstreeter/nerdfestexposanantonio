@@ -1,22 +1,34 @@
 import { useEffect, useState } from "react";
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/shadcn/chart";
 import {
   adminRequest,
   adminSession,
   showAdminNotFound,
 } from "@/lib/volunteer-admin";
 
+const chartConfig = {
+  home: { label: "Home", color: "#5c2b80" },
+  events: { label: "Events", color: "#005c73" },
+  about: { label: "About", color: "#a32250" },
+  volunteer: { label: "Volunteer", color: "#32632e" },
+} satisfies ChartConfig;
+
+type Page = keyof typeof chartConfig;
+type PageFilter = Page | "all";
 type Activity = {
   today: string;
-  rows: { day: string; page: string; views: number }[];
+  rows: { day: string; page: Page; views: number }[];
 };
 
-const pages = [
-  ["all", "All pages"],
-  ["home", "Home"],
-  ["events", "Events"],
-  ["about", "About"],
-  ["volunteer", "Volunteer"],
-];
+const pages = Object.keys(chartConfig) as Page[];
 
 const dateLabel = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -27,7 +39,7 @@ const dateLabel = new Intl.DateTimeFormat("en-US", {
 export default function AdminPageActivity() {
   const [activity, setActivity] = useState<Activity>();
   const [failed, setFailed] = useState(false);
-  const [page, setPage] = useState("all");
+  const [page, setPage] = useState<PageFilter>("all");
 
   useEffect(() => {
     const request = new AbortController();
@@ -58,32 +70,27 @@ export default function AdminPageActivity() {
     return <p role="alert">Page activity is temporarily unavailable.</p>;
   if (!activity) return <p role="status">Loading page activity…</p>;
 
-  const counts = new Map<string, number>();
-  for (const row of activity.rows) {
-    if (page === "all" || row.page === page) {
-      counts.set(row.day, (counts.get(row.day) ?? 0) + row.views);
-    }
-  }
+  const visiblePages = page === "all" ? pages : [page];
+  const counts = new Map(
+    activity.rows.map(({ day, page, views }) => [`${day}/${page}`, views]),
+  );
   const days = Array.from({ length: 30 }, (_, index) => {
     const date = new Date(`${activity.today}T00:00:00Z`);
     date.setUTCDate(date.getUTCDate() - 29 + index);
     const key = date.toISOString().slice(0, 10);
-    return { key, label: dateLabel.format(date), views: counts.get(key) ?? 0 };
+    const values = {
+      home: counts.get(`${key}/home`) ?? 0,
+      events: counts.get(`${key}/events`) ?? 0,
+      about: counts.get(`${key}/about`) ?? 0,
+      volunteer: counts.get(`${key}/volunteer`) ?? 0,
+    };
+    return {
+      key,
+      label: dateLabel.format(date),
+      views: visiblePages.reduce((total, name) => total + values[name], 0),
+      ...values,
+    };
   });
-  const max = Math.max(
-    4,
-    Math.ceil(Math.max(...days.map(({ views }) => views)) / 4) * 4,
-  );
-  const points = days.map(({ views }, index) => ({
-    x: 66 + (index / 29) * 588,
-    y: 224 - (views / max) * 200,
-  }));
-  const line = points.reduce((path, point, index) => {
-    const previous = points[index - 1];
-    if (!previous) return `M ${point.x} ${point.y}`;
-    const middle = (previous.x + point.x) / 2;
-    return `${path} C ${middle} ${previous.y}, ${middle} ${point.y}, ${point.x} ${point.y}`;
-  }, "");
 
   return (
     <div className="grid gap-4 rounded-lg border border-current/25 bg-[var(--surface)] p-4">
@@ -97,72 +104,75 @@ export default function AdminPageActivity() {
           id="activity-page"
           className="rounded border px-2 py-1"
           value={page}
-          onChange={(event) => setPage(event.target.value)}
+          onChange={(event) => setPage(event.target.value as PageFilter)}
         >
-          {pages.map(([key, name]) => (
-            <option key={key} value={key}>
-              {name}
+          <option value="all">All pages</option>
+          {pages.map((name) => (
+            <option key={name} value={name}>
+              {chartConfig[name].label}
             </option>
           ))}
         </select>
       </div>
-      <svg
-        viewBox="0 0 700 260"
-        className="w-full"
-        role="img"
-        aria-label="Daily page views. Exact counts are available below."
-      >
-        {[0, 1, 2, 3, 4].map((tick) => {
-          const y = 224 - tick * 50;
-          return (
-            <g key={tick}>
-              <line
-                x1="66"
-                x2="654"
-                y1={y}
-                y2={y}
-                stroke="currentColor"
-                opacity=".25"
-              />
-              <text
-                x="58"
-                y={y + 4}
-                textAnchor="end"
-                fill="currentColor"
-                fontSize="15"
-              >
-                {(tick * max) / 4}
-              </text>
-            </g>
-          );
-        })}
-        {[0, 7, 14, 21, 29].map((index) => (
-          <text
-            key={index}
-            x={points[index].x}
-            y="248"
-            textAnchor="middle"
-            fill="currentColor"
-            fontSize="15"
-          >
-            {days[index].label}
-          </text>
-        ))}
-        <path
-          d={line}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      </svg>
+      <ChartContainer config={chartConfig} className="h-64 w-full min-w-0">
+        <LineChart
+          accessibilityLayer
+          aria-label="Daily page views"
+          data={days}
+          margin={{ left: 8, right: 16 }}
+        >
+          <CartesianGrid vertical={false} stroke="currentColor" opacity={0.2} />
+          <XAxis
+            dataKey="label"
+            axisLine={false}
+            tickLine={false}
+            tickMargin={10}
+            minTickGap={32}
+            interval="preserveStartEnd"
+            padding={{ left: 12, right: 12 }}
+            tick={{ fill: "currentColor" }}
+          />
+          <YAxis
+            allowDecimals={false}
+            axisLine={false}
+            tickLine={false}
+            tickMargin={8}
+            width="auto"
+            tick={{ fill: "currentColor" }}
+          />
+          <ChartTooltip
+            content={
+              <ChartTooltipContent className="bg-[var(--surface)] text-[var(--text)]" />
+            }
+          />
+          {page === "all" && (
+            <ChartLegend
+              content={<ChartLegendContent className="flex-wrap" />}
+            />
+          )}
+          {visiblePages.map((name) => (
+            <Line
+              key={name}
+              name={chartConfig[name].label}
+              dataKey={name}
+              type="monotone"
+              stroke={`var(--color-${name})`}
+              strokeWidth={3}
+              dot={false}
+              isAnimationActive={false}
+            />
+          ))}
+        </LineChart>
+      </ChartContainer>
       <details>
         <summary>Daily counts</summary>
         <table className="mt-2 w-full text-left">
           <thead>
             <tr>
               <th scope="col">Day</th>
-              <th scope="col">Page views</th>
+              <th scope="col">
+                {page === "all" ? "Total page views" : "Page views"}
+              </th>
             </tr>
           </thead>
           <tbody>
