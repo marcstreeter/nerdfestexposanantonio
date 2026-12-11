@@ -1,5 +1,5 @@
 export const aboutIntro =
-  "Nerd Fest + Expo is a community event in San Antonio for tabletop games, makers, and curious people of all ages. Come to play, share a hobby, or help run an activity.";
+  "Nerd Fest Expo is a community event in San Antonio for tabletop games, makers, and curious people of all ages. Come to play, share a hobby, or help run an activity.";
 
 export const aboutQuestions = [
   {

@@ -534,7 +534,7 @@ export default function ContactForm({
               <SelectInput
                 stateKey="Network"
                 id="rsvp-network-selector"
-                label="How did you hear about Nerd Fest + Expo?"
+                label="How did you hear about Nerd Fest Expo?"
                 other
                 otherLabel="Other referral source"
                 options={[

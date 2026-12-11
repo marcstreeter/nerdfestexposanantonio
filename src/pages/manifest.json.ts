@@ -45,7 +45,7 @@ export const GET: APIRoute = async () => {
 
   const manifest = {
     short_name: "NerdFestExpo",
-    name: "Nerd Fest + Expo",
+    name: "Nerd Fest Expo",
     icons,
     display: "minimal-ui",
     id: "/",

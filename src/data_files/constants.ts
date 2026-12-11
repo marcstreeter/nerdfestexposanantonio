@@ -1,12 +1,12 @@
 import ogImageSrc from "@images/social.png";
 
 export const SITE = {
-  title: "Nerd Fest + Expo",
+  title: "Nerd Fest Expo",
   tagline:
     "Avengers, Jedi, Hobbits, and Whovians: Assemble! 🎉 Join the ultimate gathering of fandoms where your nerdy heart belongs. Resistance is futile — come, you must!",
   description:
-    "Nerd Fest + Expo is an event meant for the community and by the community.  We share because we care.",
-  description_short: "Nerd Fest + Expo is a nerdy family friendly event.",
+    "Nerd Fest Expo is an event meant for the community and by the community.  We share because we care.",
+  description_short: "Nerd Fest Expo is a nerdy family friendly event.",
   url: "https://nerdfestexpo.com",
   author: "Nerds",
 };
