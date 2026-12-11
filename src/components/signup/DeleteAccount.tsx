@@ -86,7 +86,8 @@ export default function DeleteAccount({
           <div className="flex justify-end gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
+              className="border border-current/35 text-current hover:bg-black/10 hover:text-current"
               disabled={deleting}
               onClick={() => dialog.current?.close()}
             >
