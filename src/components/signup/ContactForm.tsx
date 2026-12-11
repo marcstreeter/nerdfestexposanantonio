@@ -363,10 +363,7 @@ export default function ContactForm({
               <div className="signup-family-notice" hidden={!familyNoticeOpen}>
                 <p id={familySignupHint}>
                   All ages are welcome, but a parent or guardian must sign up
-                  anyone under 18 and provide their own{" "}
-                  <span className="signup-family-notice-tail">
-                    contact details.
-                  </span>
+                  anyone under 18 and provide their own contact details.
                 </p>
                 <Button
                   type="button"
