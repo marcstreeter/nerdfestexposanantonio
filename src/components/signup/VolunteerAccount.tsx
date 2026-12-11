@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type SubmitEvent,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/volunteer-auth";
 import { rsvpStore, type RSVP } from "@/stores/rsvp";
 import ContactForm from "./ContactForm";
+import DeleteAccount from "./DeleteAccount";
 import SaveButton, { useSaveStatus } from "./SaveButton";
 import {
   normalizeVolunteerRoleId,
@@ -155,6 +157,7 @@ export default function VolunteerAccount({
   signupPage = false,
   signOutInMenu = false,
 }: Props) {
+  const contactFormId = useId();
   const sessionRef = useRef<UserManager | null>(null);
   const [user, setUser] = useState<User | null>();
   const [details, setDetails] = useState<
@@ -522,7 +525,7 @@ export default function VolunteerAccount({
                   accountError={error}
                 />
               ) : (
-                <form onSubmit={saveContact}>
+                <form id={contactFormId} onSubmit={saveContact}>
                   <fieldset
                     className="signup-fields"
                     disabled={savingContact || working}
@@ -537,17 +540,52 @@ export default function VolunteerAccount({
                         <PhoneInput id="ContactPhone" label="Phone number" />
                       </div>
                     </Card>
-                    <div className="signup-action">
-                      <SaveButton
-                        status={contactStatus}
-                        label="Update"
-                        disabled={!contactChanged}
-                      />
-                    </div>
                   </fieldset>
                 </form>
               ))}
           </div>
+          {!signupPage && details && (
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="signup-action">
+                <SaveButton
+                  form={contactFormId}
+                  status={contactStatus}
+                  label="Update"
+                  disabled={!contactChanged || working}
+                />
+              </div>
+              {typeof user.profile.email === "string" && user.profile.email && (
+                <DeleteAccount
+                  email={user.profile.email}
+                  disabled={savingContact || working}
+                  deleteAccount={async (confirmation) => {
+                    const session = sessionRef.current;
+                    if (!session) throw new Error("Session unavailable");
+                    const response = await accountRequest(
+                      session,
+                      "account-delete",
+                      {
+                        confirmation,
+                      },
+                    );
+                    if (response.status === 400)
+                      throw new Error(
+                        "Use the email address you sign in with. If it changed, sign in again.",
+                      );
+                    if (
+                      !response.ok ||
+                      (await response.json()).deleted !== true
+                    )
+                      throw new Error(
+                        "We couldn’t confirm the deletion. Please try again.",
+                      );
+                    clearAccount();
+                    await signOutVolunteer(session, true);
+                  }}
+                />
+              )}
+            </div>
+          )}
         </>
       ) : (
         <section className="relative isolate grid min-h-80 place-items-center overflow-hidden rounded-2xl border border-[#797095]/45 px-4 py-10">
