@@ -554,36 +554,26 @@ export default function VolunteerAccount({
                   disabled={!contactChanged || working}
                 />
               </div>
-              {typeof user.profile.email === "string" && user.profile.email && (
-                <DeleteAccount
-                  email={user.profile.email}
-                  disabled={savingContact || working}
-                  deleteAccount={async (confirmation) => {
-                    const session = sessionRef.current;
-                    if (!session) throw new Error("Session unavailable");
-                    const response = await accountRequest(
-                      session,
-                      "account-delete",
-                      {
-                        confirmation,
-                      },
+              <DeleteAccount
+                disabled={savingContact || working}
+                deleteAccount={async (confirmation) => {
+                  const session = sessionRef.current;
+                  if (!session) throw new Error("Session unavailable");
+                  const response = await accountRequest(
+                    session,
+                    "account-delete",
+                    {
+                      confirmation,
+                    },
+                  );
+                  if (!response.ok || (await response.json()).deleted !== true)
+                    throw new Error(
+                      "We couldn’t confirm the deletion. Please try again.",
                     );
-                    if (response.status === 400)
-                      throw new Error(
-                        "Use the email address you sign in with. If it changed, sign in again.",
-                      );
-                    if (
-                      !response.ok ||
-                      (await response.json()).deleted !== true
-                    )
-                      throw new Error(
-                        "We couldn’t confirm the deletion. Please try again.",
-                      );
-                    clearAccount();
-                    await signOutVolunteer(session, true);
-                  }}
-                />
-              )}
+                  clearAccount();
+                  await signOutVolunteer(session, true);
+                }}
+              />
             </div>
           )}
         </>
