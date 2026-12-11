@@ -2,22 +2,17 @@ import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/shadcn/button";
 
 interface Props {
-  email: string;
   disabled: boolean;
   deleteAccount: (confirmation: string) => Promise<void>;
 }
 
-export default function DeleteAccount({
-  email,
-  disabled,
-  deleteAccount,
-}: Props) {
+export default function DeleteAccount({ disabled, deleteAccount }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [confirmation, setConfirmation] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
-  const phrase = `Delete the account ${email}`;
+  const phrase = "Delete my account";
   const confirmed = confirmation === phrase;
 
   return (
@@ -79,11 +74,11 @@ export default function DeleteAccount({
           </h2>
           <p>
             This action cannot be undone. This permanently deletes your account
-            data.
+            data and logs you out.
           </p>
           <label className="grid gap-1">
             <span className="wrap-anywhere">
-              Enter <strong>{phrase}</strong> to confirm:
+              Enter <strong>&quot;{phrase}&quot;</strong> to confirm:
             </span>
             <input
               className="rounded-md border border-current/35 bg-transparent px-3 py-2 select-text"
