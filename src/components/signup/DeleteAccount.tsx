@@ -38,7 +38,7 @@ export default function DeleteAccount({
       <dialog
         ref={dialog}
         aria-labelledby={title}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-current/25 bg-[#fff0c4] p-5 text-[#25132d] shadow-xl backdrop:bg-black/60"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-current/25 bg-[#fff0c4] p-5 text-[#25132d] shadow-xl select-none backdrop:bg-black/60"
         onCancel={(event) => {
           if (deleting) event.preventDefault();
         }}
@@ -72,7 +72,7 @@ export default function DeleteAccount({
           <label className="grid gap-1">
             Confirmation phrase
             <input
-              className="rounded-md border border-current/35 bg-transparent px-3 py-2"
+              className="rounded-md border border-current/35 bg-transparent px-3 py-2 select-text"
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}
               autoComplete="off"
