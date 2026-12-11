@@ -77,12 +77,14 @@ export default function DeleteAccount({
           <h2 id={title} className="text-xl! font-bold!">
             Delete account
           </h2>
-          <p>This permanently deletes your account and its linked data.</p>
-          <p className="wrap-anywhere">
-            Type <strong>{phrase}</strong> to confirm.
+          <p>
+            This action cannot be undone. This permanently deletes your account
+            data.
           </p>
           <label className="grid gap-1">
-            Confirmation phrase
+            <span className="wrap-anywhere">
+              Enter <strong>{phrase}</strong> to confirm:
+            </span>
             <input
               className="rounded-md border border-current/35 bg-transparent px-3 py-2 select-text"
               value={confirmation}
@@ -95,22 +97,23 @@ export default function DeleteAccount({
             />
           </label>
           {error && <p role="alert">{error}</p>}
-          <div className="flex justify-end gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <Button
               type="button"
               variant="ghost"
-              className="border border-current/35 text-current hover:bg-black/10 hover:text-current"
+              className="h-auto min-h-11 rounded-xl border border-[#d1d5db] bg-white text-wrap text-[#30333d] shadow-sm hover:bg-[#f5f6f8] hover:text-[#30333d]"
               disabled={deleting}
               onClick={() => dialog.current?.close()}
             >
-              Cancel
+              Keep My Account
             </Button>
             <Button
               type="submit"
               variant="destructive"
+              className="h-auto min-h-11 rounded-xl border border-[#b81833] bg-linear-to-b from-[#ce2844] to-[#bf1835] text-wrap text-white shadow-sm hover:from-[#bb203a] hover:to-[#a9152f]"
               disabled={!confirmed || deleting}
             >
-              {deleting ? "Deleting…" : "Delete account"}
+              {deleting ? "Deleting…" : "Delete Account"}
             </Button>
           </div>
         </form>
