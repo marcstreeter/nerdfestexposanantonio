@@ -1,0 +1,21 @@
+---
+import PreviewLayout from "@components/review-b/PreviewLayout.astro";
+import { buttonVariants } from "@/components/ui/shadcn/button";
+import { siteBase } from "@/lib/site-routes";
+---
+
+<PreviewLayout title="Account Deleted" noindex>
+  <div class="wrap retro-interior">
+    <header class="retro-page-heading">
+      <h1>Your account has been deleted</h1>
+      <div class="retro-actions">
+        <a
+          href={`${siteBase}/`}
+          class={buttonVariants({ className: "retro-button" })}
+        >
+          Return to the homepage
+        </a>
+      </div>
+    </header>
+  </div>
+</PreviewLayout>

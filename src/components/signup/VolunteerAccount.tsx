@@ -21,6 +21,7 @@ import {
 } from "@/lib/volunteer-auth";
 import { rsvpStore, type RSVP } from "@/stores/rsvp";
 import ContactForm from "./ContactForm";
+import DeleteAccount from "./DeleteAccount";
 import SaveButton, { useSaveStatus } from "./SaveButton";
 import {
   normalizeVolunteerRoleId,
@@ -548,6 +549,34 @@ export default function VolunteerAccount({
                 </form>
               ))}
           </div>
+          {!signupPage &&
+            typeof user.profile.email === "string" &&
+            user.profile.email && (
+              <DeleteAccount
+                email={user.profile.email}
+                disabled={savingContact || working}
+                deleteAccount={async (confirmation) => {
+                  const session = sessionRef.current;
+                  if (!session) throw new Error("Session unavailable");
+                  const response = await accountRequest(
+                    session,
+                    "account-delete",
+                    {
+                      confirmation,
+                    },
+                  );
+                  if (response.status === 400)
+                    throw new Error(
+                      "Use the email address you sign in with. If it changed, sign in again.",
+                    );
+                  if (!response.ok || (await response.json()).deleted !== true)
+                    throw new Error(
+                      "We couldn’t confirm the deletion. Please try again.",
+                    );
+                  await signOutVolunteer(session, true);
+                }}
+              />
+            )}
         </>
       ) : (
         <section className="relative isolate grid min-h-80 place-items-center overflow-hidden rounded-2xl border border-[#797095]/45 px-4 py-10">

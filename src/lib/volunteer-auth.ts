@@ -25,18 +25,27 @@ export function createVolunteerSession() {
   }));
 }
 
-export async function signOutVolunteer(session = createVolunteerSession()) {
-  endVolunteerSession();
-  rsvpStore.getState().resetRsvp();
+export const accountDeletedPath = `${siteBase}/account/deleted/`;
+export const accountDeletedKey = "volunteer-account-deleted";
+
+export async function signOutVolunteer(
+  session = createVolunteerSession(),
+  accountDeleted = false,
+) {
   try {
+    endVolunteerSession();
+    rsvpStore.getState().resetRsvp();
     await session.removeUser();
     const metadata = await session.metadataService.getMetadata();
     const logout = new URL("/logout", metadata.authorization_endpoint);
     logout.searchParams.set("client_id", session.settings.client_id);
     logout.searchParams.set("logout_uri", session.settings.redirect_uri);
+    if (accountDeleted) sessionStorage.setItem(accountDeletedKey, "true");
     window.location.replace(logout);
   } catch {
-    window.location.replace(`${siteBase}/`);
+    window.location.replace(
+      accountDeleted ? accountDeletedPath : `${siteBase}/`,
+    );
   }
 }
 
