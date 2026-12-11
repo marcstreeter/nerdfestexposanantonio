@@ -116,41 +116,13 @@
 }
 
 @media (width < 40rem) {
-  .signup-family-notice {
-    --agree-width: 4.5rem;
-    --agree-height: 2.75rem;
-    --notice-padding-block: 0.65rem;
-    --notice-padding-inline: 0.85rem;
-    position: relative;
-    padding: var(--notice-padding-block) var(--notice-padding-inline);
-  }
-
   .signup-family-notice:not([hidden]) {
-    display: block;
-  }
-
-  .signup-family-notice-tail {
-    display: inline-flex;
-    align-items: center;
-    vertical-align: bottom;
-    white-space: nowrap;
-  }
-
-  /* Reserve the button's space on the final line only. */
-  .signup-family-notice-tail::after {
-    display: inline-block;
-    width: calc(var(--agree-width) + 0.65rem);
-    height: var(--agree-height);
-    content: "";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
   }
 
   .signup-family-notice button {
-    position: absolute;
-    inset-inline-end: var(--notice-padding-inline);
-    inset-block-end: var(--notice-padding-block);
-    width: var(--agree-width);
-    height: var(--agree-height);
-    padding: 0;
+    justify-self: end;
   }
 }
 
