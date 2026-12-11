@@ -22,6 +22,16 @@ export function getReservationId() {
   return null;
 }
 
+export function clearReservationStorage() {
+  try {
+    localStorage.removeItem(storageKey);
+    localStorage.removeItem("rsvp-storage");
+    localStorage.removeItem("unique-storage");
+  } catch {
+    // Account deletion can finish when local storage is unavailable.
+  }
+}
+
 export function saveReservationId(id: string) {
   try {
     localStorage.setItem(storageKey, id);

@@ -1,5 +1,6 @@
 import { siteBase } from "@/lib/site-routes";
 import { rsvpStore } from "@/stores/rsvp";
+import { clearReservationStorage } from "@/stores/uuid";
 import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
 
 const authority = import.meta.env.PUBLIC_COGNITO_ISSUER;
@@ -25,27 +26,26 @@ export function createVolunteerSession() {
   }));
 }
 
-export const accountDeletedPath = `${siteBase}/account/deleted/`;
-export const accountDeletedKey = "volunteer-account-deleted";
-
 export async function signOutVolunteer(
   session = createVolunteerSession(),
   accountDeleted = false,
 ) {
   try {
-    endVolunteerSession();
+    endVolunteerSession(accountDeleted);
+    if (accountDeleted) {
+      clearReservationStorage();
+      clearDeletedAccountStorage(session);
+      rsvpStore.setState({ hasVolunteerSignup: false });
+    }
     rsvpStore.getState().resetRsvp();
     await session.removeUser();
     const metadata = await session.metadataService.getMetadata();
     const logout = new URL("/logout", metadata.authorization_endpoint);
     logout.searchParams.set("client_id", session.settings.client_id);
     logout.searchParams.set("logout_uri", session.settings.redirect_uri);
-    if (accountDeleted) sessionStorage.setItem(accountDeletedKey, "true");
     window.location.replace(logout);
   } catch {
-    window.location.replace(
-      accountDeleted ? accountDeletedPath : `${siteBase}/`,
-    );
+    window.location.replace(`${siteBase}/`);
   }
 }
 
@@ -84,6 +84,29 @@ export function volunteerReturnUrl(value: unknown) {
 export const volunteerCachePrefix = "nerd-fest:volunteer-details:";
 const cacheGenerationKey = "nerd-fest:volunteer-cache-generation";
 
+function clearDeletedAccountStorage(session: UserManager) {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith("oidc.")) continue;
+      // The OIDC store can also contain sign-in state for other clients on this origin.
+      try {
+        const state = JSON.parse(localStorage.getItem(key) ?? "null");
+        if (
+          state?.authority === session.settings.authority &&
+          state.client_id === session.settings.client_id &&
+          state.redirect_uri === session.settings.redirect_uri
+        ) {
+          localStorage.removeItem(key);
+        }
+      } catch {
+        // Leave entries that cannot be identified as this site's sign-in state.
+      }
+    }
+  } catch {
+    // Account deletion can finish when local storage is unavailable.
+  }
+}
+
 export function volunteerCacheGeneration() {
   try {
     return localStorage.getItem(cacheGenerationKey);
@@ -92,9 +115,10 @@ export function volunteerCacheGeneration() {
   }
 }
 
-export function clearVolunteerCache() {
+export function clearVolunteerCache(accountDeleted = false) {
   try {
-    localStorage.setItem(cacheGenerationKey, crypto.randomUUID());
+    if (accountDeleted) localStorage.removeItem(cacheGenerationKey);
+    else localStorage.setItem(cacheGenerationKey, crypto.randomUUID());
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith(volunteerCachePrefix)) localStorage.removeItem(key);
     }
@@ -135,8 +159,8 @@ export function volunteerSessionDeadline(user: User) {
   return deadline;
 }
 
-export function endVolunteerSession() {
+export function endVolunteerSession(accountDeleted = false) {
   sessionStorage.removeItem(sessionDeadlineKey);
   clearAdminUsersCache();
-  clearVolunteerCache();
+  clearVolunteerCache(accountDeleted);
 }

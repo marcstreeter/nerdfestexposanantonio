@@ -579,6 +579,7 @@ export default function VolunteerAccount({
                       throw new Error(
                         "We couldn’t confirm the deletion. Please try again.",
                       );
+                    clearAccount();
                     await signOutVolunteer(session, true);
                   }}
                 />

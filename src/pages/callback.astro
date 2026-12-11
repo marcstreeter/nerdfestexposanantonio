@@ -26,8 +26,6 @@ const accountPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/account/`;
 <script>
   import { siteBase } from "@/lib/site-routes";
   import {
-    accountDeletedKey,
-    accountDeletedPath,
     startVolunteerSession,
     createVolunteerSession,
     volunteerAccountsEnabled,
@@ -44,9 +42,7 @@ const accountPath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/account/`;
         startVolunteerSession();
         window.location.replace(volunteerReturnUrl(user.state));
       } else {
-        const deleted = sessionStorage.getItem(accountDeletedKey);
-        sessionStorage.removeItem(accountDeletedKey);
-        window.location.replace(deleted ? accountDeletedPath : `${siteBase}/`);
+        window.location.replace(`${siteBase}/`);
       }
     } catch {
       const status = document.getElementById("callback-status");
