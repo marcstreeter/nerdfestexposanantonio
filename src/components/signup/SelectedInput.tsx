@@ -50,7 +50,7 @@ export default function Select({
         }}
         required={required}
         options={[
-          { value: "", label: "Select an option", disabled: true },
+          { value: "", label: "Select an option", disabled: required },
           ...choices,
         ]}
       />
