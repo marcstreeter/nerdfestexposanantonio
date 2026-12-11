@@ -1,4 +1,4 @@
-# NERD FEST + EXPO
+# Nerd Fest Expo
 
 Meant to be updated such that it will rebuild and redeploy automatically.
 

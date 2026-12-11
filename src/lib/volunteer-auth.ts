@@ -49,10 +49,6 @@ export function volunteerReturnUrl(value: unknown) {
     if (url.origin !== fallback.origin) return fallback;
 
     const path = url.pathname.replace(/\/$/, "");
-    if (path === `${siteBase}/volunteer/account`) {
-      url.pathname = `${siteBase}/account/`;
-      return url;
-    }
     const destinations = [
       "/",
       "/events/",
