@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { mobile = false } = Astro.props;
-const account = `${homeUrl}volunteer/account/`;
+const account = `${homeUrl}account/`;
 const current = Astro.url.pathname.replace(/\/$/, "") === account.slice(0, -1);
 ---
 

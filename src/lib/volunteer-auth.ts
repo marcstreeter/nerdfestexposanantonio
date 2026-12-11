@@ -41,10 +41,7 @@ export async function signOutVolunteer(session = createVolunteerSession()) {
 }
 
 export function volunteerReturnUrl(value: unknown) {
-  const fallback = new URL(
-    `${siteBase}/volunteer/account/`,
-    window.location.origin,
-  );
+  const fallback = new URL(`${siteBase}/account/`, window.location.origin);
   if (typeof value !== "string" || !value.startsWith("/")) return fallback;
 
   try {
@@ -52,12 +49,16 @@ export function volunteerReturnUrl(value: unknown) {
     if (url.origin !== fallback.origin) return fallback;
 
     const path = url.pathname.replace(/\/$/, "");
+    if (path === `${siteBase}/volunteer/account`) {
+      url.pathname = `${siteBase}/account/`;
+      return url;
+    }
     const destinations = [
       "/",
       "/events/",
       "/about/",
       "/volunteer/",
-      "/volunteer/account/",
+      "/account/",
       "/admin/volunteers/",
       "/admin/users/",
       "/admin/deletion-requests/",
