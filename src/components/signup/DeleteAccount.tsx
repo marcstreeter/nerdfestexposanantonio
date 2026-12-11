@@ -21,11 +21,11 @@ export default function DeleteAccount({
   const confirmed = confirmation === phrase;
 
   return (
-    <section className="mt-6 flex items-center justify-between gap-4 border-t border-current/25 py-4">
-      <h2 className="text-lg font-bold">Delete Account</h2>
+    <>
       <Button
         type="button"
         variant="destructive"
+        className="min-h-12"
         disabled={disabled || deleting}
         onClick={() => {
           setConfirmation("");
@@ -39,6 +39,18 @@ export default function DeleteAccount({
         ref={dialog}
         aria-labelledby={title}
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-current/25 bg-[#fff0c4] p-5 text-[#25132d] shadow-xl select-none backdrop:bg-black/60"
+        onClick={(event) => {
+          const modal = event.currentTarget;
+          if (deleting || event.target !== modal) return;
+          const { left, right, top, bottom } = modal.getBoundingClientRect();
+          if (
+            event.clientX < left ||
+            event.clientX > right ||
+            event.clientY < top ||
+            event.clientY > bottom
+          )
+            modal.close();
+        }}
         onCancel={(event) => {
           if (deleting) event.preventDefault();
         }}
@@ -103,6 +115,6 @@ export default function DeleteAccount({
           </div>
         </form>
       </dialog>
-    </section>
+    </>
   );
 }

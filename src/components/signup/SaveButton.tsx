@@ -23,14 +23,16 @@ export default function SaveButton({
   status,
   label,
   disabled,
+  form,
 }: {
   status: SaveStatus;
   label: string;
   disabled?: boolean;
+  form?: string;
 }) {
   return (
     <>
-      <Button type="submit" disabled={disabled || isBusy(status)}>
+      <Button type="submit" form={form} disabled={disabled || isBusy(status)}>
         {status === "saving" ? (
           <span>
             Saving
