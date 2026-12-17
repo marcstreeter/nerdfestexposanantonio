@@ -70,6 +70,7 @@ jobs:
         env:
           PUBLIC_COGNITO_ISSUER: ${{ vars.PUBLIC_COGNITO_ISSUER }}
           PUBLIC_COGNITO_CLIENT_ID: ${{ vars.PUBLIC_COGNITO_CLIENT_ID }}
+          PUBLIC_RSVP_ENDPOINT: ${{ vars.PUBLIC_RSVP_ENDPOINT }}
         run: |
           ${{ steps.detect-package-manager.outputs.runner }} astro build \
             --site "${{ steps.pages.outputs.origin }}" \
