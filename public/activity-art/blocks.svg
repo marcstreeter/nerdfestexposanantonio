@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#006ea2" stop-opacity=".88"/>
+      <stop offset=".62" stop-color="#006ea2" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#006ea2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop stop-color="#02041d"/>
+      <stop offset=".7" stop-color="#04031b" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#04031b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="redTop" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#ffc987"/>
+      <stop offset="25%" stop-color="#ff5539"/>
+      <stop offset="100%" stop-color="#ff1a1d"/>
+    </linearGradient>
+    <linearGradient id="redFront" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#ff5539"/>
+      <stop offset="36%" stop-color="#ff1a1d"/>
+      <stop offset="100%" stop-color="#f30021"/>
+    </linearGradient>
+    <linearGradient id="redSide" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#b90323"/>
+      <stop offset="100%" stop-color="#60002e"/>
+    </linearGradient>
+    <linearGradient id="redStud">
+      <stop offset="0%" stop-color="#ff1a1d"/>
+      <stop offset="28%" stop-color="#f30021"/>
+      <stop offset="87%" stop-color="#60002e"/>
+      <stop offset="100%" stop-color="#b90323"/>
+    </linearGradient>
+    <linearGradient id="jadeTop" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#b3ff9f"/>
+      <stop offset="25%" stop-color="#34f878"/>
+      <stop offset="100%" stop-color="#00ce57"/>
+    </linearGradient>
+    <linearGradient id="jadeFront" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#34f878"/>
+      <stop offset="36%" stop-color="#00ce57"/>
+      <stop offset="100%" stop-color="#08a352"/>
+    </linearGradient>
+    <linearGradient id="jadeSide" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#00865e"/>
+      <stop offset="100%" stop-color="#003852"/>
+    </linearGradient>
+    <linearGradient id="jadeStud">
+      <stop offset="0%" stop-color="#00ce57"/>
+      <stop offset="28%" stop-color="#08a352"/>
+      <stop offset="87%" stop-color="#003852"/>
+      <stop offset="100%" stop-color="#00865e"/>
+    </linearGradient>
+    <linearGradient id="goldTop" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#fff9a2"/>
+      <stop offset="25%" stop-color="#ffed31"/>
+      <stop offset="100%" stop-color="#ffba00"/>
+    </linearGradient>
+    <linearGradient id="goldFront" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#ffed31"/>
+      <stop offset="36%" stop-color="#ffba00"/>
+      <stop offset="100%" stop-color="#fd9200"/>
+    </linearGradient>
+    <linearGradient id="goldSide" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#fb6704"/>
+      <stop offset="100%" stop-color="#be220d"/>
+    </linearGradient>
+    <linearGradient id="goldStud">
+      <stop offset="0%" stop-color="#ffba00"/>
+      <stop offset="28%" stop-color="#fd9200"/>
+      <stop offset="87%" stop-color="#be220d"/>
+      <stop offset="100%" stop-color="#fb6704"/>
+    </linearGradient>
+    <linearGradient id="blueTop" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#a7ffff"/>
+      <stop offset="25%" stop-color="#11cdff"/>
+      <stop offset="100%" stop-color="#168aff"/>
+    </linearGradient>
+    <linearGradient id="blueFront" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#11cdff"/>
+      <stop offset="36%" stop-color="#168aff"/>
+      <stop offset="100%" stop-color="#0850e7"/>
+    </linearGradient>
+    <linearGradient id="blueSide" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#0537c3"/>
+      <stop offset="100%" stop-color="#0c1066"/>
+    </linearGradient>
+    <linearGradient id="blueStud">
+      <stop offset="0%" stop-color="#168aff"/>
+      <stop offset="28%" stop-color="#0850e7"/>
+      <stop offset="87%" stop-color="#0c1066"/>
+      <stop offset="100%" stop-color="#0537c3"/>
+    </linearGradient>
+    <g id="red-stud">
+      <ellipse cx=".5" cy="0" rx="5.4" ry="3.1" fill="#60002e" opacity=".6"/>
+      <path fill="url(#redStud)" d="M-5-4H5V0A5 2.6 0 0 1-5 0Z"/>
+      <ellipse cy="-4" rx="5" ry="2.6" fill="url(#redTop)" stroke="#ff1a1d" stroke-width=".65"/>
+      <path stroke="#ffc987" stroke-width=".95" d="M-4-4.5q1-1.6 4-1.6"/>
+    </g>
+    <g id="red">
+      <path fill="#070827" stroke="#040722" stroke-width="2.6" d="M-24.5 0 0-12.4 24.5 0v21L0 33.4-24.5 21Z"/>
+      <path fill="url(#redFront)" d="M-24.5 0 0 12.4v21L-24.5 21Z"/>
+      <path fill="url(#redSide)" d="M0 12.4 24.5 0v21L0 33.4Z"/>
+      <path fill="url(#redTop)" d="M-24.5 0 0-12.4 24.5 0 0 12.4Z"/>
+      <path stroke="#ffc987" stroke-width="1.1" d="M-24 0 0 12.4 24 0M0 12.4v19"/>
+      <path stroke="#ff1a1d" d="M23 3v16L3 29" opacity=".4"/>
+      <use href="#red-stud" y="-6.2"/>
+      <use href="#red-stud" x="-12.25"/>
+      <use href="#red-stud" x="12.25"/>
+      <use href="#red-stud" y="6.2"/>
+    </g>
+    <g id="jade-stud">
+      <ellipse cx=".5" cy="0" rx="5.4" ry="3.1" fill="#003852" opacity=".6"/>
+      <path fill="url(#jadeStud)" d="M-5-4H5V0A5 2.6 0 0 1-5 0Z"/>
+      <ellipse cy="-4" rx="5" ry="2.6" fill="url(#jadeTop)" stroke="#00ce57" stroke-width=".65"/>
+      <path stroke="#b3ff9f" stroke-width=".95" d="M-4-4.5q1-1.6 4-1.6"/>
+    </g>
+    <g id="jade">
+      <path fill="#070827" stroke="#040722" stroke-width="2.6" d="M-24.5 0 0-12.4 24.5 0v21L0 33.4-24.5 21Z"/>
+      <path fill="url(#jadeFront)" d="M-24.5 0 0 12.4v21L-24.5 21Z"/>
+      <path fill="url(#jadeSide)" d="M0 12.4 24.5 0v21L0 33.4Z"/>
+      <path fill="url(#jadeTop)" d="M-24.5 0 0-12.4 24.5 0 0 12.4Z"/>
+      <path stroke="#b3ff9f" stroke-width="1.1" d="M-24 0 0 12.4 24 0M0 12.4v19"/>
+      <path stroke="#00ce57" d="M23 3v16L3 29" opacity=".4"/>
+      <use href="#jade-stud" y="-6.2"/>
+      <use href="#jade-stud" x="-12.25"/>
+      <use href="#jade-stud" x="12.25"/>
+      <use href="#jade-stud" y="6.2"/>
+    </g>
+    <g id="gold-stud">
+      <ellipse cx=".5" cy="0" rx="5.4" ry="3.1" fill="#be220d" opacity=".6"/>
+      <path fill="url(#goldStud)" d="M-5-4H5V0A5 2.6 0 0 1-5 0Z"/>
+      <ellipse cy="-4" rx="5" ry="2.6" fill="url(#goldTop)" stroke="#ffba00" stroke-width=".65"/>
+      <path stroke="#fff9a2" stroke-width=".95" d="M-4-4.5q1-1.6 4-1.6"/>
+    </g>
+    <g id="gold">
+      <path fill="#070827" stroke="#040722" stroke-width="2.6" d="M-24.5 0 0-12.4 24.5 0v21L0 33.4-24.5 21Z"/>
+      <path fill="url(#goldFront)" d="M-24.5 0 0 12.4v21L-24.5 21Z"/>
+      <path fill="url(#goldSide)" d="M0 12.4 24.5 0v21L0 33.4Z"/>
+      <path fill="url(#goldTop)" d="M-24.5 0 0-12.4 24.5 0 0 12.4Z"/>
+      <path stroke="#fff9a2" stroke-width="1.1" d="M-24 0 0 12.4 24 0M0 12.4v19"/>
+      <path stroke="#ffba00" d="M23 3v16L3 29" opacity=".4"/>
+      <use href="#gold-stud" y="-6.2"/>
+      <use href="#gold-stud" x="-12.25"/>
+      <use href="#gold-stud" x="12.25"/>
+      <use href="#gold-stud" y="6.2"/>
+    </g>
+    <g id="blue-stud">
+      <ellipse cx=".5" cy="0" rx="5.4" ry="3.1" fill="#0c1066" opacity=".6"/>
+      <path fill="url(#blueStud)" d="M-5-4H5V0A5 2.6 0 0 1-5 0Z"/>
+      <ellipse cy="-4" rx="5" ry="2.6" fill="url(#blueTop)" stroke="#168aff" stroke-width=".65"/>
+      <path stroke="#a7ffff" stroke-width=".95" d="M-4-4.5q1-1.6 4-1.6"/>
+    </g>
+    <g id="blue">
+      <path fill="#070827" stroke="#040722" stroke-width="2.6" d="M-24.5 0 0-12.4 24.5 0v21L0 33.4-24.5 21Z"/>
+      <path fill="url(#blueFront)" d="M-24.5 0 0 12.4v21L-24.5 21Z"/>
+      <path fill="url(#blueSide)" d="M0 12.4 24.5 0v21L0 33.4Z"/>
+      <path fill="url(#blueTop)" d="M-24.5 0 0-12.4 24.5 0 0 12.4Z"/>
+      <path stroke="#a7ffff" stroke-width="1.1" d="M-24 0 0 12.4 24 0M0 12.4v19"/>
+      <path stroke="#168aff" d="M23 3v16L3 29" opacity=".4"/>
+      <use href="#blue-stud" y="-6.2"/>
+      <use href="#blue-stud" x="-12.25"/>
+      <use href="#blue-stud" x="12.25"/>
+      <use href="#blue-stud" y="6.2"/>
+    </g>
+  </defs>
+  <circle cx="55" cy="55" r="55" fill="url(#aura)"/>
+  <path fill="#63ffc3" opacity=".76" d="M12 29h2v2h-2zM85 9h1.5v1.5H85zM98 72h2v2h-2zM16 90h1.5v1.5H16zM100 35h1.5v1.5H100zM31 12h1v1h-1zM7 60h1.5v1.5H7zM93 88h1.5v1.5H93z"/>
+  <path fill="#63ffc3" d="m19 14 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm73 6 .8 3.2 3.2.8-3.2.8L92 28l-.8-3.2L88 24l3.2-.8zM10 74l.7 2.3 2.3.7-2.3.7L10 80l-.7-2.3L7 77l2.3-.7z"/>
+  <ellipse cx="55" cy="97" rx="50" ry="10" fill="url(#contact)"/>
+  <use href="#jade" x="30.5" y="57"/>
+  <use href="#jade" x="79.5" y="57"/>
+  <use href="#red" x="55" y="69.4"/>
+  <use href="#red" x="42.75" y="29.8"/>
+  <use href="#blue" x="79.5" y="36"/>
+  <use href="#gold" x="55" y="48.4"/>
+  <path fill="white" d="m55 55 1.1 4.9L61 61l-4.9 1.1L55 67l-1.1-4.9L49 61l4.9-1.1Z"/>
+</svg>

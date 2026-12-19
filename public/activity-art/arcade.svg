@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#5b28fe" stop-opacity=".88"/>
+      <stop offset=".62" stop-color="#5b28fe" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#5b28fe" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop stop-color="#02041d"/>
+      <stop offset=".7" stop-color="#04031b" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#04031b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="deck" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#b9baff"/>
+      <stop offset="21%" stop-color="#8758ff"/>
+      <stop offset="49%" stop-color="#314ae4"/>
+      <stop offset="80%" stop-color="#133cc1"/>
+      <stop offset="100%" stop-color="#0ccaff"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5261e8"/>
+      <stop offset="30%" stop-color="#242289"/>
+      <stop offset="100%" stop-color="#13083b"/>
+    </linearGradient>
+    <linearGradient id="side" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#126def"/>
+      <stop offset="40%" stop-color="#0a237c"/>
+      <stop offset="100%" stop-color="#080f41"/>
+    </linearGradient>
+    <linearGradient id="pole">
+      <stop offset="0%" stop-color="#533abe"/>
+      <stop offset="20%" stop-color="#fccfff"/>
+      <stop offset="36%" stop-color="#91a7ff"/>
+      <stop offset="55%" stop-color="#191254"/>
+      <stop offset="81%" stop-color="#07072f"/>
+      <stop offset="100%" stop-color="#49beff"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="30%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#ffc7a1"/>
+      <stop offset="22%" stop-color="#ff5543"/>
+      <stop offset="54%" stop-color="#ff002a"/>
+      <stop offset="73%" stop-color="#c20032"/>
+      <stop offset="89%" stop-color="#750025"/>
+      <stop offset="100%" stop-color="#240020"/>
+    </radialGradient>
+    <linearGradient id="button" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffbd6c"/>
+      <stop offset="38%" stop-color="#ff5129"/>
+      <stop offset="100%" stop-color="#ff0736"/>
+    </linearGradient>
+    <linearGradient id="rubber" x2="0" y2="1">
+      <stop offset="0%" stop-color="#604ed1"/>
+      <stop offset="30%" stop-color="#22184f"/>
+      <stop offset="100%" stop-color="#070824"/>
+    </linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="55" fill="url(#aura)"/>
+  <path fill="#a8aaff" opacity=".76" d="M12 29h2v2h-2zM85 9h1.5v1.5H85zM98 72h2v2h-2zM16 90h1.5v1.5H16zM100 35h1.5v1.5H100zM31 12h1v1h-1zM7 60h1.5v1.5H7zM93 88h1.5v1.5H93z"/>
+  <path fill="#a8aaff" d="m19 14 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm73 6 .8 3.2 3.2.8-3.2.8L92 28l-.8-3.2L88 24l3.2-.8zM10 74l.7 2.3 2.3.7-2.3.7L10 80l-.7-2.3L7 77l2.3-.7z"/>
+  <ellipse cx="55" cy="97" rx="50" ry="10" fill="url(#contact)"/>
+  <path fill="#05051e" stroke="#05051e" stroke-width="4" d="m6 68 56-18 41 15v19l-52 19L6 87Z"/>
+  <path fill="url(#edge)" stroke="#ac76ff" d="m6 68 45 16v19L6 87Z"/>
+  <path fill="url(#side)" stroke="#0d86ff" d="m51 84 52-19v19l-52 19Z"/>
+  <path fill="url(#deck)" stroke="#87faff" stroke-width="1.5" d="m6 68 56-18 41 15-52 19Z"/>
+  <path stroke="#fff6ff" stroke-width="1.7" d="M12 66 6 68l45 16 8-3"/>
+  <path stroke="#050733" stroke-width="2" d="m7 84 44 16 51-19"/>
+  <path stroke="#ca8cff" d="M9 73v8l13 5"/>
+  <path stroke="#3b76ff" d="m55 96 42-15"/>
+  <path fill="#140d4d" d="m75 82 3-1v5l-3 1zm5-2 3-1v5l-3 1zm5-2 3-1v5l-3 1z"/>
+  <ellipse cx="38" cy="66" rx="17" ry="7.5" fill="#100937" stroke="#73faff"/>
+  <ellipse cx="38" cy="64" rx="14" ry="6" fill="url(#rubber)" stroke="#9576ff"/>
+  <ellipse cx="38" cy="62.5" rx="10" ry="4.5" fill="#09062c" stroke="#37247a"/>
+  <path fill="url(#pole)" stroke="#08042c" stroke-width="2.3" d="M32.5 26h11v36q-5 4-11 0Z"/>
+  <path stroke="#fff4ff" stroke-width="1.6" d="M35 44v15"/>
+  <circle cx="38" cy="25" r="19" stroke="#0a031f" stroke-width="3" fill="url(#ball)"/>
+  <path stroke="#ff9d80" stroke-width="1.5" d="M20.5 25A17.5 17.5 0 0 1 44 8.5"/>
+  <path stroke="#ff1252" stroke-width="1.6" d="M52 28a15 15 0 0 1-15 12"/>
+  <ellipse cx="31.5" cy="16" rx="5.5" ry="3.6" fill="#fff9e9" transform="rotate(-36 31.5 16)"/>
+  <circle fill="white" cx="25" cy="22" r="1.6"/>
+  <g id="red-button">
+    <ellipse cx="80" cy="63" rx="13" ry="6.7" fill="#0b0623" stroke="#8a80fb"/>
+    <path d="M69 57h22v5c0 7-22 7-22 0Z" fill="#ad002a" stroke="#2c0328" stroke-width="1.7"/>
+    <path fill="#ff1842" d="M70 58h6v7l-6-2Z"/>
+    <ellipse cx="80" cy="57" rx="11.1" ry="5.5" fill="url(#button)" stroke="#5b042f"/>
+    <path stroke="#fff6c3" stroke-width="1.6" d="M72 56q3-3 8-3"/>
+  </g>
+  <use href="#red-button" transform="translate(-4 21) scale(.84)"/>
+  <ellipse cx="51" cy="78" rx="4.5" ry="2.2" fill="#03172e" stroke="#007db8"/>
+  <ellipse cx="51" cy="77.5" rx="3.3" ry="1.4" fill="#39ffdb"/>
+</svg>

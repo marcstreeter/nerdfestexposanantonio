@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#fb147b" stop-opacity=".88"/>
+      <stop offset=".62" stop-color="#fb147b" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#fb147b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop stop-color="#02041d"/>
+      <stop offset=".7" stop-color="#04031b" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#04031b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="chrome">
+      <stop offset="0%" stop-color="#ff8032"/>
+      <stop offset="9%" stop-color="#fff5bc"/>
+      <stop offset="20%" stop-color="#ffadcf"/>
+      <stop offset="39%" stop-color="#ff61bd"/>
+      <stop offset="58%" stop-color="#e62497"/>
+      <stop offset="77%" stop-color="#5e0e71"/>
+      <stop offset="91%" stop-color="#240740"/>
+      <stop offset="100%" stop-color="#ff7943"/>
+    </linearGradient>
+    <linearGradient id="stand">
+      <stop offset="0%" stop-color="#ff6f74"/>
+      <stop offset="14%" stop-color="#fff7bc"/>
+      <stop offset="33%" stop-color="#ff72bc"/>
+      <stop offset="52%" stop-color="#9a126d"/>
+      <stop offset="75%" stop-color="#2b0b44"/>
+      <stop offset="89%" stop-color="#13042d"/>
+      <stop offset="100%" stop-color="#ff7954"/>
+    </linearGradient>
+    <linearGradient id="base" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffedb5"/>
+      <stop offset="28%" stop-color="#ff4eaa"/>
+      <stop offset="46%" stop-color="#a0106e"/>
+      <stop offset="79%" stop-color="#260632"/>
+      <stop offset="100%" stop-color="#0c0525"/>
+    </linearGradient>
+    <linearGradient id="slot" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050622"/>
+      <stop offset="70%" stop-color="#260c34"/>
+      <stop offset="100%" stop-color="#85205b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="55" fill="url(#aura)"/>
+  <path fill="#ff81ca" opacity=".76" d="M12 29h2v2h-2zM85 9h1.5v1.5H85zM98 72h2v2h-2zM16 90h1.5v1.5H16zM100 35h1.5v1.5H100zM31 12h1v1h-1zM7 60h1.5v1.5H7zM93 88h1.5v1.5H93z"/>
+  <path fill="#ff81ca" d="m19 14 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm73 6 .8 3.2 3.2.8-3.2.8L92 28l-.8-3.2L88 24l3.2-.8zM10 74l.7 2.3 2.3.7-2.3.7L10 80l-.7-2.3L7 77l2.3-.7z"/>
+  <ellipse cx="55" cy="97" rx="50" ry="10" fill="url(#contact)"/>
+  <g stroke="#ff639f">
+    <path opacity=".5" d="M3 52h22m60 0h22M14 34l12 4m58 0 12-4M13 71l12-5m60 0 12 5"/>
+    <path stroke-width="2" d="M7 50v4m5-7v10m5-16v22m5-17v12m66-12v12m5-17v22m5-16v10m5-7v4"/>
+  </g>
+  <path fill="url(#base)" stroke="#190525" stroke-width="2.5" d="M31 97q1-6 19-7h10q18 1 19 7v4q-24 5-48 0Z"/>
+  <path stroke="#ffb783" stroke-width="1.4" d="M32 97q16 3 45 0"/>
+  <path fill="url(#stand)" stroke="#230626" stroke-width="2" d="M48 77h14v15l5 3q-12 3-24 0l5-3Z"/>
+  <path fill="url(#stand)" stroke="#130525" stroke-width="2.5" d="M25 47h8v9a22 20 0 0 0 44 0v-9h8v9a30 27 0 0 1-60 0Z"/>
+  <path stroke="#ffb85a" stroke-width="1.7" d="M26 49v9q2 20 25 24m32-33v10q-1 8-8 14"/>
+  <path stroke="#ffeebe" d="M30 53v6q3 14 16 17"/>
+  <rect x="33" y="6" width="44" height="65" rx="21" stroke="#230424" stroke-width="3.5" fill="url(#chrome)"/>
+  <rect x="33.5" y="6.5" width="43" height="64" rx="20.5" stroke="#ffb377" stroke-width="1.5"/>
+  <g stroke="#170523" stroke-width="3.4">
+    <path d="M40 21q1-4 4-7m2 6 3-9m4.5 9 .5-10m6 10-1-10m7 10-2-8m7 9-2-5"/>
+    <path d="M40 57q1 3 4 6m2-6 3 8m4.5-8 .5 9m6-9-1 9m7-9-2 7m7-8-2 5"/>
+  </g>
+  <g id="grille">
+    <rect x="34" y="24" width="42" height="5.2" rx="2.6" fill="url(#slot)"/>
+    <path stroke="#ffdcaf" d="M36 29.5h17"/>
+  </g>
+  <use href="#grille" y="8"/><use href="#grille" y="16"/><use href="#grille" y="24"/>
+  <rect x="45" y="22" width="5.5" height="34" rx="2" fill="url(#chrome)"/>
+  <path stroke="#fffad6" stroke-width="1.5" d="M35 25q3-16 18-17M46 25v25"/>
+  <path fill="#fffce6" d="m39 9 1.4 6.6L47 17l-6.6 1.4L39 25l-1.4-6.6L31 17l6.6-1.4Z"/>
+</svg>

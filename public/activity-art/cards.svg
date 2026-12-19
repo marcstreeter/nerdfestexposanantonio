@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#a22dff" stop-opacity=".88"/>
+      <stop offset=".62" stop-color="#a22dff" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#a22dff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop stop-color="#02041d"/>
+      <stop offset=".7" stop-color="#04031b" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#04031b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#fffbc6"/>
+      <stop offset="15%" stop-color="#ffbd00"/>
+      <stop offset="33%" stop-color="#ff8a19"/>
+      <stop offset="48%" stop-color="#fff887"/>
+      <stop offset="66%" stop-color="#ffae12"/>
+      <stop offset="87%" stop-color="#f66e0c"/>
+      <stop offset="100%" stop-color="#f74023"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#acffff"/>
+      <stop offset="29%" stop-color="#1db9f7"/>
+      <stop offset="56%" stop-color="#1763f6"/>
+      <stop offset="100%" stop-color="#0e2483"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#ff8425"/>
+      <stop offset="23%" stop-color="#fb155a"/>
+      <stop offset="65%" stop-color="#6a083d"/>
+      <stop offset="100%" stop-color="#260633"/>
+    </linearGradient>
+    <linearGradient id="sky" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#170b42"/>
+      <stop offset="25%" stop-color="#234ea6"/>
+      <stop offset="48%" stop-color="#36ffff"/>
+      <stop offset="76%" stop-color="#42147c"/>
+      <stop offset="100%" stop-color="#19032a"/>
+    </linearGradient>
+    <linearGradient id="magic" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#24125d"/>
+      <stop offset="24%" stop-color="#6018a6"/>
+      <stop offset="54%" stop-color="#190b44"/>
+      <stop offset="70%" stop-color="#360d86"/>
+      <stop offset="100%" stop-color="#b127c0"/>
+    </linearGradient>
+    <linearGradient id="jewel" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#fffdcb"/>
+      <stop offset="27%" stop-color="#ffb129"/>
+      <stop offset="44%" stop-color="#ff6915"/>
+      <stop offset="71%" stop-color="#ed0946"/>
+      <stop offset="100%" stop-color="#99166a"/>
+    </linearGradient>
+    <linearGradient id="foil" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#fffce0"/>
+      <stop offset="16%" stop-color="#ffffff"/>
+      <stop offset="44%" stop-color="#21edff"/>
+      <stop offset="72%" stop-color="#2b56ed"/>
+      <stop offset="100%" stop-color="#582381"/>
+    </linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="55" fill="url(#aura)"/>
+  <path fill="#f99bff" opacity=".76" d="M12 29h2v2h-2zM85 9h1.5v1.5H85zM98 72h2v2h-2zM16 90h1.5v1.5H16zM100 35h1.5v1.5H100zM31 12h1v1h-1zM7 60h1.5v1.5H7zM93 88h1.5v1.5H93z"/>
+  <path fill="#f99bff" d="m19 14 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm73 6 .8 3.2 3.2.8-3.2.8L92 28l-.8-3.2L88 24l3.2-.8zM10 74l.7 2.3 2.3.7-2.3.7L10 80l-.7-2.3L7 77l2.3-.7z"/>
+  <ellipse cx="55" cy="97" rx="50" ry="10" fill="url(#contact)"/>
+  <g transform="rotate(-16 39 56)">
+    <rect x="13" y="14" width="53" height="81" rx="4" fill="url(#gold)" stroke="#0c0525" stroke-width="3"/>
+    <rect x="18" y="19" width="43" height="71" rx="1" fill="url(#red)" stroke="#550b39" stroke-width="2"/>
+    <path fill="#ffbf1e" stroke="#8a0f26" d="M28 76Q13 65 26 47l-1 12q11-11 8-24 21 40-5 41Z"/>
+    <path fill="#fffaaf" d="m25 32-3-4 3-4 3 4Zm1 40q-3-5 1-9l1 6 5-9-2 12Z"/>
+    <path stroke="#fff48f" stroke-width="1.5" d="M15 68V19q0-3 3-3h28"/>
+  </g>
+  <g transform="rotate(-3 53 53)">
+    <rect x="28" y="8" width="53" height="83" rx="4" fill="url(#blue)" stroke="#050626" stroke-width="3"/>
+    <rect x="33" y="14" width="43" height="71" rx="1" fill="url(#sky)" stroke="#0a204d" stroke-width="2"/>
+    <path fill="#92fffe" d="m40 27-3-5 3-5 3 5Zm-6 27 10-21-3 16 4-2-7 20 1-14Z"/>
+    <path stroke="#cbffff" stroke-width="1.5" d="M30 51V13q0-3 3-3h31"/>
+  </g>
+  <g transform="rotate(15 69 56)">
+    <rect x="41" y="13" width="56" height="84" rx="4" fill="url(#gold)" stroke="#090424" stroke-width="3"/>
+    <rect x="46.5" y="18.5" width="45" height="73" rx="1" fill="url(#magic)" stroke="#622344" stroke-width="2"/>
+    <path stroke="#fff6b0" stroke-width="1.5" d="M43 73V18q0-3 3-3h37"/>
+    <path stroke="#f289ff" stroke-width=".9" d="M49 31v-4l6-6h29l5 5v6M49 78v6l5 5h30l5-5v-6"/>
+    <circle cx="69" cy="55" r="18" stroke="#ed7eff" stroke-width="1.5" fill="#251364"/>
+    <circle cx="69" cy="55" r="15.5" stroke="#9859f8" fill="#8d29d8"/>
+    <path fill="#ffaf26" d="m69 26 6 20 14 9-14 9-6 20-6-20-14-9 14-9Z" stroke="#28083a" stroke-width="2"/>
+    <path fill="url(#jewel)" d="m69 28 5 19 13 8-13 8-5 19-5-19-13-8 13-8Z"/>
+    <path fill="#ffeb7e" d="m69 29-5 18 5 8-18 0 13-8Zm0 26 18 0-13 8-5 19Z"/>
+    <path fill="url(#foil)" stroke="#fff9da" d="m69 41 8 14-8 14-8-14Z"/>
+    <path fill="#fff" d="m69 43-5 12h5Zm-17-9 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm32 32 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+    <path fill="#ffcc57" d="m52 25 3 3-3 3-3-3zm34 54 3 3-3 3-3-3z"/>
+  </g>
+</svg>

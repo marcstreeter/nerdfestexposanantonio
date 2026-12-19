@@ -1,7 +1,6 @@
 ---
 import { ArrowUpRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/shadcn/button";
-import { scenePath, storyScenes } from "@components/review/story-art";
 import ArcadeHero from "@components/review-b/ArcadeHero.astro";
 import CitySkyline from "@components/review-b/CitySkyline.astro";
 import PreviewLayout from "@components/review-b/PreviewLayout.astro";
@@ -17,8 +16,6 @@ import {
 const signup = `${homeUrl}volunteer/`;
 const events = `${homeUrl}events/`;
 const calendar = `${homeUrl}nerd-fest-expo.ics`;
-const joystick =
-  "M15 63 48 54 85 63 55 77Z M15 63v13l40 12 30-13V63 M55 77v11 M39 61V37 M31 61q8 5 16 0 M39 18a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M66 61a7 3 0 1 0 0 6 7 3 0 1 0 0-6";
 ---
 
 <PreviewLayout title="2027">
@@ -90,22 +87,16 @@ const joystick =
     <ul class="retro-level-grid">
       {activities.map(({ title, description, action, motif, role }) => <li
         class="retro-level"
+        data-motif={motif}
       >
         <div class="retro-level-art">
-          <svg
-            viewBox="0 0 100 100"
-            fill="none"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d={motif === "arcade" ? joystick : scenePath(storyScenes[motif])}
-              stroke="currentColor"
-              stroke-width="2.75"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-            />
-          </svg>
+          <img
+            src={`${homeUrl}activity-art/${motif}.svg`}
+            alt=""
+            width="110"
+            height="110"
+            decoding="async"
+          />
         </div>
         <div class="retro-level-copy">
           <h3>{title}</h3>
@@ -113,10 +104,88 @@ const joystick =
           <a
             href={`${signup}?volunteer=${encodeURIComponent(role.id)}#signup-volunteering`}
           >
-            {action} <span aria-hidden="true">→</span>
+            {action}&nbsp;<span aria-hidden="true">→</span>
           </a>
         </div>
       </li>)}
     </ul>
   </section>
 </PreviewLayout>
+
+<script>
+  const grid = document.querySelector<HTMLElement>(".retro-level-grid");
+  const cards = Array.from(
+    grid?.querySelectorAll<HTMLElement>(".retro-level") ?? [],
+  );
+  const noHover = matchMedia("(any-hover: none)");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame = 0;
+  let tapTimer = 0;
+
+  function updateHighlights() {
+    frame = 0;
+    if (!noHover.matches) return;
+
+    const viewportCenter = window.innerHeight / 2;
+    const remainingScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight -
+        window.innerHeight -
+        window.scrollY,
+    );
+    const bounds = cards.map((card) => card.getBoundingClientRect());
+    const lastCard = bounds.at(-1);
+    const lastCenterAtBottom = lastCard
+      ? lastCard.top + lastCard.height / 2 - remainingScroll
+      : viewportCenter;
+    // Let the final row reach full color even when the footer is too short
+    // to scroll it all the way to the center of the viewport.
+    const focalPoint =
+      viewportCenter +
+      Math.max(0, lastCenterAtBottom - viewportCenter) *
+        Math.max(0, 1 - remainingScroll / viewportCenter);
+
+    const highlights = bounds.map(({ top, height }) => {
+      const distance = Math.abs(top + height / 2 - focalPoint);
+
+      if (reducedMotion.matches) return distance <= height / 2 ? 1 : 0;
+
+      return Math.max(0, Math.min(1, (height - distance) / (height * 0.75)));
+    });
+
+    cards.forEach((card, index) => {
+      card.style.setProperty(
+        "--scroll-highlight",
+        highlights[index].toFixed(3),
+      );
+    });
+  }
+
+  function queueHighlights() {
+    if (noHover.matches && !frame)
+      frame = requestAnimationFrame(updateHighlights);
+  }
+
+  grid?.addEventListener("click", (event) => {
+    const card =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>(".retro-level")
+        : null;
+    if (!card) return;
+
+    window.clearTimeout(tapTimer);
+    grid.querySelector("[data-tapped]")?.removeAttribute("data-tapped");
+    card.setAttribute("data-tapped", "");
+    tapTimer = window.setTimeout(
+      () => card.removeAttribute("data-tapped"),
+      900,
+    );
+  });
+
+  window.addEventListener("scroll", queueHighlights, { passive: true });
+  window.addEventListener("resize", queueHighlights);
+  window.addEventListener("pageshow", queueHighlights);
+  noHover.addEventListener("change", queueHighlights);
+  reducedMotion.addEventListener("change", queueHighlights);
+  updateHighlights();
+</script>

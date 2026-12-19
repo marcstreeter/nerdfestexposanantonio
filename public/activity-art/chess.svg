@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#9d2be7" stop-opacity=".88"/>
+      <stop offset=".62" stop-color="#9d2be7" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#9d2be7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop stop-color="#02041d"/>
+      <stop offset=".7" stop-color="#04031b" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#04031b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pawn" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#ff8e5d"/>
+      <stop offset="24%" stop-color="#ff303e"/>
+      <stop offset="50%" stop-color="#fa042f"/>
+      <stop offset="83%" stop-color="#ba002d"/>
+      <stop offset="100%" stop-color="#760036"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#ff9176"/>
+      <stop offset="41%" stop-color="#ff0036"/>
+      <stop offset="76%" stop-color="#6b052c"/>
+      <stop offset="100%" stop-color="#28052a"/>
+    </linearGradient>
+    <linearGradient id="top" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#fffaff"/>
+      <stop offset="100%" stop-color="#d5beff"/>
+    </linearGradient>
+    <linearGradient id="left" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#e4dbff"/>
+      <stop offset="100%" stop-color="#9b99e4"/>
+    </linearGradient>
+    <linearGradient id="right" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#dbbdff"/>
+      <stop offset="39%" stop-color="#b790ec"/>
+      <stop offset="100%" stop-color="#6651b4"/>
+    </linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="55" fill="url(#aura)"/>
+  <path fill="#ff8cf3" opacity=".76" d="M12 29h2v2h-2zM85 9h1.5v1.5H85zM98 72h2v2h-2zM16 90h1.5v1.5H16zM100 35h1.5v1.5H100zM31 12h1v1h-1zM7 60h1.5v1.5H7zM93 88h1.5v1.5H93z"/>
+  <path fill="#ff8cf3" d="m19 14 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm73 6 .8 3.2 3.2.8-3.2.8L92 28l-.8-3.2L88 24l3.2-.8zM10 74l.7 2.3 2.3.7-2.3.7L10 80l-.7-2.3L7 77l2.3-.7z"/>
+  <ellipse cx="55" cy="97" rx="50" ry="10" fill="url(#contact)"/>
+  <g transform="translate(2 0) rotate(7 40 50)">
+    <g fill="url(#rim)" transform="translate(7 2)" stroke="#110827" stroke-width="3">
+      <path id="piece" d="M29 28c-3-11 2-19 11-19s15 9 12 19c12 2 24 10 25 16 1 5-3 8-13 9l11 27q1 4-4 5l-16 2q-4 0-6-4L40 65 31 83q-2 4-6 4L9 85q-5-1-4-5l12-27C7 52 2 49 3 44c2-7 13-14 26-16Z"/>
+    </g>
+    <path fill="#790325" d="m9 83 21-1 9-20 4 5-10 20-7 1Z"/>
+    <use href="#piece" fill="url(#pawn)" stroke="#ff7563" stroke-width="1.2"/>
+    <path stroke="#ffe3a4" stroke-width="1.7" d="M5 45q3-11 26-16-3-15 7-18M8 78l11-25"/>
+    <path stroke="#ab0029" stroke-width="2" d="m26 84 3-1 10-20m6-49q7 5 4 14"/>
+  </g>
+  <g transform="rotate(-8 77 73)">
+    <path stroke="#0a0626" stroke-width="4" fill="#150a2d" d="m51 56 26-11 25 13v30l-25 14-26-15Z"/>
+    <path fill="url(#left)" stroke="#fcfcff" d="m51 56 26 14v32L51 87Z"/>
+    <path fill="url(#right)" stroke="#d5abff" d="m77 70 25-12v30l-25 14Z"/>
+    <path fill="url(#top)" stroke="white" d="m51 56 26-11 25 13-25 12Z"/>
+    <g fill="#150b35">
+      <ellipse cx="62" cy="56" rx="3.8" ry="2.1"/>
+      <ellipse cx="77" cy="50.5" rx="3.8" ry="2.1"/>
+      <ellipse cx="77" cy="57" rx="3.8" ry="2.1"/>
+      <ellipse cx="77" cy="63.5" rx="3.8" ry="2.1"/>
+      <ellipse cx="91" cy="57.7" rx="3.8" ry="2.1"/>
+      <g transform="matrix(1 .55 0 1 51 56)">
+        <ellipse id="pip" cx="6" cy="8" rx="2.8" ry="3.1"/>
+        <use href="#pip" x="13"/><use href="#pip" y="7.5"/><use href="#pip" x="13" y="7.5"/><use href="#pip" y="15"/><use href="#pip" x="13" y="15"/>
+      </g>
+      <g transform="matrix(1 -.52 0 1 77 70)">
+        <use href="#pip"/><use href="#pip" x="6.5" y="7.5"/><use href="#pip" x="13" y="15"/>
+      </g>
+    </g>
+  </g>
+</svg>
