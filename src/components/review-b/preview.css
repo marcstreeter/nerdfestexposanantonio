@@ -726,8 +726,8 @@
   width: 114%;
   max-width: none;
   height: auto;
-  opacity: calc(0.56 + 0.44 * var(--activity-highlight));
-  filter: saturate(calc(0.32 + 0.68 * var(--activity-highlight)))
+  opacity: calc(0.38 + 0.62 * var(--activity-highlight));
+  filter: saturate(calc(0.24 + 0.76 * var(--activity-highlight)))
     brightness(calc(0.9 + 0.1 * var(--activity-highlight)));
 }
 .retro-level-copy {
