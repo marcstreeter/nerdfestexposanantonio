@@ -648,22 +648,37 @@
 .retro-level {
   --tile-color: #80dfff;
   --activity-glow: #176bfa;
+  --activity-highlight: var(--scroll-highlight, 0);
   --card-padding: clamp(0.8rem, 2vw, 1.2rem);
+  position: relative;
+  isolation: isolate;
   min-width: 0;
   display: grid;
   grid-template-columns: clamp(6.5rem, 11vw, 9.5rem) minmax(0, 1fr);
   gap: 0.85rem;
   min-height: 10rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--tile-color) 55%, #26204b);
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--tile-color) calc(30% + 70% * var(--activity-highlight)),
+      #26204b
+    );
   border-radius: 0.75rem;
-  background:
-    radial-gradient(
-      ellipse at 17% 68%,
-      color-mix(in srgb, var(--activity-glow) 38%, transparent),
-      transparent 55%
-    ),
-    linear-gradient(125deg, #191a3c, #15112e 75%);
+  background: linear-gradient(125deg, #191a3c, #15112e 75%);
+}
+.retro-level::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 17% 68%,
+    color-mix(in srgb, var(--activity-glow) 38%, transparent),
+    transparent 55%
+  );
+  opacity: calc(0.28 + 0.72 * var(--activity-highlight));
 }
 .retro-level:nth-child(3n + 2) {
   --tile-color: #fba1e5;
@@ -671,9 +686,13 @@
 .retro-level:nth-child(3n + 3) {
   --tile-color: #b7a9ff;
 }
-.retro-level:focus-within,
-.retro-level:hover {
-  border-color: var(--tile-color);
+.retro-level:is(:focus-within, :active, [data-tapped]) {
+  --activity-highlight: 1;
+}
+@media (hover: hover) {
+  .retro-level:hover {
+    --activity-highlight: 1;
+  }
 }
 .retro-level[data-motif="circuit"] {
   --activity-glow: #12b788;
@@ -702,6 +721,8 @@
   width: 114%;
   max-width: none;
   height: auto;
+  filter: saturate(calc(0.4 + 0.6 * var(--activity-highlight)))
+    brightness(calc(0.76 + 0.24 * var(--activity-highlight)));
 }
 .retro-level-copy {
   display: flex;
@@ -729,7 +750,11 @@
   align-content: center;
   min-height: 44px;
   margin-top: auto;
-  color: var(--accent);
+  color: color-mix(
+    in srgb,
+    var(--accent) calc(64% + 36% * var(--activity-highlight)),
+    var(--muted)
+  );
   font-size: 0.87rem;
   font-weight: 750;
   line-height: 1.2;
@@ -738,6 +763,20 @@
 .retro-level-copy a:hover {
   text-decoration: underline;
   text-underline-offset: 0.2rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .retro-level {
+    transition: border-color 180ms ease-out;
+  }
+  .retro-level::before {
+    transition: opacity 180ms ease-out;
+  }
+  .retro-level-art img {
+    transition: filter 180ms ease-out;
+  }
+  .retro-level-copy a {
+    transition: color 180ms ease-out;
+  }
 }
 
 .retro-welcome {

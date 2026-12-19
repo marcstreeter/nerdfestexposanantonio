@@ -111,3 +111,76 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
     </ul>
   </section>
 </PreviewLayout>
+
+<script>
+  const grid = document.querySelector<HTMLElement>(".retro-level-grid");
+  const cards = Array.from(
+    grid?.querySelectorAll<HTMLElement>(".retro-level") ?? [],
+  );
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame = 0;
+  let tapTimer = 0;
+
+  function updateHighlights() {
+    frame = 0;
+    const viewportCenter = window.innerHeight / 2;
+    const remainingScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight -
+        window.innerHeight -
+        window.scrollY,
+    );
+    const bounds = cards.map((card) => card.getBoundingClientRect());
+    const lastCard = bounds.at(-1);
+    const lastCenterAtBottom = lastCard
+      ? lastCard.top + lastCard.height / 2 - remainingScroll
+      : viewportCenter;
+    // Let the final row reach full color even when the footer is too short
+    // to scroll it all the way to the center of the viewport.
+    const focalPoint =
+      viewportCenter +
+      Math.max(0, lastCenterAtBottom - viewportCenter) *
+        Math.max(0, 1 - remainingScroll / viewportCenter);
+
+    const highlights = bounds.map(({ top, height }) => {
+      const distance = Math.abs(top + height / 2 - focalPoint);
+
+      if (reducedMotion.matches) return distance <= height / 2 ? 1 : 0;
+
+      return Math.max(0, Math.min(1, (height - distance) / (height * 0.75)));
+    });
+
+    cards.forEach((card, index) => {
+      card.style.setProperty(
+        "--scroll-highlight",
+        highlights[index].toFixed(3),
+      );
+    });
+  }
+
+  function queueHighlights() {
+    if (!frame) frame = requestAnimationFrame(updateHighlights);
+  }
+
+  grid?.addEventListener("click", (event) => {
+    const card =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>(".retro-level")
+        : null;
+    if (!card) return;
+
+    window.clearTimeout(tapTimer);
+    grid.querySelector("[data-tapped]")?.removeAttribute("data-tapped");
+    card.setAttribute("data-tapped", "");
+    tapTimer = window.setTimeout(
+      () => card.removeAttribute("data-tapped"),
+      900,
+    );
+  });
+
+  window.addEventListener("scroll", queueHighlights, { passive: true });
+  window.addEventListener("resize", queueHighlights);
+  window.addEventListener("pageshow", queueHighlights);
+  reducedMotion.addEventListener("change", queueHighlights);
+  updateHighlights();
+</script>
