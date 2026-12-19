@@ -82,10 +82,14 @@
   <path stroke="#060831" stroke-width="7" d="M20 32h70"/>
   <path stroke="#56dfff" stroke-width="2.7" d="M20 31h70"/>
   <path stroke="#134db3" stroke-width="2" d="M20 34h70"/>
-  <path fill="url(#case)" stroke="#040935" stroke-width="2.3" d="M42 20h22l4 4v16l-5 4H47l-5-4Z"/>
-  <path fill="url(#bevel)" d="M49 23h16v17H49Z"/>
-  <path stroke="#8dfdff" stroke-width="1.6" d="M65 38V23H51"/>
-  <path fill="#0d286d" d="M45 23h4v17h-4Z"/>
+  <path fill="#123886" stroke="#040935" stroke-width="2.3" stroke-linejoin="miter" d="M41 20H69V43H41Z"/>
+  <path fill="#1087d8" d="M49 21H68V42H49Z"/>
+  <path fill="#0bbee9" d="M51 22H67V40H51Z"/>
+  <path fill="#08275f" d="M42 21H49V42H42Z"/>
+  <path fill="#1266c6" d="M43 22H48V40H43Z"/>
+  <path fill="#0862ba" d="M49 40H68V42H49Z"/>
+  <path stroke="#72f0ff" stroke-width="1.4" stroke-linejoin="miter" d="M51 23H67V39"/>
+  <path stroke="#d9ffff" stroke-width="1.4" d="M64.5 24.5h1"/>
   <path fill="#21ceff" stroke="#071849" stroke-width="1.5" d="M49 43h13v5l-5 5h-3l-5-5Z"/>
   <path stroke="white" d="M52 45h7m-6 3h5"/>
   <path fill="url(#laser)" opacity=".6" d="m31 76 24-25 26 25-24 12Z"/>
