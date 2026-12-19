@@ -87,6 +87,7 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
     <ul class="retro-level-grid">
       {activities.map(({ title, description, action, motif, role }) => <li
         class="retro-level"
+        data-motif={motif}
       >
         <div class="retro-level-art">
           <img
@@ -103,7 +104,7 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
           <a
             href={`${signup}?volunteer=${encodeURIComponent(role.id)}#signup-volunteering`}
           >
-            {action} <span aria-hidden="true">→</span>
+            {action}&nbsp;<span aria-hidden="true">→</span>
           </a>
         </div>
       </li>)}

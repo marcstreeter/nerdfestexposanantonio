@@ -647,22 +647,23 @@
 }
 .retro-level {
   --tile-color: #80dfff;
+  --activity-glow: #176bfa;
+  --card-padding: clamp(0.8rem, 2vw, 1.2rem);
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(4rem, 6.5rem) minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: clamp(6.5rem, 11vw, 9.5rem) minmax(0, 1fr);
   gap: 0.85rem;
   min-height: 10rem;
-  padding: clamp(0.8rem, 2vw, 1.2rem);
+  overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--tile-color) 55%, #26204b);
   border-radius: 0.75rem;
   background:
     radial-gradient(
-      ellipse at top left,
-      color-mix(in srgb, var(--tile-color) 14%, #191239),
-      transparent 70%
+      ellipse at 17% 68%,
+      color-mix(in srgb, var(--activity-glow) 38%, transparent),
+      transparent 55%
     ),
-    #15112e;
+    linear-gradient(125deg, #191a3c, #15112e 75%);
 }
 .retro-level:nth-child(3n + 2) {
   --tile-color: #fba1e5;
@@ -674,28 +675,41 @@
 .retro-level:hover {
   border-color: var(--tile-color);
 }
+.retro-level[data-motif="circuit"] {
+  --activity-glow: #12b788;
+}
+.retro-level[data-motif="blocks"] {
+  --activity-glow: #087ba5;
+}
+.retro-level[data-motif="chess"],
+.retro-level[data-motif="cards"],
+.retro-level[data-motif="tabletop"] {
+  --activity-glow: #8629d9;
+}
+.retro-level[data-motif="talks"] {
+  --activity-glow: #dc2e91;
+}
 .retro-level-art {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--tile-color) 33%, transparent);
-  border-radius: 0.55rem;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--tile-color) 14%, #0b0a23),
-    #100c29 83%
-  );
-  color: var(--tile-color);
+  position: relative;
+  min-width: 0;
+  align-self: stretch;
 }
 .retro-level-art img {
+  position: absolute;
+  inset-inline-start: -7%;
+  bottom: -0.65rem;
   display: block;
-  width: 100%;
+  width: 114%;
+  max-width: none;
   height: auto;
 }
 .retro-level-copy {
   display: flex;
+  min-width: 0;
   min-height: 100%;
   flex-direction: column;
+  justify-content: center;
+  padding: var(--card-padding) var(--card-padding) var(--card-padding) 0;
 }
 .retro-level-copy h3 {
   color: var(--text);
@@ -711,9 +725,8 @@
   line-height: 1.45;
 }
 .retro-level-copy a {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
+  display: block;
+  align-content: center;
   min-height: 44px;
   margin-top: auto;
   color: var(--accent);
@@ -943,7 +956,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .retro-level {
-    grid-template-columns: 4.75rem minmax(0, 1fr);
+    grid-template-columns: clamp(5.25rem, 29vw, 7rem) minmax(0, 1fr);
     min-height: 8.2rem;
   }
   .retro-schedule .event-card {
