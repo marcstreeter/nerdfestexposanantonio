@@ -37,7 +37,7 @@ const activities = [
     title: "Circuitry",
     motif: "circuit",
     description: "Get hands-on with electronics.",
-    action: "Help demo electronics",
+    action: "Help demo tech",
     role: { id: "volunteer-electronics", label: "Demo electronics" },
   },
   {
