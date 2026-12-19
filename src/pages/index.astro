@@ -87,7 +87,10 @@ const joystick =
         help.
       </p>
     </div>
-    <ul class="retro-level-grid">
+    <p class="retro-level-hint">
+      Swipe for more levels <span aria-hidden="true">→</span>
+    </p>
+    <ul class="retro-level-grid" aria-labelledby="level-select" tabindex="0">
       {activities.map(({ title, description, action, motif, role }) => <li
         class="retro-level"
       >
