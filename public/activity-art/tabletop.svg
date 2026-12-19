@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#b523ff" stop-opacity=".88"/>
+      <stop offset=".62" stop-color="#b523ff" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#b523ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop stop-color="#02041d"/>
+      <stop offset=".7" stop-color="#04031b" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#04031b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="core" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#f179ff"/>
+      <stop offset="28%" stop-color="#8839ec"/>
+      <stop offset="60%" stop-color="#4520a5"/>
+      <stop offset="100%" stop-color="#1a075f"/>
+    </linearGradient>
+    <linearGradient id="left" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#e692ff"/>
+      <stop offset="30%" stop-color="#b843ff"/>
+      <stop offset="100%" stop-color="#6420c3"/>
+    </linearGradient>
+    <linearGradient id="right" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#6526d2"/>
+      <stop offset="57%" stop-color="#230669"/>
+      <stop offset="100%" stop-color="#0d0738"/>
+    </linearGradient>
+    <linearGradient id="foot" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#480fc0"/>
+      <stop offset="44%" stop-color="#260377"/>
+      <stop offset="100%" stop-color="#0f0840"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#f9c1ff"/>
+      <stop offset="53%" stop-color="#c768ff"/>
+      <stop offset="76%" stop-color="#6132d4"/>
+      <stop offset="100%" stop-color="#351394"/>
+    </linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="55" fill="url(#aura)"/>
+  <path fill="#f67cff" opacity=".76" d="M12 29h2v2h-2zM85 9h1.5v1.5H85zM98 72h2v2h-2zM16 90h1.5v1.5H16zM100 35h1.5v1.5H100zM31 12h1v1h-1zM7 60h1.5v1.5H7zM93 88h1.5v1.5H93z"/>
+  <path fill="#f67cff" d="m19 14 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm73 6 .8 3.2 3.2.8-3.2.8L92 28l-.8-3.2L88 24l3.2-.8zM10 74l.7 2.3 2.3.7-2.3.7L10 80l-.7-2.3L7 77l2.3-.7z"/>
+  <ellipse cx="55" cy="97" rx="50" ry="10" fill="url(#contact)"/>
+  <path fill="#1c0840" stroke="#06031b" stroke-width="5" d="M55 5 97 26l7 50-49 28L6 76l7-50Z"/>
+  <g stroke="url(#rim)" stroke-width="1.3">
+    <path fill="url(#left)" d="M55 5 13 26l42-4Z"/>
+    <path fill="#6e1cc1" d="M55 5v17l42 4Z"/>
+    <path fill="url(#left)" d="m13 26 42-4-29 49Z"/>
+    <path fill="#8a2ce0" d="m13 26 13 45-20 5Z"/>
+    <path fill="url(#right)" d="m55 22 42 4-13 45Z"/>
+    <path fill="#240862" d="m97 26 7 50-20-5Z"/>
+    <path fill="url(#core)" d="M55 22 26 71h58Z"/>
+    <path fill="url(#foot)" d="M26 71h58l-29 33Z"/>
+    <path fill="#6819c8" d="M6 76 26 71l29 33Z"/>
+    <path fill="#19084d" d="m84 71 20 5-49 28Z"/>
+  </g>
+  <path stroke="#fff2ff" stroke-width="1.6" d="m7 69 6-43L55 5l29 14M13 26l42-4-21 35"/>
+  <path stroke="#f796ff" stroke-width="1.5" d="m55 22 7 12M8 77l28 16M26 71h42"/>
+  <path fill="#fa94ff" d="M16 27 50 24 19 30l1 10ZM54 7v12l-3-8-27 11Z"/>
+  <path stroke="#b248ff" d="m57 8 36 17-33-2M82 74l-24 26"/>
+  <g fill="#fbecff" font-family="Arial, sans-serif" font-weight="900" text-anchor="middle">
+    <text x="32" y="41" font-size="11" transform="rotate(-17 32 37)">14</text>
+    <text x="77" y="41" font-size="12" transform="rotate(18 77 37)">8</text>
+    <text x="55" y="86" font-size="12" transform="rotate(180 55 81)">2</text>
+    <text x="15" y="64" font-size="10" transform="rotate(-78 15 60)">6</text>
+    <text x="95" y="60" font-size="10" transform="rotate(74 95 56)">10</text>
+  </g>
+  <g fill="#15062f" transform="translate(0 2)">
+    <path id="twenty" fill-rule="evenodd" d="M42 49h9l3 3v5l-3 3h-6v3h9v4H41v-8l3-3h6v-3h-5v2h-4v-5Zm17 0h8l3 3v12l-3 3h-8l-3-3V52Zm2 4v10h4V53Z"/>
+  </g>
+  <use href="#twenty" fill="#fffbff"/>
+  <path fill="white" d="m13 19 1.5 5.5L20 26l-5.5 1.5L13 33l-1.5-5.5L6 26l5.5-1.5Z"/>
+</svg>
