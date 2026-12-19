@@ -1,7 +1,6 @@
 ---
 import { ArrowUpRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/shadcn/button";
-import { scenePath, storyScenes } from "@components/review/story-art";
 import ArcadeHero from "@components/review-b/ArcadeHero.astro";
 import CitySkyline from "@components/review-b/CitySkyline.astro";
 import PreviewLayout from "@components/review-b/PreviewLayout.astro";
@@ -17,8 +16,6 @@ import {
 const signup = `${homeUrl}volunteer/`;
 const events = `${homeUrl}events/`;
 const calendar = `${homeUrl}nerd-fest-expo.ics`;
-const joystick =
-  "M15 63 48 54 85 63 55 77Z M15 63v13l40 12 30-13V63 M55 77v11 M39 61V37 M31 61q8 5 16 0 M39 18a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M66 61a7 3 0 1 0 0 6 7 3 0 1 0 0-6";
 ---
 
 <PreviewLayout title="2027">
@@ -92,20 +89,13 @@ const joystick =
         class="retro-level"
       >
         <div class="retro-level-art">
-          <svg
-            viewBox="0 0 100 100"
-            fill="none"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d={motif === "arcade" ? joystick : scenePath(storyScenes[motif])}
-              stroke="currentColor"
-              stroke-width="2.75"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-            />
-          </svg>
+          <img
+            src={`${homeUrl}activity-art/${motif}.svg`}
+            alt=""
+            width="110"
+            height="110"
+            decoding="async"
+          />
         </div>
         <div class="retro-level-copy">
           <h3>{title}</h3>

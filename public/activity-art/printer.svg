@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#1358ff" stop-opacity=".88"/>
+      <stop offset=".62" stop-color="#1358ff" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#1358ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop stop-color="#02041d"/>
+      <stop offset=".7" stop-color="#04031b" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#04031b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rail">
+      <stop offset="0%" stop-color="#0e368d"/>
+      <stop offset="17%" stop-color="#4392ff"/>
+      <stop offset="28%" stop-color="#12d6ff"/>
+      <stop offset="47%" stop-color="#105ad1"/>
+      <stop offset="65%" stop-color="#091e70"/>
+      <stop offset="86%" stop-color="#050933"/>
+      <stop offset="100%" stop-color="#1e7bea"/>
+    </linearGradient>
+    <linearGradient id="case" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#2f96ff"/>
+      <stop offset="39%" stop-color="#0d4ac0"/>
+      <stop offset="75%" stop-color="#091556"/>
+      <stop offset="100%" stop-color="#0a409d"/>
+    </linearGradient>
+    <linearGradient id="tray" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#123d9d"/>
+      <stop offset="41%" stop-color="#0878de"/>
+      <stop offset="69%" stop-color="#03c9ff"/>
+      <stop offset="100%" stop-color="#1266d7"/>
+    </linearGradient>
+    <radialGradient id="laser" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e0ffff"/>
+      <stop offset="30%" stop-color="#1ffbff"/>
+      <stop offset="69%" stop-color="#1488fc"/>
+      <stop offset="100%" stop-color="#1738d3"/>
+    </radialGradient>
+    <linearGradient id="block" x2=".75" y2="1">
+      <stop offset="0%" stop-color="#13daff"/>
+      <stop offset="48%" stop-color="#0b6aec"/>
+      <stop offset="100%" stop-color="#0b2eb8"/>
+    </linearGradient>
+    <linearGradient id="bevel">
+      <stop offset="0%" stop-color="#0833af"/>
+      <stop offset="48%" stop-color="#10adff"/>
+      <stop offset="64%" stop-color="#34f2ff"/>
+      <stop offset="100%" stop-color="#0974ef"/>
+    </linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="55" fill="url(#aura)"/>
+  <path fill="#4cffff" opacity=".76" d="M12 29h2v2h-2zM85 9h1.5v1.5H85zM98 72h2v2h-2zM16 90h1.5v1.5H16zM100 35h1.5v1.5H100zM31 12h1v1h-1zM7 60h1.5v1.5H7zM93 88h1.5v1.5H93z"/>
+  <path fill="#4cffff" d="m19 14 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm73 6 .8 3.2 3.2.8-3.2.8L92 28l-.8-3.2L88 24l3.2-.8zM10 74l.7 2.3 2.3.7-2.3.7L10 80l-.7-2.3L7 77l2.3-.7z"/>
+  <ellipse cx="55" cy="97" rx="50" ry="10" fill="url(#contact)"/>
+  <path fill="url(#case)" stroke="#050726" stroke-width="3" d="m5 77 47-12 53 12v13l-44 15L5 90Z"/>
+  <path fill="url(#rail)" stroke="#050726" stroke-width="2" d="M14 22h13v57l-13 3Zm70-1h13v60l-13-3Z"/>
+  <path fill="url(#tray)" stroke="#61dbff" stroke-width="1.4" d="m5 77 46-13 54 13-44 16Z"/>
+  <path fill="#062773" stroke="#2290fe" d="m61 93 44-16v13l-44 15Z"/>
+  <path stroke="#9effff" stroke-width="1.6" d="m6 77 55 16 26-9"/>
+  <path stroke="#01c9ff" stroke-width="2" d="M6 88 59 103"/>
+  <path fill="#051b5d" d="m12 82 18 5v4l-18-5Z"/>
+  <path stroke="#3bffef" stroke-width="2" d="m16 85 7 2"/>
+  <path fill="#040b37" d="m74 92 20-7v4l-20 7Z"/>
+  <path stroke="#1ca7fb" d="m78 92 13-5"/>
+  <g id="pillar">
+    <path fill="#050e38" stroke="#1581ff" d="M11 74 24 71l7 2v5l-11 3-9-2Z"/>
+    <path fill="url(#rail)" stroke="#041544" stroke-width="2" d="M13 19h15v56l-8 2-7-2Z"/>
+    <path stroke="#82fbff" stroke-width="1.4" d="M17 33v39"/>
+    <path stroke="#0ce3ff" d="M26 34v39"/>
+  </g>
+  <use href="#pillar" x="69"/>
+  <path fill="url(#case)" stroke="#020d32" stroke-width="2.5" d="M11 12 53 5l45 6 2 4v15l-46-3-43 3Z"/>
+  <path fill="url(#bevel)" stroke="#67e9ff" d="M11 12 53 5l45 6-43 6Z"/>
+  <path fill="#092264" d="m55 17 43-6v17l-43-3Z"/>
+  <path stroke="#10b8ff" stroke-width="2" d="M12 27V13l42 4 43-5"/>
+  <path stroke="#fff" d="M18 12 52 6l10 1"/>
+  <path stroke="#060831" stroke-width="7" d="M20 32h70"/>
+  <path stroke="#56dfff" stroke-width="2.7" d="M20 31h70"/>
+  <path stroke="#134db3" stroke-width="2" d="M20 34h70"/>
+  <path fill="url(#case)" stroke="#040935" stroke-width="2.3" d="M42 20h22l4 4v16l-5 4H47l-5-4Z"/>
+  <path fill="url(#bevel)" d="M49 23h16v17H49Z"/>
+  <path stroke="#8dfdff" stroke-width="1.6" d="M65 38V23H51"/>
+  <path fill="#0d286d" d="M45 23h4v17h-4Z"/>
+  <path fill="#21ceff" stroke="#071849" stroke-width="1.5" d="M49 43h13v5l-5 5h-3l-5-5Z"/>
+  <path stroke="white" d="M52 45h7m-6 3h5"/>
+  <path fill="url(#laser)" opacity=".6" d="m31 76 24-25 26 25-24 12Z"/>
+  <path stroke="#1cffff" stroke-width="3" d="M55.5 53v10"/>
+  <path fill="url(#block)" stroke="#5effff" stroke-width="1.8" d="m40 62 15-5 16 5v16l-15 6-16-6Z"/>
+  <path fill="#1452cb" d="m56 68 15-6v16l-15 6Z"/>
+  <path fill="#00daff" stroke="#c4ffff" stroke-width="1.5" d="m40 62 15-5 16 5-15 6Z"/>
+  <path stroke="#12ccff" stroke-width="1.2" d="m41 67 15 6 14-6m-29 5 15 6 14-6"/>
+  <path stroke="#89ffff" stroke-width="1.5" d="M56 68v16l15-6V63"/>
+  <path fill="white" d="m55.5 51 1.5 6.5 7 1.5-7 1.5-1.5 6.5-1.5-6.5-7-1.5 7-1.5Z"/>
+</svg>
