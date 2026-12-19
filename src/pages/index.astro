@@ -88,7 +88,7 @@ const joystick =
       </p>
     </div>
     <p class="retro-level-hint">
-      Swipe for more levels <span aria-hidden="true">→</span>
+      Swipe or scroll for more levels <span aria-hidden="true">→</span>
     </p>
     <ul class="retro-level-grid" aria-labelledby="level-select" tabindex="0">
       {activities.map(({ title, description, action, motif, role }) => <li
@@ -123,3 +123,35 @@ const joystick =
     </ul>
   </section>
 </PreviewLayout>
+
+<script>
+  const levelGrid = document.querySelector<HTMLElement>(".retro-level-grid");
+
+  levelGrid?.addEventListener(
+    "wheel",
+    (event) => {
+      const unit = event.deltaMode;
+      if (
+        event.ctrlKey ||
+        event.shiftKey ||
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+      ) {
+        return;
+      }
+
+      const maxScroll = levelGrid.scrollWidth - levelGrid.clientWidth;
+      const current = levelGrid.scrollLeft;
+      const scale = unit === 1 ? 16 : unit === 2 ? levelGrid.clientWidth : 1;
+      const next = Math.max(
+        0,
+        Math.min(maxScroll, current + event.deltaY * scale),
+      );
+
+      if (Math.abs(next - current) >= 1) {
+        event.preventDefault();
+        levelGrid.scrollLeft = next;
+      }
+    },
+    { passive: false },
+  );
+</script>
