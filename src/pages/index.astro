@@ -79,44 +79,195 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
   <section class="wrap retro-levels" aria-labelledby="level-select">
     <div class="retro-section-heading">
       <h2 id="level-select">Level select</h2>
-      <p>
-        Find something to play, build, or share. Every activity has a way to
-        help.
-      </p>
+      <p>Find something to play, build, share or help with.</p>
     </div>
-    <ul class="retro-level-grid">
-      {activities.map(({ title, description, action, motif, role }) => <li
-        class="retro-level"
-        data-motif={motif}
-      >
-        <div class="retro-level-art">
-          <img
-            src={`${homeUrl}activity-art/${motif}.svg`}
-            alt=""
-            width="110"
-            height="110"
-            decoding="async"
-          />
-        </div>
-        <div class="retro-level-copy">
-          <h3>{title}</h3>
-          <p>{description}</p>
-          <a
-            href={`${signup}?volunteer=${encodeURIComponent(role.id)}#signup-volunteering`}
-          >
-            {action}&nbsp;<span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </li>)}
-    </ul>
+    <div class="retro-level-strip">
+      <ul class="retro-level-grid" aria-labelledby="level-select" tabindex="0">
+        {activities.map(({ title, description, action, motif, role }) => <li
+          class="retro-level"
+          data-motif={motif}
+        >
+          <div class="retro-level-art">
+            <img
+              src={`${homeUrl}activity-art/${motif}.svg`}
+              alt=""
+              width="110"
+              height="110"
+              decoding="async"
+            />
+          </div>
+          <div class="retro-level-copy">
+            <h3>{title}</h3>
+            <p>{description}</p>
+            <a
+              href={`${signup}?volunteer=${encodeURIComponent(role.id)}#signup-volunteering`}
+            >
+              {action}&nbsp;<span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </li>)}
+      </ul>
+    </div>
   </section>
 </PreviewLayout>
 
 <script>
-  const grid = document.querySelector<HTMLElement>(".retro-level-grid");
-  const cards = Array.from(
-    grid?.querySelectorAll<HTMLElement>(".retro-level") ?? [],
-  );
+  const levelGrid = document.querySelector<HTMLElement>(".retro-level-grid");
+
+  if (levelGrid) {
+    const grid = levelGrid;
+    const compactLayout = window.matchMedia("(max-width: 59rem)");
+    const levels = Array.from(grid.children) as HTMLElement[];
+    let copies: HTMLElement[] = [];
+    let cycleWidth = 0;
+    const autoScrollLayout = window.matchMedia(
+      "(max-width: 59rem) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference)",
+    );
+    let hasInteracted = false;
+    let isVisible = false;
+    let animationFrame = 0;
+    let lastFrameTime = 0;
+    let pendingDistance = 0;
+
+    function copyLevels() {
+      return levels.map((level) => {
+        const copy = level.cloneNode(true) as HTMLElement;
+        copy.setAttribute("aria-hidden", "true");
+        copy.querySelectorAll("a").forEach((link) => (link.tabIndex = -1));
+        return copy;
+      });
+    }
+
+    function loopPosition(position: number) {
+      if (
+        position >= cycleWidth / 2 &&
+        position <= cycleWidth * 2.5 - grid.clientWidth
+      ) {
+        return position;
+      }
+      return cycleWidth + (((position % cycleWidth) + cycleWidth) % cycleWidth);
+    }
+
+    function syncRing() {
+      if (!compactLayout.matches) {
+        cycleWidth = 0;
+        copies.forEach((copy) => copy.remove());
+        copies = [];
+        return;
+      }
+
+      const previousProgress = cycleWidth
+        ? (grid.scrollLeft % cycleWidth) / cycleWidth
+        : 0;
+
+      if (!copies.length) {
+        const before = copyLevels();
+        const after = copyLevels();
+        grid.prepend(...before);
+        grid.append(...after);
+        copies = [...before, ...after];
+      }
+
+      const nextCycleWidth = Math.round(
+        levels[0].getBoundingClientRect().left -
+          copies[0].getBoundingClientRect().left,
+      );
+      if (nextCycleWidth !== cycleWidth) {
+        cycleWidth = nextCycleWidth;
+        grid.scrollLeft = cycleWidth * (1 + previousProgress);
+      }
+    }
+
+    function autoScroll(time: number) {
+      if (lastFrameTime) {
+        pendingDistance += Math.min(time - lastFrameTime, 100) * 0.018;
+        const distance = Math.floor(pendingDistance);
+        if (distance > 0) {
+          grid.scrollLeft = loopPosition(grid.scrollLeft + distance);
+          pendingDistance -= distance;
+        }
+      }
+      lastFrameTime = time;
+      animationFrame = requestAnimationFrame(autoScroll);
+    }
+
+    function syncAutoScroll() {
+      if (
+        autoScrollLayout.matches &&
+        isVisible &&
+        !hasInteracted &&
+        cycleWidth
+      ) {
+        if (!animationFrame) {
+          lastFrameTime = 0;
+          animationFrame = requestAnimationFrame(autoScroll);
+        }
+      } else {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+      }
+    }
+
+    function stopAutoScroll() {
+      hasInteracted = true;
+      syncAutoScroll();
+    }
+
+    grid.addEventListener("pointerdown", stopAutoScroll, { passive: true });
+    grid.addEventListener("wheel", stopAutoScroll, { passive: true });
+    grid.addEventListener("focusin", stopAutoScroll);
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      syncAutoScroll();
+    });
+    visibilityObserver.observe(grid);
+    autoScrollLayout.addEventListener("change", syncAutoScroll);
+
+    // Keep native touch and trackpad scrolling inside the repeated strip.
+    grid.addEventListener("scroll", () => {
+      if (!cycleWidth) return;
+
+      const position = grid.scrollLeft;
+      const nextPosition = loopPosition(position);
+      if (nextPosition !== position) {
+        grid.scrollLeft = nextPosition;
+      }
+    });
+
+    grid.addEventListener(
+      "wheel",
+      (event) => {
+        const unit = event.deltaMode;
+        if (
+          !cycleWidth ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+        ) {
+          return;
+        }
+
+        const scale = unit === 1 ? 16 : unit === 2 ? grid.clientWidth : 1;
+        event.preventDefault();
+        grid.scrollLeft = loopPosition(grid.scrollLeft + event.deltaY * scale);
+      },
+      { passive: false },
+    );
+
+    syncRing();
+    const resizeObserver = new ResizeObserver(() => {
+      syncRing();
+      syncAutoScroll();
+    });
+    resizeObserver.observe(grid);
+    compactLayout.addEventListener("change", () => {
+      syncRing();
+      syncAutoScroll();
+    });
+  }
+
+  const grid = levelGrid;
   const noHover = matchMedia("(any-hover: none)");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0;
@@ -124,7 +275,25 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
 
   function updateHighlights() {
     frame = 0;
-    if (!noHover.matches) return;
+    if (!noHover.matches || !grid) return;
+
+    const cards = Array.from(
+      grid.querySelectorAll<HTMLElement>(".retro-level"),
+    );
+    const bounds = cards.map((card) => card.getBoundingClientRect());
+    if (grid.scrollWidth > grid.clientWidth) {
+      const strip = grid.getBoundingClientRect();
+      const center = strip.left + strip.width / 2;
+      cards.forEach((card, index) => {
+        const { left, width } = bounds[index];
+        const distance = Math.abs(left + width / 2 - center);
+        const highlight = reducedMotion.matches
+          ? Number(distance <= width / 2)
+          : Math.max(0, Math.min(1, (width - distance) / (width * 0.75)));
+        card.style.setProperty("--scroll-highlight", highlight.toFixed(3));
+      });
+      return;
+    }
 
     const viewportCenter = window.innerHeight / 2;
     const remainingScroll = Math.max(
@@ -133,7 +302,6 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
         window.innerHeight -
         window.scrollY,
     );
-    const bounds = cards.map((card) => card.getBoundingClientRect());
     const lastCard = bounds.at(-1);
     const lastCenterAtBottom = lastCard
       ? lastCard.top + lastCard.height / 2 - remainingScroll
@@ -182,6 +350,7 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
     );
   });
 
+  grid?.addEventListener("scroll", queueHighlights, { passive: true });
   window.addEventListener("scroll", queueHighlights, { passive: true });
   window.addEventListener("resize", queueHighlights);
   window.addEventListener("pageshow", queueHighlights);
