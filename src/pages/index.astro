@@ -87,9 +87,6 @@ const joystick =
         help.
       </p>
     </div>
-    <p class="retro-level-hint">
-      Swipe or scroll for more levels <span aria-hidden="true">→</span>
-    </p>
     <ul class="retro-level-grid" aria-labelledby="level-select" tabindex="0">
       {activities.map(({ title, description, action, motif, role }) => <li
         class="retro-level"
@@ -127,31 +124,152 @@ const joystick =
 <script>
   const levelGrid = document.querySelector<HTMLElement>(".retro-level-grid");
 
-  levelGrid?.addEventListener(
-    "wheel",
-    (event) => {
-      const unit = event.deltaMode;
-      if (
-        event.ctrlKey ||
-        event.shiftKey ||
-        Math.abs(event.deltaX) >= Math.abs(event.deltaY)
-      ) {
+  if (levelGrid) {
+    const grid = levelGrid;
+    const compactLayout = window.matchMedia("(max-width: 59rem)");
+    const levels = Array.from(grid.children) as HTMLElement[];
+    let copies: HTMLElement[] = [];
+    let cycleWidth = 0;
+    const autoScrollLayout = window.matchMedia(
+      "(max-width: 59rem) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference)",
+    );
+    let hasInteracted = false;
+    let isVisible = false;
+    let animationFrame = 0;
+    let lastFrameTime = 0;
+    let pendingDistance = 0;
+
+    function copyLevels() {
+      return levels.map((level) => {
+        const copy = level.cloneNode(true) as HTMLElement;
+        copy.setAttribute("aria-hidden", "true");
+        copy.querySelectorAll("a").forEach((link) => (link.tabIndex = -1));
+        return copy;
+      });
+    }
+
+    function wrapPosition(position: number) {
+      return cycleWidth + (((position % cycleWidth) + cycleWidth) % cycleWidth);
+    }
+
+    function syncRing() {
+      if (!compactLayout.matches) {
+        cycleWidth = 0;
+        copies.forEach((copy) => copy.remove());
+        copies = [];
         return;
       }
 
-      const maxScroll = levelGrid.scrollWidth - levelGrid.clientWidth;
-      const current = levelGrid.scrollLeft;
-      const scale = unit === 1 ? 16 : unit === 2 ? levelGrid.clientWidth : 1;
-      const next = Math.max(
-        0,
-        Math.min(maxScroll, current + event.deltaY * scale),
-      );
+      const previousProgress = cycleWidth
+        ? (grid.scrollLeft % cycleWidth) / cycleWidth
+        : 0;
 
-      if (Math.abs(next - current) >= 1) {
-        event.preventDefault();
-        levelGrid.scrollLeft = next;
+      if (!copies.length) {
+        const before = copyLevels();
+        const after = copyLevels();
+        grid.prepend(...before);
+        grid.append(...after);
+        copies = [...before, ...after];
       }
-    },
-    { passive: false },
-  );
+
+      const nextCycleWidth = Math.round(
+        levels[0].getBoundingClientRect().left -
+          copies[0].getBoundingClientRect().left,
+      );
+      if (nextCycleWidth !== cycleWidth) {
+        cycleWidth = nextCycleWidth;
+        grid.scrollLeft = cycleWidth * (1 + previousProgress);
+      }
+    }
+
+    function autoScroll(time: number) {
+      if (lastFrameTime) {
+        pendingDistance += Math.min(time - lastFrameTime, 100) * 0.018;
+        const distance = Math.floor(pendingDistance);
+        if (distance > 0) {
+          grid.scrollLeft = wrapPosition(grid.scrollLeft + distance);
+          pendingDistance -= distance;
+        }
+      }
+      lastFrameTime = time;
+      animationFrame = requestAnimationFrame(autoScroll);
+    }
+
+    function syncAutoScroll() {
+      if (
+        autoScrollLayout.matches &&
+        isVisible &&
+        !hasInteracted &&
+        cycleWidth
+      ) {
+        if (!animationFrame) {
+          lastFrameTime = 0;
+          animationFrame = requestAnimationFrame(autoScroll);
+        }
+      } else {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+      }
+    }
+
+    function stopAutoScroll() {
+      hasInteracted = true;
+      syncAutoScroll();
+    }
+
+    grid.addEventListener("pointerdown", stopAutoScroll, { passive: true });
+    grid.addEventListener("wheel", stopAutoScroll, { passive: true });
+    grid.addEventListener("focusin", stopAutoScroll);
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      syncAutoScroll();
+    });
+    visibilityObserver.observe(grid);
+    autoScrollLayout.addEventListener("change", syncAutoScroll);
+
+    // Keep native touch and trackpad scrolling inside the repeated strip.
+    grid.addEventListener("scroll", () => {
+      if (!cycleWidth) return;
+
+      const position = grid.scrollLeft;
+      if (
+        position < cycleWidth / 2 ||
+        position > cycleWidth * 2.5 - grid.clientWidth
+      ) {
+        grid.scrollLeft = wrapPosition(position);
+      }
+    });
+
+    grid.addEventListener(
+      "wheel",
+      (event) => {
+        const unit = event.deltaMode;
+        if (
+          !cycleWidth ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+        ) {
+          return;
+        }
+
+        const scale = unit === 1 ? 16 : unit === 2 ? grid.clientWidth : 1;
+        event.preventDefault();
+        grid.scrollLeft = wrapPosition(grid.scrollLeft + event.deltaY * scale);
+      },
+      { passive: false },
+    );
+
+    syncRing();
+    const resizeObserver = new ResizeObserver(() => {
+      syncRing();
+      syncAutoScroll();
+    });
+    resizeObserver.observe(grid);
+    compactLayout.addEventListener("change", () => {
+      syncRing();
+      syncAutoScroll();
+    });
+  }
 </script>
