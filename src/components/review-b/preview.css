@@ -726,8 +726,9 @@
   width: 114%;
   max-width: none;
   height: auto;
-  filter: saturate(calc(0.4 + 0.6 * var(--activity-highlight)))
-    brightness(calc(0.76 + 0.24 * var(--activity-highlight)));
+  opacity: calc(0.56 + 0.44 * var(--activity-highlight));
+  filter: saturate(calc(0.32 + 0.68 * var(--activity-highlight)))
+    brightness(calc(0.9 + 0.1 * var(--activity-highlight)));
 }
 .retro-level-copy {
   display: flex;
@@ -777,7 +778,9 @@
     transition: opacity 180ms ease-out;
   }
   .retro-level-art img {
-    transition: filter 180ms ease-out;
+    transition:
+      filter 180ms ease-out,
+      opacity 180ms ease-out;
   }
   .retro-level-copy a {
     transition: color 180ms ease-out;
