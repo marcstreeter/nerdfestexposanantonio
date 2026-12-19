@@ -756,11 +756,7 @@
   align-content: center;
   min-height: 44px;
   margin-top: auto;
-  color: color-mix(
-    in srgb,
-    var(--accent) calc(64% + 36% * var(--activity-highlight)),
-    var(--muted)
-  );
+  color: var(--accent);
   font-size: 0.87rem;
   font-weight: 750;
   line-height: 1.2;
@@ -781,9 +777,6 @@
     transition:
       filter 180ms ease-out,
       opacity 180ms ease-out;
-  }
-  .retro-level-copy a {
-    transition: color 180ms ease-out;
   }
 }
 
