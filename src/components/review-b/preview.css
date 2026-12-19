@@ -648,7 +648,7 @@
 .retro-level {
   --tile-color: #80dfff;
   --activity-glow: #176bfa;
-  --activity-highlight: var(--scroll-highlight, 0);
+  --activity-highlight: 0;
   --card-padding: clamp(0.8rem, 2vw, 1.2rem);
   position: relative;
   isolation: isolate;
@@ -686,10 +686,15 @@
 .retro-level:nth-child(3n + 3) {
   --tile-color: #b7a9ff;
 }
+@media (any-hover: none) {
+  .retro-level {
+    --activity-highlight: var(--scroll-highlight, 0);
+  }
+}
 .retro-level:is(:focus-within, :active, [data-tapped]) {
   --activity-highlight: 1;
 }
-@media (hover: hover) {
+@media (any-hover: hover) {
   .retro-level:hover {
     --activity-highlight: 1;
   }

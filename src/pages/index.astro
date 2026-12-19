@@ -117,12 +117,15 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
   const cards = Array.from(
     grid?.querySelectorAll<HTMLElement>(".retro-level") ?? [],
   );
+  const noHover = matchMedia("(any-hover: none)");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0;
   let tapTimer = 0;
 
   function updateHighlights() {
     frame = 0;
+    if (!noHover.matches) return;
+
     const viewportCenter = window.innerHeight / 2;
     const remainingScroll = Math.max(
       0,
@@ -159,7 +162,8 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
   }
 
   function queueHighlights() {
-    if (!frame) frame = requestAnimationFrame(updateHighlights);
+    if (noHover.matches && !frame)
+      frame = requestAnimationFrame(updateHighlights);
   }
 
   grid?.addEventListener("click", (event) => {
@@ -181,6 +185,7 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
   window.addEventListener("scroll", queueHighlights, { passive: true });
   window.addEventListener("resize", queueHighlights);
   window.addEventListener("pageshow", queueHighlights);
+  noHover.addEventListener("change", queueHighlights);
   reducedMotion.addEventListener("change", queueHighlights);
   updateHighlights();
 </script>
