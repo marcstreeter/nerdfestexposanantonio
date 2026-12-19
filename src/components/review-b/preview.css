@@ -762,10 +762,6 @@
   line-height: 1.2;
   text-decoration: none;
 }
-.retro-level-copy a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2rem;
-}
 @media (prefers-reduced-motion: no-preference) {
   .retro-level {
     transition: border-color 180ms ease-out;
