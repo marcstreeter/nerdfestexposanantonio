@@ -82,13 +82,13 @@
   <path stroke="#060831" stroke-width="7" d="M20 32h70"/>
   <path stroke="#56dfff" stroke-width="2.7" d="M20 31h70"/>
   <path stroke="#134db3" stroke-width="2" d="M20 34h70"/>
-  <path fill="#123886" stroke="#040935" stroke-width="2.3" stroke-linejoin="miter" d="M41 20H69V43H41Z"/>
-  <path fill="#1087d8" d="M49 21H68V42H49Z"/>
-  <path fill="#0bbee9" d="M51 22H67V40H51Z"/>
-  <path fill="#08275f" d="M42 21H49V42H42Z"/>
-  <path fill="#1266c6" d="M43 22H48V40H43Z"/>
-  <path fill="#0862ba" d="M49 40H68V42H49Z"/>
-  <path stroke="#72f0ff" stroke-width="1.4" stroke-linejoin="miter" d="M51 23H67V39"/>
+  <path fill="#123886" stroke="#040935" stroke-width="2.3" stroke-linejoin="miter" d="M44 20H66L69 23V40L66 43H44L41 40V23Z"/>
+  <path fill="#1087d8" d="M49 21H66L68 23V40L66 42H49Z"/>
+  <path fill="#0bbee9" d="M51 22H65L67 24V39L66 40H51Z"/>
+  <path fill="#08275f" d="M44 21H49V42H44L42 40V23Z"/>
+  <path fill="#1266c6" d="M45 22H48V40H45L43 38V24Z"/>
+  <path fill="#0862ba" d="M49 40H68L66 42H49Z"/>
+  <path stroke="#72f0ff" stroke-width="1.4" stroke-linejoin="miter" d="M51 23H65L67 25V38"/>
   <path stroke="#d9ffff" stroke-width="1.4" d="M64.5 24.5h1"/>
   <path fill="#21ceff" stroke="#071849" stroke-width="1.5" d="M49 43h13v5l-5 5h-3l-5-5Z"/>
   <path stroke="white" d="M52 45h7m-6 3h5"/>
