@@ -367,7 +367,7 @@
 }
 .retro-theme-title {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   margin: 0;
   color: #ff8dd3;
   font: italic 950 clamp(3.5rem, 8.15vw, 8rem)/0.82 var(--header-face);
@@ -376,35 +376,69 @@
 }
 .retro-theme-title :is(span, strong) {
   font-weight: inherit;
-  padding: 0.065em 0.12em 0.11em 0;
+  padding: 0.065em 0.12em 0.11em 0.045em;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.009em var(--title-edge);
+  filter: drop-shadow(0 0.012em 0.004em var(--title-glint))
+    drop-shadow(0.014em 0.027em 0 var(--title-bevel))
+    drop-shadow(0.02em 0.045em 0 var(--title-depth))
+    drop-shadow(0.025em 0.035em 0 #10072f)
+    drop-shadow(0 0 0.065em var(--title-glow));
 }
 .retro-theme-title span {
-  background: linear-gradient(
-    #fff5ff 15%,
-    #ffa0db 44%,
-    #f853b2 58%,
-    #ffd4ef 87%
+  --title-edge: #ffd5fc;
+  --title-glint: #fda9ff;
+  --title-bevel: #8c37eb;
+  --title-depth: #301b88;
+  --title-glow: #f34dcc73;
+  font-size: 0.86em;
+  background-image: linear-gradient(
+    180deg,
+    #a300ac 8%,
+    #e943cb 24%,
+    #ff9de9 38%,
+    #fff4ff 49%,
+    #fd66dc 50%,
+    #da3cf1 64%,
+    #6864ed 84%,
+    #a6d9ff 94%
   );
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0.04em #731b83) drop-shadow(0 0 0.09em #070416);
 }
 .retro-theme-title small {
-  color: var(--cyan);
-  padding-left: 1.2em;
-  font-size: 0.33em;
-  letter-spacing: 0.08em;
+  position: relative;
+  z-index: 1;
+  margin-block: -0.55em;
+  padding: 0.1em 0.26em 0.13em;
+  color: #7df6ff;
+  background: linear-gradient(155deg, #170d43, #0b0920);
+  font-size: 0.32em;
+  font-weight: 950;
+  line-height: 0.9;
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 0.055em #127ab9,
+    0 0 0.18em #27ceff80;
+  box-shadow: 0.12em 0.15em 0.14em #09051d;
+  transform: skewX(-10deg);
 }
 .retro-theme-title strong {
-  background: linear-gradient(
-    #e0fbff 12%,
-    #69dcff 42%,
-    #aa79ed 60%,
-    #ffbbec 82%
+  --title-edge: #c4f1ff;
+  --title-glint: #b0f1ff;
+  --title-bevel: #b22adc;
+  --title-depth: #610b80;
+  --title-glow: #bd3dff68;
+  background-image: linear-gradient(
+    180deg,
+    #2f26ad 9%,
+    #295cfd 24%,
+    #52dcff 43%,
+    #e7feff 53%,
+    #ba43f0 54%,
+    #f04cbe 72%,
+    #ffd4f6 89%,
+    #ff90e1 98%
   );
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0.055em #4c2aa2) drop-shadow(0 0 0.09em #070416);
 }
 .retro-hero-details {
   margin: 1.4rem 0 0.35rem;
@@ -1020,7 +1054,7 @@
     padding-block: 2rem 0;
   }
   .retro-theme-title {
-    font-size: clamp(3.25rem, 12.5vw, 5.25rem);
+    font-size: clamp(3.25rem, 17vw, 6.5rem);
   }
   .retro-hero-art {
     position: relative;
