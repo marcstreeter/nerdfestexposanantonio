@@ -84,31 +84,33 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
         help.
       </p>
     </div>
-    <ul class="retro-level-grid" aria-labelledby="level-select" tabindex="0">
-      {activities.map(({ title, description, action, motif, role }) => <li
-        class="retro-level"
-        data-motif={motif}
-      >
-        <div class="retro-level-art">
-          <img
-            src={`${homeUrl}activity-art/${motif}.svg`}
-            alt=""
-            width="110"
-            height="110"
-            decoding="async"
-          />
-        </div>
-        <div class="retro-level-copy">
-          <h3>{title}</h3>
-          <p>{description}</p>
-          <a
-            href={`${signup}?volunteer=${encodeURIComponent(role.id)}#signup-volunteering`}
-          >
-            {action}&nbsp;<span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </li>)}
-    </ul>
+    <div class="retro-level-strip">
+      <ul class="retro-level-grid" aria-labelledby="level-select" tabindex="0">
+        {activities.map(({ title, description, action, motif, role }) => <li
+          class="retro-level"
+          data-motif={motif}
+        >
+          <div class="retro-level-art">
+            <img
+              src={`${homeUrl}activity-art/${motif}.svg`}
+              alt=""
+              width="110"
+              height="110"
+              decoding="async"
+            />
+          </div>
+          <div class="retro-level-copy">
+            <h3>{title}</h3>
+            <p>{description}</p>
+            <a
+              href={`${signup}?volunteer=${encodeURIComponent(role.id)}#signup-volunteering`}
+            >
+              {action}&nbsp;<span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </li>)}
+      </ul>
+    </div>
   </section>
 </PreviewLayout>
 
@@ -139,7 +141,13 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
       });
     }
 
-    function wrapPosition(position: number) {
+    function loopPosition(position: number) {
+      if (
+        position >= cycleWidth / 2 &&
+        position <= cycleWidth * 2.5 - grid.clientWidth
+      ) {
+        return position;
+      }
       return cycleWidth + (((position % cycleWidth) + cycleWidth) % cycleWidth);
     }
 
@@ -178,7 +186,7 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
         pendingDistance += Math.min(time - lastFrameTime, 100) * 0.018;
         const distance = Math.floor(pendingDistance);
         if (distance > 0) {
-          grid.scrollLeft = wrapPosition(grid.scrollLeft + distance);
+          grid.scrollLeft = loopPosition(grid.scrollLeft + distance);
           pendingDistance -= distance;
         }
       }
@@ -224,11 +232,9 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
       if (!cycleWidth) return;
 
       const position = grid.scrollLeft;
-      if (
-        position < cycleWidth / 2 ||
-        position > cycleWidth * 2.5 - grid.clientWidth
-      ) {
-        grid.scrollLeft = wrapPosition(position);
+      const nextPosition = loopPosition(position);
+      if (nextPosition !== position) {
+        grid.scrollLeft = nextPosition;
       }
     });
 
@@ -247,7 +253,7 @@ const calendar = `${homeUrl}nerd-fest-expo.ics`;
 
         const scale = unit === 1 ? 16 : unit === 2 ? grid.clientWidth : 1;
         event.preventDefault();
-        grid.scrollLeft = wrapPosition(grid.scrollLeft + event.deltaY * scale);
+        grid.scrollLeft = loopPosition(grid.scrollLeft + event.deltaY * scale);
       },
       { passive: false },
     );
