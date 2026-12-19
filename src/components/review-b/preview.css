@@ -373,8 +373,6 @@
   font: italic 950 clamp(3.5rem, 8.15vw, 8rem)/0.82 var(--header-face);
   letter-spacing: -0.055em;
   text-transform: uppercase;
-  transform: rotate(-2deg);
-  transform-origin: left center;
 }
 .retro-theme-title :is(span, strong) {
   font-weight: inherit;
